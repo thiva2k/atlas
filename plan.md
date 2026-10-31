@@ -1,0 +1,233 @@
+# Backup verification and Linux portability execution plan
+
+## Active goal and product direction
+
+Prepare a verified cross-distro compatibility milestone for the user's review
+before publishing to GitHub. Atlas's purpose is to make switching from Windows
+to Linux easier. The foundation, module qualification and documentation below
+must produce an understandable setup and recovery journey for a newcomer.
+
+Milestone acceptance includes an accurate supported-platform/module matrix,
+fresh-system setup instructions, actionable unsupported-platform errors,
+preservation of user configuration and credentials, repeated-run and recovery
+evidence, independent review, and a final engineering report. Explain Linux
+prerequisites and choices without assuming familiarity with package managers.
+Do not claim that Atlas installs Linux itself or automatically migrates Windows
+data. Desktop/session validation must use an appropriate real system; headless
+container results qualify only the behavior they exercise.
+
+Current execution (2026-10-31):
+
+- The crash-fixture repair and bootstrap promotion passed independent review.
+  Future tests must retain private filesystem/session isolation; no crash-reporting
+  settings may be disabled. Details and limitations are in `progress.md`.
+- Core/git implementation passed independent Ponytail review and 143 focused
+  checks. The latest isolated full suite passed **2,030/0** after correcting a
+  GitHub CLI test fixture that omitted its Git dependency.
+- All four real distro inventories passed and are stopped. The original two
+  harness failures remain preserved; reviewed r3 is the execution baseline.
+- Fedora root installation passed **30 assertions**, with exactly91 package
+  additions and no changed/removed existing packages. Install, verify, doctor,
+  status and repeated installation passed. Its container is stopped; root accepted
+  the independent result-review PASS.
+- Debian13 prerequisite checks passed, and the actual module worker completed
+  30 assertions. Its controller then exited75 because its strict process guard
+  treats an exited orphan zombie as a running worker. Preserve this failure;
+  root recovered evidence and cleanup through an independently reviewed exact-CID
+  procedure. All nine CLI calls returned0;55 exact additions/no changed or removed
+  packages. The container is stopped; the original controller75 remains recorded.
+  Root accepted independent recovered-evidence review. The additive host-only
+  process-guard correction passed27 synthetic checks and independent review;
+  root bound its new execution gate. Ubuntu24.04 root installation subsequently
+  passed30 assertions with46 exact additions/no changed or removed packages;
+  its container is stopped and independent result review passed. Ubuntu26.04
+  also passed30 assertions with53 exact additions and normal cleanup, including
+  the real orphan-zombie case; independent review passed. All root roles
+  are stopped. Debian's failed controller receipt is preserved.
+- Fedora44 real nonroot installation passed29 assertions/nineCLI calls0 with91
+  exact additions. Its lifecycle28/configuration154/states346/file-faults241
+  checks all passed, preserving complete package/history state. Container stopped;
+  independent final role review passed. Package-failure role remains open.
+- Debian13 nonroot create-user fixture failed because its fixed PATH omitted
+  existing `/usr/sbin/useradd`; no user/home/package change occurred. The exact
+  container is stopped and failed receipts preserved. The additive versioned
+  fixture correction also uses verified `/usr/sbin/visudo` for root-only policy
+  validation, addressing the same restricted-PATH issue before another attempt.
+  Its nine private regressions and 148-file frozen manifest passed independent
+  review; root accepted and bound the distinct v3 execution gate. A fresh
+  suffixed Debian role completed its real nonroot installation and all four
+  post-install workers:750 main assertions/251 recorded invocations, plus18
+  refusal assertions. Exact reviewed sudo/Git additions matched; all post-install
+  package/history bytes unchanged. Container stopped; root accepted independent
+  final result PASS. Ubuntu24.04's fresh nonroot run also completed750 main
+  assertions/251invocations plus18refusal assertions, with unchanged post-install
+  package/history receipts and checked stop; root accepted independent final
+  result PASS.
+  Ubuntu26.04 completed750 main assertions/251invocations plus18refusal checks
+  through native sudo-rs, with preserved post-install package/history and checked
+  stop. Root accepted independent final PASS. Fedora exclusion refusal/exact
+  configuration restoration/manual git-core preparation/nonroot reuse also
+  passed independent review and stopped cleanly. Debian actual APT post-invoke
+  failure and same-HOME recovery also passed independent review and stopped,
+  preserving packages/history on retry. Ubuntu24.04 likewise passed independent
+  APT failure/recovery review and stopped. Ubuntu26.04 likewise passed its
+  actual53-package partial outcome and same-HOME recovery review, then stopped.
+- All16 planned headless Git roles now have accepted scoped evidence. Read-only
+  closeout verified19 recorded containers stopped,148harness hashes and11 live
+  source files unchanged. Root accepted the consolidated engineering report
+  `docs/reports/2026-10-31-git-headless-qualification-closeout.md`; its recommendation
+  is to accept scoped headless evidence and hold compatibility-tuple promotion.
+- Root accepted `docs/reports/2026-10-31-git-native-policy-validation-plan.md`:
+  applicable SELinux/AppArmor/default-label evidence remains open on each target.
+  Bounded read-only host/VM readiness checks and official-media/harness design
+  are now delegated and in progress. Root accepted the read-only readiness
+  evidence: actual-host KVM access, all19 prior containers terminal and no usable
+  trusted bootable media established. Resource budgeting, media selection and
+  networking remain under independent review; a guest-worker draft is assigned.
+  Next review and implement an isolated booted-system harness. Do not promote
+  tuples before those applicable checks or
+  infer a label defect from missing evidence alone.
+  First implement/review a networkless boot and normal-login policy observation
+  on one exact official image; offline authenticated native-package cache work
+  is a separate gate before actual Git installation. This ordering preserves
+  the full four-target qualification requirement while enabling concrete runs.
+  Root accepted the independently reviewed first-boot design for Ubuntu24.04
+  Minimal20261027. Host/guest harness implementations and isolated tests are now
+  in progress. Frozen acquisition code and guest inspect/baseline passed scoped
+  independent review; actual signed media acquisition completed successfully and
+  root independently rehashed all5 artifacts; independent receipt review passed.
+  Preparation code passed review and actual preparation completed0; root
+  rehashed its4 artifacts. Prepared-result and corrected graceful-shutdown code
+  reviews passed; the single prepared guest's bounded first boot is now assigned
+  to the sole operator, subject to fresh resources. The Ubuntu guest booted and
+  normal login/cloud-init completion were verified. Graceful cleanup initially
+  refused its native persistent unattended-upgrades shutdown helper; read-only
+  diagnostics established its exact identity and idle configuration. The narrowly
+  bound v5 correction passed independent review and four private tests; root
+  authorized one freshly gated graceful shutdown of this same VM. Actual v5
+  refused before powerdown due to a native Python-APT signature mismatch missed
+  by its stub. V6 removes only the unnecessary call, passed stricter regression
+  and independent review. Its fresh idle check passed, one graceful request was
+  acknowledged, and the original supervisor recorded QEMU exit0; the VM and
+  both helper processes are confirmed absent. Independent actual-result review
+  passed and root accepted the fixture-only closeout. Firstboot cleanup is complete.
+  A native-APT offline-cache
+  design is drafted separately, conditional on the actual guest repository baseline.
+
+- Make reviewed local checkpoint commits while the independent cleanup proceeds.
+  CI/security checkpoint `0fa5368` and foundation checkpoint `1330832` are
+  complete after independent scope/sensitive-data review and exact source/staged
+  checks. Preexisting `.superpowers/sdd/` changes and private runtime artifacts
+  were excluded. The separate report/tracking checkpoint records the accepted
+  firstboot closeout and concrete next native-policy qualification work.
+  Preserve completed test evidence and
+  avoid rerunning broad checks without a concrete change or unresolved concern.
+
+
+No complete module/platform tuple is qualified or enabled. Full gstack pre-release
+review, final Cloudflare audit and the newcomer journey remain required. No
+push has been performed; local checkpoints `0fa5368` and `1330832` record the
+reviewed CI/security and foundation changes.
+Historical command/result details and live
+operator handles belong in `progress.md`.
+
+- [x] Record the Windows-to-Linux purpose and durable tracking requirement in `AGENTS.md`.
+- [x] Install and verify the user-requested Cloudflare security audit, gstack and Ponytail skills; record provenance and checks in `docs/reports/2026-10-29-requested-skills.md`.
+- [x] Complete and independently review compatibility metadata and whole-selection preflight.
+- [x] Complete native package adapters and exact bootstrap promotion, with independent review and scoped real qualification.
+- [ ] Qualify modules sequentially, starting with the approved core/git design and isolated TDD.
+- [ ] Validate the newcomer setup/recovery journey and prepare the final review package before publication.
+
+The earlier Sol/Terra-only preference was lifted by the user on 2026-10-29.
+Choose suitable tools and agents, retain independent review, and keep this plan
+and `progress.md` current after each meaningful stage. An interrupted agent with
+no current handle or saved implementation is not evidence of completed work.
+
+Restart completed: the user confirmed Codex has restarted and requested gstack
+and Ponytail use, with the Cloudflare security audit at the final stage.
+Independent Ponytail and scoped gstack preflight reviews passed, including the
+architecture/module-authoring documentation follow-up. Full gstack pre-landing
+workflow and final security audit remain later gates. Native adapters passed
+independent review, 1,620 full-suite checks and 155 actual query assertions across
+four clean userspaces. Real package/sudo transaction validation passed 80 normal
+assertions, 18 APT partial-failure assertions and four policy-failure checks;
+bootstrap implementation and real qualification passed independent review, with
+sequential module qualification to follow. Query results alone
+qualify no modules.
+
+The user authorized independent review of RFC-0038 and RFC-0039 and execution if both pass. The independent reviewer passed both, and they were accepted on 2026-10-27. No further approval is required absent a material scope change. Follow `AGENTS.md`, the architecture, conventions, module-authoring guide, contribution guide and applicable RFCs. Work on one module at a time, design its validation matrix and demonstrate failing tests before implementation, then complete review and validation before the next module. Preserve preexisting changes. Publication stays pending the user's milestone review. The earlier blanket instruction to leave everything uncommitted was the orchestrator's overcautious interpretation, not a requirement of review-before-push. After safely closing the live test guest, inventory task-owned changes and make reviewed local checkpoint commits without publishing or staging unrelated user work, credentials or raw qualification artifacts.
+
+## 1. Independent architecture review
+
+- [x] Independently review both RFCs for ownership, lifecycle, dependencies, security, idempotency, compatibility and maintenance. Reviewer PASS recorded, including raw-header scanning and append-oriented record-order constraints, in `docs/reports/2026-10-27-rfc-review.md`.
+Standing principle: keep Fedora defaults and existing ownership; never infer Atlas ownership from installed packages, overwrite user configuration, or delete unowned data. Never-installed verification remains successful.
+
+## 2. SSH backup verification, before portability
+
+Files: `atlasctl`, `internal/runner.sh`, `internal/module.sh` if required by the accepted hook contract, `modules/core/ssh/module.sh`, `modules/core/ssh/README.md`, `tests/test_runner.sh`, `tests/test_cli.sh`, `tests/test_module_ssh.sh`, new `tests/test_ssh_backup_verify.sh` and `tests/test_ssh_restore.sh`, `docs/architecture.md`, `docs/conventions.md`, `docs/module-authoring.md`, RFC-0038 and its index. Add only files required by the implementation. Record results in `progress.md` and an engineering report in `docs/reports/`.
+
+The validator, shared writer and integration passed independent specification and quality review. The SSH-phase suite passed 1,345/0, and a Fedora 44 x86_64 synthetic-key rehearsal using the actual producer and public CLI passed twice. Detailed evidence is in `docs/reports/2026-10-27-backup-verification.md`. The final combined suite after CI and platform changes passed 1,391/0.
+
+- [x] Define the state and failure matrix and add scoped tests before production changes, covering generic dispatch and real-encryption recovery fixtures.
+- [x] Implement and review archive and manifest validation, shared writer and live guard, including producer compatibility and conflict regressions.
+- [x] Test shared-writer rehearsal and repeat no-op, injected write and allocation failures, interruption, tmpfs absence/override, cleanup failure and secret discipline. Actual tmpfs-capacity exhaustion, power loss and SIGKILL recovery were not exercised and are not claimed.
+- [x] Run scoped tests in an initialized harness and establish intended failures before implementing. Test files are sourced, never run standalone. From repository root, use:
+
+```bash
+bash -c 'set -uo pipefail; export ATLAS_ROOT="$PWD" ATLAS_STATE_DIR="$PWD/.local/state/atlas" ATLAS_MODULES_DIR="$PWD/modules"; source tests/lib/assert.sh; total_fail=0; for t in tests/test_runner.sh tests/test_cli.sh tests/test_ssh_backup_verify.sh tests/test_ssh_restore.sh tests/test_module_ssh.sh; do ATLAS_TESTS_PASS=0 ATLAS_TESTS_FAIL=0; export ATLAS_MODULES_DIR="$ATLAS_ROOT/modules"; source "$t"; total_fail=$((total_fail + ATLAS_TESTS_FAIL)); done; exit "$((total_fail > 0))"'
+```
+
+- [x] Implement the accepted verb/hook, isolation and restore hardening; complete independent specification and quality review. The full suite passed 1,345/0; record only observed validation and limitations in the engineering report.
+- [x] Run repeated real Fedora isolated recovery rehearsal using synthetic generated keys only. Commands, versions and limitations are recorded in the engineering report; do not claim current-state or off-box coverage.
+
+## 3. Portability foundation
+
+The platform detector and compatibility preflight are implemented and
+independently reviewed. Four bootstrap tuples are now enabled locally; no module
+tuple is enabled. Native adapter query
+and transaction validation are complete within the reported headless scope.
+Bootstrap implementation, real qualification, exact promotion and post-promotion
+validation passed independent review. Module qualification is now active.
+
+Files: `internal/os.sh`, `internal/module.sh`, `internal/runner.sh`, `bootstrap.sh`, relevant `tests/test_os*.sh`, `tests/test_module*.sh`, `tests/test_runner.sh`, `tests/test_bootstrap*.sh`, `docs/architecture.md`, `docs/module-authoring.md`, and bootstrap documentation. Identify exact existing paths before edits and create narrowly scoped tests only as needed.
+
+- [x] Add failing tests and implement candidate identity, release parsing and native-layout checks, including malformed or duplicate fields, no shell evaluation and ostree/read-only rejection; complete independent review.
+- [x] Test and implement absent versus empty metadata, unsupported default selection and dependency closure with zero hooks; preserve independent read-only and backup dispatch. See the 2026-10-29 preflight brief/report. Per-module owned/unmanaged qualification remains below.
+- [x] Independently review preflight and resolve findings. Ponytail and scoped gstack reviews passed; their documentation finding is fixed and independently rechecked.
+- [x] Add native package probe, ownership, error, cache-isolation and cross-invalidation tests before implementation. Initial RED 0/110; final focused native/legacy/platform/contracts validation 286/286, with independent review complete.
+- [x] Implement tuple declarations and runner preflight; document their contracts in architecture/module authoring. No module tuples enabled.
+- [x] Implement the native package boundary; run targeted tests and full suite, review failure paths and Fedora regressions, and document the new APIs. Timeout finding repaired with a real RED/GREEN regression and independent recheck; subsequent clean-image repairs also passed review.
+- [x] Resolve clean-image query findings and run the actual APIs on all four userspaces. Final r3 passed155/155 at hash94fd81dd; full suite1,620/0 and focused286/0. Reports preserve earlier missing-`cmp` and RPM-key failures, test-first repairs and independent reviews.
+- [x] Validate real root/sudo transactions, failed/partial transactions and cache invalidation within the reviewed headless scope. All 80 normal assertions, 18 APT partial-failure assertions and four policy-failure checks passed; root inspected the final report and parsed receipts. Actual DNF partial mutation remains an explicit limitation. See `docs/reports/2026-10-29-native-api-transaction-validation.md`.
+- [x] Complete exact bootstrap promotion and validation/review. Historical real662-check evidence and independent PASS bind exacted28 candidate; all seven promotion files match. Focused385/0 and final isolated1,942/0 passed after incident repairs. Independent closeout PASS; no module/desktop qualification implied. Lost raw/tmp artifacts remain disclosed rather than recreated.
+
+## 4. Sequential module qualification
+
+For each module, finish architecture review, test matrix, red tests, implementation review, repository audit and validation before starting the next. Sequence: `core/git`, `core/ssh`, `development/python`, `development/uv`, `development/node`, `development/pnpm`, `development/claude`, `development/codex`, then remaining development and desktop modules. Per cycle inspect `modules/<category>/<name>/module.sh`, its `README.md`, its existing RFC and `tests/test_module_<name>.sh` (use actual filenames). Add a module RFC amendment if the accepted contract requires it.
+
+- [ ] Verify actual package names, trusted sources, paths, services and security on each exact release and architecture; do not infer support from family or package existence. Review marker compatibility, source identity, privilege, recovery and rollback.
+- [ ] Test fresh, external/unmanaged, managed healthy/broken, repeat operations, wrong platform/schema, interrupted installation and lifecycle operations; verify never-installed success and no deletion or adoption of unowned data. Run failing tests first, then implementation, module validation and full suite.
+- [ ] Qualify real clean Fedora and each proposed Debian/Ubuntu target using install, verify, doctor, status, repeated install and failure recovery. Record module, exact tuple, source, date, commands and real results before enabling its entry. If a target is unavailable, leave it unsupported and report the limitation. Arch and openSUSE are future separate qualification work.
+
+Official Fedora 44, Debian 13, Ubuntu 24.04 and Ubuntu 26.04 images have now been pulled and backend probes recorded in `docs/reports/2026-10-29-portability-environment.md`. All four containers are stopped. These headless probes establish adapter-design evidence, not module or desktop qualification, and enable no compatibility tuple. One extra Ubuntu 26.04 probe was cancelled before execution by automatic approval review; the report records that gap separately from completed evidence.
+
+Further real owner/architecture probes completed on all four targets and are
+recorded separately in `docs/reports/2026-10-29-native-owner-probes.md`, including
+newly authorized Ubuntu26 runs. Native API implementation is reviewed and
+validated at snapshot hash94fd81dd before the later bootstrap detector
+correction; that full suite passed1,620/0 and actual r3 queries155/155.
+Package/sudo stages completed with package sets matching reviewed resolver estimates.
+Bootstrap design/test matrix is ready in the 2026-10-29 bootstrap portability
+brief. Test-first bootstrap implementation and independent review are complete;
+real qualification, promotion and independent closeout passed. Reconstructed
+docs/declaration checks are applied; original scratch loss remains disclosed.
+
+## 5. Delivery and verification
+
+- [ ] Run the requested final Cloudflare security audit after implementation and qualification; resolve findings and report actual coverage and limitations.
+- [x] Record current SSH, candidate detector and CI reviews, reports, targeted validation, Fedora synthetic rehearsal and the combined full suite (1,391/0).
+- [ ] For future portability qualification, run applicable clean-system and module validation and report exact commands, results, ownership/security review and limitations. Create reviewed local checkpoints, keep publication pending user review, and preserve unrelated `.superpowers/sdd/` changes.
+
+The latest completed isolated full suite passed **2,030 tests, 0 failures** on
+Git's reviewed candidate plus the reviewed GitHub CLI fixture correction. The
+prior **1,942/0** baseline closed bootstrap promotion and incident repairs. The earlier reviewed native-adapter suite passed 1,620/0. Remote GitHub hardening was separately verified for 19 personal repositories, with 0 reported issues; local policy and CI changes remain unpublished. The goal remains active until the complete reviewable cross-distro milestone is verified.

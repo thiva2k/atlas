@@ -1,0 +1,1497 @@
+# Atlas work progress
+
+Updated 2026-10-31. Current handoff for work on `feat/hyprland-source-build`.
+Local checkpoints `0fa5368` (CI/security) and `1330832` (backup recovery and
+portability foundations) are committed; no push has been performed.
+Preserve the user's preexisting dirty
+`.superpowers/sdd/` files and other unrelated changes. Only synthetic fixture
+keys were used; no backups or keys were uploaded. The user lifted the hard
+Sol/Terra restriction; choose agents and tools according to the work and retain
+independent review.
+
+## Active goal and current checkpoint
+
+Current engineering goal turn: **progress** — two reviewed local commits now
+preserve completed code, and the Ubuntu firstboot VM shut down gracefully with
+actual supervisor exit0. Root read the durable terminal receipts and host exit
+observations. The full milestone remains active; user emphasizes care and cost
+discipline. Native Git policy/package qualification is still open.
+
+User requested a clear build/status overview and asked why nothing was committed
+or pushed. At that point the branch remained at e08945e with milestone edits local
+and uncommitted. Root acknowledges that review-before-publication did not require
+withholding local checkpoint commits; the old blanket no-commit interpretation
+is superseded. Task-file inventory, independent review and two code checkpoints
+are now complete, excluding unrelated work/raw artifacts/credentials. This
+tracking/report checkpoint records the cleanly closed fixture and remaining
+qualification work. No push before the user's review.
+
+Current cleanup checkpoint: `/root/git_vm_media_design` hit its usage limit;
+`/root/git_vm_readiness` completed the saved v5 draft. Actual host/QMP checks
+confirmed the same QEMU PID523061/start1176967 and supervisor PID523059 were
+alive despite the missing tool session60548. A collector name-shadowing defect
+was reproduced with fully stubbed execution of the actual script, then fixed;
+four private tests passed. Independent scoped review passed. Root reviewed the
+delta and accepted control-v5.py SHA
+`5820216fb0aadfba2a2e9034dd6b1103ec4b2866f465079d1d89ce9e5a2af3fa`
+for one freshly gated, same-VM graceful shutdown. The actual v5 attempt refused
+before powerdown with helper:TypeError.
+Native `apt_pkg.Configuration.clear` requires a key; the stub had accepted a
+no-argument call. Actual read-only API diagnosis confirmed the mismatch.
+V6 removes only that unnecessary call; stricter regression reproduced the
+failure then passed four checks. Independent scoped review passed; root read
+the exact delta and accepted control-v6.py SHA
+`db3fa00444e5b14be9b37de27ba050fe98664b260a614bf0cd54ae17d6e3a475`
+for one fresh-gated same-VM graceful shutdown. V6 fresh idle proof passed;
+exactly one system_powerdown was acknowledged. Session72846 exited0 and original
+supervisor boot/terminal.json records QEMU exit0, SHA
+`23ced9cba127293c23f87645137fda26bedbd8680479ca83cd237c468913ddaa`.
+Global terminal receipt agrees, SHA
+`ef3974a5d94f7905f7d53b1bcdec48a927c59c573b25a76fb0ea203bbcda8e7e`.
+Host observation confirms QEMU523061/supervisor523059/observer538549 absent,
+saved as `ubuntu2404-media-v1/firstboot-observations-v1/shutdown-v6-host-terminal.json`
+SHA `baa78b92c1552efab9fc23e608a95b4c00743b3503796af34646d2b247682993`.
+Root independently read/rehashed these receipts. Earlier failures are preserved;
+no forced shutdown, package action, setup or native Git lifecycle occurred.
+There is no live VM/process handle to resume from this firstboot stage.
+Independent actual-result review passed, rehashing all19 final checkpoint
+bindings. Root accepts firstboot report SHA
+`ea0a7da571b7231172b0b55da33a16e83ce74029d9e891c1c3ca2e44f5e4cb7c`
+and final checkpoint SHA
+`9c2a8ae05f3d7f8445fe8be4f6d89f5ca6749e0c049af8a33f02bb09c1e5cb9f`
+within fixture-only scope. This is not native Git qualification.
+
+Next concrete engineering action: use the accepted native-policy plan and
+offline-APT design to prepare the follow-on guest baseline/cache implementation.
+First collect the actual guest source/trust/policy baseline through a reviewed
+guest-only path; the offline transport design is conditional on that baseline.
+Do not rerun the completed16 headless roles or media acquisition. Reuse the
+verified immutable image and source snapshot, with a fresh bounded guest branch
+for actual package qualification. No Git tuple promotion until the required
+native-policy journeys pass on all four targets; subsequent modules, newcomer
+journey, full gstack review and final Cloudflare audit remain open.
+
+Independent read-only checkpoint review by `/root/checkpoint_review` established
+task-file provenance, coherent local commit grouping and sensitive-data exclusions
+without repeating the completed suites. Initial local inventory has
+127 candidates and zero simple credential-pattern hits; this preliminary scan
+alone is not staging approval. Independent review passed the six CI/security
+files; root inspected their exact staged delta and committed them as `0fa5368`.
+The reviewer also verified all50 non-report/non-tracker candidate files match
+the saved source snapshot for the accepted2,030/0 suite. Remaining117 foundation
+files passed scoped checkpoint review and were independently rehashed by root,
+staged by exact NUL-delimited paths and committed as `1330832`. The commit
+includes45 source/test/config/product-doc files and72 historical reports. Live
+VM reports and trackers were excluded for an updated separate checkpoint.
+There is no complete initial dirty-tree manifest proving authorship line by
+line; scoped diffs, reports and accepted source snapshots consistently tie these
+candidates to the goal, with no unrelated change identified. All ten preexisting
+`.superpowers/sdd/` changes remain uncommitted. No private runtime artifacts,
+keys or backups were staged. Publication remains pending user review.
+
+Atlas exists to make switching from Windows to Linux easier. The goal remains
+the complete cross-distro/newcomer milestone for user review before GitHub
+publication. Two reviewed local checkpoints exist; no push or Git
+compatibility-tuple promotion has occurred.
+
+All16 planned Git headless roles now have accepted scoped results: four
+inventories, four root, four nonroot and four failure/recovery roles. Frozen
+implementation review passed; focused143/0 and isolated fullsuite2,030/0 remain
+last code-validation results. No production change was made during these runs.
+
+| Target | Root install | Nonroot main matrix | Package-failure scope |
+| --- | --- | --- | --- |
+| Fedora44 |30 assertions; accepted |798 assertions/265 invocations |10 refusal assertions; manual17-package git-core prep;23 nonroot recovery assertions |
+| Debian13 |30 assertions; controller75 and reviewed recovery retained |750 assertions/251 invocations |10 post-invoke failure +26 same-HOME recovery assertions |
+| Ubuntu24.04 |30 assertions; accepted |750 assertions/251 invocations |10 post-invoke failure +26 same-HOME recovery assertions |
+| Ubuntu26.04 |30 assertions; accepted |750 assertions/251 invocations; native sudo-rs |10 post-invoke failure +26 same-HOME recovery assertions |
+
+Prior privilege-refusal checks and fixture preparation are separate counts.
+Each successful post-install/recovery stage preserved complete native package
+AND history receipts. All containers have checked stop receipts; earlier fixture
+failures and Debian root's recovered controller failure remain explicit.
+
+Root read/accepted the final report
+`docs/reports/2026-10-31-git-ubuntu2604-failure-validation.md`, SHA
+`fc1d66f2166124318f42b304a7b9d01086014d89c0475a0e242bf20abe56e12b`.
+Last exactCID `4b604b08813781691c7147c78340d98ebf23e0a775d04a276035731fdcd98fe2`
+exited/PID0;stop24146 and all test sessions terminal. No active workload/controller
+at that checkpoint. Individual report hashes/handles remain in history below.
+
+**Current/next action:** read-only closeout completed. Root independently checked
+all19 exactCID receipts/current stopped snapshots,148harness hashes,11 LIVE
+source bindings and sole candidate tuple delta. Saved
+`headless-closeout-20261031.json`, SHA
+`6dc496d2f8dea9cbd193bbf5735273970125f737250f5a3da718666fd493300a`.
+No tests/packages/container mutation/VM launch occurred in closeout.
+Root read/accepted consolidated independent report
+`docs/reports/2026-10-31-git-headless-qualification-closeout.md`, SHA
+`139f0887cc452be4ff3958f2301c71ccfdbe55efc8c6861b29585e2a340f7d89`.
+It links the16-role matrix, preserves historical failures and recommends HOLD
+on tuple promotion. No runtime work remains from this headless phase.
+Root read/accepted `docs/reports/2026-10-31-git-native-policy-validation-plan.md`,
+final SHA `159ddf0273df994a767dcf63fb377cdcd2840d65b4e713efe116de01062fe2a2`.
+Readiness and design review are now complete at the scope recorded below.
+Next is executable harness review, followed by authenticated acquisition and a
+bounded networkless boot. No VM launch is authorized by the planning report
+alone. Root owns
+`plan.md` and `progress.md`; full original milestone remains active.
+
+Evidence base: `.local/state/atlas/git-qualification-20261030-r3/`.
+Frozen v3 controller uses manifest SHA
+`9ad021e49e984fb7521d7ac7ecc70d545c7dc7916129f45cf473b0534bab5cd5`
+and `execution-gates-useradd-v3.json`; original artifacts remain unchanged.
+
+**Open gates:** applicable native SELinux/AppArmor/default-label behavior is not
+proved by containers. Atomic file replacement needs actual target-policy label/
+access evidence; no defect is yet established by that gap alone. Do not promote
+Git tuples or move on as if module qualification were complete. Subsequent
+modules, actual newcomer/desktop journey, full gstack review and final Cloudflare
+security audit remain required. No change to the original milestone scope.
+
+### Booted-system readiness work in progress
+
+Root read and accepted the scoped metadata evidence in
+`docs/reports/2026-10-31-git-native-policy-readiness.md`, SHA
+`6b96a7bfd25a2d3fd2483608f3f4d1e117d318ff0f080d4f240ec3438672b09f`.
+Root independently rehashed all11 indexed input/evidence files. Actual-host
+observations show `/dev/kvm` accessible to UID1000, loaded KVM modules, four
+physical/eight logical CPUs, roughly7GiB available RAM and113GiB free workspace
+storage, no QEMU processes, and all19 exact containers still terminal. All
+read-only collector handles are terminal. No usable trusted bootable media was
+established. Access metadata is not a successful VM launch.
+
+`/root/git_vm_media_design` completed official-media research and the reviewed
+QEMU/console design and now implements the host controller. No download,
+install or VM launch is assigned yet. `/root/git_native_policy_scope` completed
+the independent Ponytail design review and will review executable drafts.
+Its saved-readiness check verified all11 hashes and19 unique terminal CIDs
+without finding a report defect. The former8GiB proposal is superseded by the
+reviewed6.5GiB planning floor below; execution still requires fresh readings.
+
+`/root/git_vm_readiness` now owns a separate guest-worker draft and test design
+under ignored `git-native-policy-20261031/guest-draft/`, with host execution
+restricted to static/parsing or isolated stub-only checks. The draft covers the
+normal-login policy/label delta, not a repeat of every headless permutation.
+It cannot run package/runtime/policy commands on the host or launch a guest.
+No agent edits production code or these trackers. No guest runtime handle exists
+at this checkpoint. Next: resolve official media/network/login-policy details,
+review the concrete design and implementation, then perform bounded validation.
+
+Early design findings: plain QEMU user networking permits host access, while
+`restrict=on` removes outbound routing too; no-hostfwd alone is insufficient.
+Official normal Ubuntu cloud manifests already contain Git, so absent-package
+qualification requires a suitable clean base rather than deleting it. These
+are design inputs, not failures of Atlas or permission to weaken isolation.
+
+The concrete design now prioritizes one first boot with `-nic none`, read-only
+NoCloud/source media and normal serial PAM login. Independent reviewer agrees
+that identity/native-policy/home observations can proceed as a separately
+reviewed milestone before offline package-cache hydration is solved. Exact media
+trust, firmware, seed, launch arguments and confinement still need review; no
+launch is authorized by a preliminary design message. Later native installation
+must consume authenticated metadata/dependency cache using unchanged normal
+commands and trust checks. Missing cache feasibility blocks that installation
+stage, not development of the offline boot/observation harness.
+
+Root read/accepted the concrete first-boot design
+`docs/reports/2026-10-31-git-native-policy-harness-design.md`, SHA
+`3bc0baf0da5d97a31edbe5a8d83f12282baa7a3954b4f148178847d033ef7620`,
+and independent Ponytail design review
+`docs/reports/2026-10-31-git-native-policy-harness-review.md`, SHA
+`4676e7614c0d11db9ffdedb53118889df21ee084ef2fa5c21559a9f3f706ad36`.
+First target is official Ubuntu24.04 Minimal20261027, pinned image SHA
+`3839f148c5a3b4a736e7dbb0af75594743fa5ebee2a202424ba1a32e5d3b5d2c`,
+requiring actual detached-checksum authentication before use. The accepted
+planning limits are one2vCPU/2GiB guest,6.5GiB fresh MemAvailable floor,
+58GiB incremental disk budget and32GiB free-space reserve. This accepts design
+inputs, not unreviewed executable code, downloaded bytes or a support claim.
+
+At the latest checkpoint all three assigned agents are running. Media designer
+now owns `host-draft/` controller implementation/tests; readiness author owns
+`guest-draft/`; independent reviewer will review both once ready. Guest draft
+has `TEST-DESIGN.md`, `test_model.py`, worker/adapters and initial missing-worker
+scaffold RED receipts; these do not establish production regression or runtime
+validation. Root read the draft and requested two concrete repairs: bound/drain
+child output without interrupting a transaction, and assert preserved identity
+value rather than only query success. Author is repairing/test-checking both.
+Named path/failure scenarios and cache-bound install are not accepted for runs.
+The two worker findings are repaired. Root read the implementation/updated
+independent review and rehashed12 guest draft bindings.13 private parser/stub
+tests passed, including excess output drained through normal child exit, and
+two Bash adapters passed syntax checks. Independent review checked26 payload
+hashes/modes. Worker SHA
+`1791d9c4972728a5e2b25f35c63f17a6299e61511f83621917cbba2983488978`;
+payload manifest `d70a083076d6b987aa1cc178a0f1f9b1990eb7bdef89657f4ecb8e1d984e13c1`.
+Only `inspect normal`/`baseline normal` are accepted subject to host integration.
+Nativeinstall is hard-disabled; later lifecycle/root-journal actions are excluded.
+
+Root accepted independent acquisition-only review and rehashed all4 host
+bindings. Frozen `host-draft/host-acquire-v1.py` SHA
+`3af9311327c12a6449fd69d9e5b0ec7eef282408aa574577a5881ff38f8a93e2`
+is approved for `spec`/`acquire` only. Updated scoped review SHA
+`cde72ad2c44879355a85e273a3c4b2acb95ded09f2d0b6588fae8022fb5a8b69`.
+`/root/git_vm_readiness` is now the sole acquisition operator for fresh owned
+`git-native-policy-20261031/ubuntu2404-media-v1`, using the exact private
+source/spec/action/root gate and isolated environment. Authorization includes
+the five fixed public HTTPS downloads/signature checks, not image preparation
+or VM launch. Acquisition **completed0**; exec65781 and controller PID519631 are
+terminal, with no retry. Spec SHA
+`b991ee4ac22ae28787942305fef392c3023e3cfa7a844928c04455a6192dda58`;
+gate SHA `dd467f53c7df90d3126a90947333e8a27402118606c5e42f48aae8ae54a4d5d2`.
+Launch receipt is `host-draft/execution-gates/acquire-v1-launch.json`.
+Root read the acquisition report (SHA
+`8a4492d5848cc9da9c57df1cf1d2ffa17e6cb70a555c395cd291480a7b46a0a1`)
+and independently rehashed all5 downloaded artifacts and checked mode0400.
+Image260,177,920bytes matches the pinned3839f148 digest; signed checksum status
+has actual primary fingerprint D2EB44626FDDC30B513D5BB71A5D6C4C7DB87C81 and
+2026-10-27 signature. Acquisition receipt SHA
+`8e05a62552f85d56dbca4654c68040b2078e2fe6d6e6be3c3b9701621b8dc622`.
+Independent receipt review accepted all15 receipt/execution references and all5
+full artifact hashes/lengths/modes. No bootability/native-policy claim.
+
+The evolving host controller remains with `/root/git_vm_media_design`. Root
+identified a transport mismatch (old22-file ISO/mapping versus reviewed26-file
+payload/list manifest); author is integrating the exact guest payload before
+prepare review. First-boot QEMU diagnostics may go to `/dev/null` with explicit
+loss of startup stderr documented; structured startup/exit/QMP and bounded
+guest serial evidence remain required. This avoids an unbounded diagnostic file
+without changing host crash reporting. No VM or guest/package handle exists.
+Next: accept actual media authentication, review preparation/launch/console code,
+pass fresh resource checks and run the bounded offline observation.
+
+Host v2 preparation-only review is now accepted by root. Root rehashed all9
+source bindings after reading the code changes and review. Frozen host.py SHA
+`dce4ebacbfae46f158717e38e797696679f2c52c26d54a134124f7eb573b23cf`,
+setup SHA `7b8020cf43adfbed784080571e4a3d92981bb60849634b886ca31e2d2f7c1793`.
+24 isolated checks passed (16host/6control/2setup); new payload integration and
+serial failure-transcript retention have focused tests. Review at prepare
+authorization SHA `4be01a3e7952ea8baed55ab01fdd0272eb145de386c0773df235e19e4dd34c6c`.
+`/root/git_vm_readiness` is assigned exact `prepare` on the acquired root, with
+fresh source/spec/root/setup gate and resource checks. This permits only image
+metadata/help/ISO tools and creation of owned overlay/firmware/seed artifacts;
+no QEMU guest launch, guest command or package operation. Prepare **completed0**;
+exec98223 and controller PID521246 are terminal. Prepare gate SHA
+`5c8acfb7fd885fc61004b8349f585bc0c90e569d289424337a9f3d914f6de2c7`.
+Root read the preparation report SHA
+`f66054e712457122414d362e091b2d9b9ef01c7976e38463531d434bca6a73e8`
+and independently rehashed all4 prepared artifacts. `prepared.json` SHA
+`1ca2038855a0dfcf533eda000e3eeeb8ee16108a0ee40c9d440cdc02c8eaf7be`;
+guest UUID `4e3a2c5d-eafb-4242-8cb7-6327811bf383`, private sockets directory
+`/tmp/atlas-policy-4e3a2c5d-eafb-4242-8cb7-6327811bf383` currently has no guest
+sockets. Operator observed exact16GiB overlay/3.5GiB base chain, matching
+firmware,26 payload hashes/modes and ISO content comparison with only expected
+Rock Ridge owner/mode normalization. Independent result review is in progress.
+Author keeps host/setup/payload frozen while adding a separately reviewed
+graceful first-boot shutdown path to console control. That terminality path,
+prepared-result review and fresh runtime conditions precede launch.
+Root requested one shutdown correction: a terminal failed/degraded cloud-init
+run must remain a failed validation result but must not prevent safe graceful
+shutdown when no package work is active. Running/unknown initialization remains
+ineligible. That correction passed a failing regression then9 fake protocol
+checks. Root read/rehashed the6 updated bindings; control SHA
+`368e5ccdb3048c29e73debe460f2ff13f441f28e78ae9dbbf9fcb54e428d47f5`.
+Independent actual-preparation and combined first-boot review passed, report SHA
+`db95bbc5fbe5f87c77c898987c67429f8db2462e1b5ac7366d7bddf90a729d0e`.
+Root assigned `/root/git_vm_readiness` the single prepared UUID's first boot:
+launch, read-only status, normal login-probe and separately gated graceful
+shutdown only, subject to fresh resources/identity. **Live first-boot supervisor:
+exec60548/PID523059; QEMU PID523061, starttime1176967**, UUID
+`4e3a2c5d-eafb-4242-8cb7-6327811bf383`. QMP/serial sockets are under the recorded
+`/tmp/atlas-policy-4e3a2c5d-eafb-4242-8cb7-6327811bf383/` directory.
+The sole operator reports fresh7.72GiB MemAvailable, zero PSI averages,
+121,217,724,416bytes disk free, no competing QEMU processes and KVM access.
+Launch/claim receipts exist; guest identity/login success is not yet claimed.
+QMP status completed0 and matched the exact UUID/name, running=true, QEMU10.2.2.
+The first login-probe exec89778/PID523162 ended1 at the getty wait, before
+credentials or guest commands were sent. Saved token
+`856146f41114ec754ad9a83e384934a6`, transcript13,462bytes SHA
+`5fa2b6fabb8accdd6cb2ffef73115e0f4170a48e7d81b0a5293cb4699c025595`.
+Console showed native systemd-networkd-wait-online progressing41s–1m41s.
+Original VM/supervisor60548 remain running; no shutdown gate/request exists.
+Root authorized a bounded passive serial observation of that same UUID using
+reviewed helpers, with no bytes/authentication sent, to establish actual getty/
+boot progress before any new login attempt. Retain all failure/capture evidence;
+an observer timeout must not restart or stop the guest.
+Passive observation exec66322 ended at its deadline with0bytes received/sent;
+that receipt is retained. One explicitly authorized newline redraw then produced
+the actual `atlas-policy login:` prompt (22bytes), SHA
+`3a87fff57e166fd69825c04d9505e2b87b9a924286e242ed6ea7e52263de75c9`,
+bound by `firstboot-observations-v1/redraw-01.json`. Root authorized a fresh
+second login-probe gate against the same unchanged controller and VM based on
+that new observed state. No restart/config change or credentials in prior
+captures. Original supervisor60548 remains the live VM handle.
+Second login-probe completed0, token`f62ba8efdd0b07ce8c11d3802914cf25`, with
+the framed command end observed. Sole operator reports actual Ubuntu24.04.5
+LTS / VERSION_ID24.04, own kernel6.8.0-147-generic x86_64, fixture UID/loginuid
+1000 on `/dev/ttyS0`, matching product UUID, unconfined shell, AppArmor in active
+LSMs, no `git` in PATH, and clean cloud-init done/RC0. These observations await
+final receipt review and do not prove package absence or Git qualification.
+All assigned probe commands are terminal. Operator is proceeding with the
+separately gated fresh idle proof and one graceful powerdown; original
+supervisor60548 remains authoritative until its actual terminal receipt.
+The first shutdown helper ended1 **before any powerdown request**: its two
+process scans saw guest PID615 `unattended-upgr`. Cloud-init was clean done,
+UID/loginuid1000 and scan_errors empty. Receipt token
+`3ece27937f26accac2dcebf4855eee37`, log SHA
+`341c5b1eeccda241564870d8d1d5fbef54534f268c4e0d0cdd0654c4a45e6535`.
+No shutdown-request exists; VM523061 and originalsupervisor60548 remain live.
+Root authorized only bounded read-only diagnostics of that exact guest process,
+its native unit/helper identity and package-lock metadata before any retry.
+`/root/git_vm_media_design` is assigned a separate candidate control-v5.py if
+actual evidence proves this is the persistent shutdown helper rather than an
+active package transaction. Current reviewed control.py stays frozen; no helper
+kill, service/config change, VM restart or name-only exclusion is authorized.
+The three scoped guest diagnostics completed0 and identify PID615/start12436
+as root-owned packaged `/usr/share/unattended-upgrades/unattended-upgrade-shutdown`
+with `--wait-for-signal`, native unit MainPID615/ControlPID0 and no children
+across both threads. Actual helper SHA
+`8fbf4e278c4ad457e82cc05586631b1a0550dd9d10892a70487ef74c623066e0`,
+package unattended-upgrades2.9.1+nmu4ubuntu1. Native apt_pkg query reports
+InstallOnShutdown=false; `/proc/locks` is empty and the unattended lock absent.
+Normal-user `/proc/615/exe` denial remains explicit. Root accepted using exact
+unit/argv/native-script evidence for this scoped helper distinction without
+inventing a sudo requirement merely to remove that access gap.
+Candidate v5 is deliberately restricted to this actual UUID/PID/starttime and
+must freshly recheck its proof before permitting the one graceful request.
+Firstboot report checkpoint SHA
+`8cd4b69d892d45f7faa6009a53bfbca7f875b18f700583306b29e598ccd4320e`;
+stage-checkpoint-02 SHA
+`251267d5aa69acf3b37bbf3652cb5604822669272c4c72a0a0932be3d5bf5bb4`.
+Still no powerdown request or terminal receipt; supervisor60548 remains live.
+No setup, worker, baseline or native package action
+is authorized for this first run. Keep original supervisor live and poll its
+exact handle; no restart/force-kill on observation timeout.
+
+`/root/git_offline_cache_design` completed official-doc/source-only research in
+`docs/reports/2026-10-31-git-apt-offline-cache-design.md`, SHA
+`91816e8278e0a4a4fa26e0d6d96a53f112b8184201cc730b0a6955e552bc8937`.
+Candidate route, conditional on actual HTTP sources: guest-only loopback static
+proxy over read-only staged files, original repository URLs/native APT trust
+and cache identities, followed by native download-only and unchanged Atlas
+install with the proxy stopped. This is a future preparation transport, not
+guest networking or a package shim. It remains design-only pending review and
+actual baseline/feasibility; no package download/runtime was performed.
+Independent file/docs-only review of that conditional APT design is now assigned
+to `/root/git_native_policy_scope` while the sole operator handles first boot.
+
+Read-only next-stage capability observation: sandbox-visible PATH contains
+qemu-system-x86_64,qemu-kvm,qemu-img,virt-install,virsh,virt-host-validate and
+xorriso; cloud-localds/genisoimage were not found. `/dev/kvm` was absent in that
+sandbox-visible read. This earlier observation did not establish host KVM
+availability; the new actual-host assessment above supersedes that visibility
+gap, subject to final evidence review. Neither is native-policy evidence.
+No virtualization binary was executed,
+no VM started and no host configuration changed by this observation.
+
+## 2026-10-31 headless execution checkpoint history
+
+Previous goal turn: **progress** — completed and independently reviewed the fresh
+Debian and Ubuntu24.04 nonroot Git installation, lifecycle and recovery matrices.
+Root accepted both final reports. The previous skill-status-only reply made no engineering
+progress; saved state was revalidated before execution resumed.
+
+- Full objective remains the complete cross-distro/newcomer milestone for user
+  review before GitHub publication. No commit, push or Git module tuple promotion.
+- Frozen Git implementation: independent review passed; focused143/0 and latest
+  isolated full suite2,030/0. No production code changed during this qualification.
+- All four inventory and root roles completed/stopped. Debian root's controller75
+  remains explicitly recorded alongside independently reviewed recovered results.
+  Fedora and both Ubuntu root roles completed normally;30 product assertions each.
+- Fedora nonroot role:798 main assertions/265 recorded invocations, independent
+  PASS and stopped. Debian fresh v3 nonroot role:750 main assertions/251 recorded
+  invocations plus18 prior refusal assertions, independent PASS and stopped.
+  All four Debian post-install workers preserved full package AND history bytes.
+- Root read/accepted `docs/reports/2026-10-31-git-debian-sudo-validation.md`, SHA
+  `6cb48ea876918d16e39f9c0094186c472d00818b4fa2a482b74a34eb5322525e`.
+  ExactCID `b191729d2e8893377ca1a9a36366b1e72a8e35b11bca15c7017f86370ca9f731`
+  exited/PID0; stop16595 and all earlier sessions terminal. Original failed Debian
+  attempt remains preserved. No controller lock at that checkpoint.
+- Ubuntu24.04 nonroot also passed750 main assertions/251 recorded invocations,
+  plus18 refusal assertions. Root accepted independent final report
+  `docs/reports/2026-10-31-git-ubuntu2404-sudo-validation.md`, SHA
+  `b881dd2a7315aa0a0d20701c5940e4338f8986b27201fd1e2cc29d6bdacabfe3`.
+  ActualUID/GID1001; root independently verified complete package/history
+  preservation through all four post-install stages. ExactCID
+  `65f9c7d5a421be3d70c7d470fb899741802d7b18b03c260905d22103d133a062`
+  exited/PID0; stop42297 and every prior runtime session terminal. No active
+  qualification controller or runtime at this checkpoint.
+- Ubuntu26.04 nonroot passed750 main assertions/251 invocations plus18refusal
+  checks through native sudo-rs. Root read/accepted independent final report
+  `docs/reports/2026-10-31-git-ubuntu2604-sudo-validation.md`, SHA
+  `5adefa9ef5e910fee53344ede122d7b9706ad9ec653968384fcc73f5650165cb`.
+  ActualUID1001, exact48Git additions after21sudo-preparation additions;
+  all four post-install package/history comparisons unchanged. ExactCID
+  `9c855f22b577f396b7467972e4976ee7eb4f344b620f47a0faf9f9d665fd8c31`
+  exited/PID0; stop82215 and all previous sessions terminal. All four root and
+  nonroot Git lifecycle roles now have accepted scoped evidence; no tuple yet.
+- Fedora failure role passed the planned exclusion/refusal/restoration path:
+  10 assertions/CLI4 with zero package changes; explicit git-core fixture prep
+  added17 packages; nonroot recovery23 assertions/ten calls preserved complete
+  package AND history bytes. Root accepted independent final report
+  `docs/reports/2026-10-31-git-fedora-failure-validation.md`, SHA
+  `ef366d0b06a03bce6bd88ad97e77ecf3aa7201f562dd22cb13b48dc881ca4d59`.
+  ExactCID `224da75ab2137147ca2aad17964e2783774585ea1b02ae42b1a63bbcd393d251`
+  exited/PID0,stop32740/all earlier sessions terminal. No live controller/runtime
+  at that checkpoint. This is manual prerequisite repair/reuse, not DNF partial
+  transaction or candidate-driven runtime repair.
+- Debian APTfailure role passed10failure assertions/CLI4 after55exact additions,
+  with no Atlasownedpublication and checked hookremoval. Same-HOME rootfixture
+  recovery26assertions/ten calls preserved complete package/history receipts.
+  Root accepted `docs/reports/2026-10-31-git-debian-failure-validation.md`, SHA
+  `4ee01bbc753aabb1e381db3f8fd7ef6187e371595d8cc501189b60564a6d00de`.
+  ExactCID `dd6dc6cbec9f8a4daebba11879b40e6cf3b75831ba1e07b9f902654e214f63c5`
+  exited/PID0;stop46041/all prior sessions terminal. This tests actual post-invoke
+  backend failure, not mid-install interruption; nonroot coverage is separate.
+- Ubuntu24.04 APTfailure role passed10failure assertions/CLI4 after46additions;
+  hook removed/noownedpublication. Same-HOME root recovery26assertions/ten calls
+  preserved complete package/history. Root accepted final independent report
+  `docs/reports/2026-10-31-git-ubuntu2404-failure-validation.md`, SHA
+  `180e61f4e790f5f22d10949fc57a100cc0b7d434d9eaab988865b0e44765ca49`.
+  ExactCID `5f90dad210dbe92e2cb1aa6dc5c7a066ac1e4adda99db1192bca8328d1eb36db`
+  exited/PID0,stop88123/all earlier sessions terminal. No active runtime/controller
+  at that checkpoint. Actual target stderr/inventories independently reviewed.
+- **Current/next action:** sole operator `git_debian_v3_operator` cleared for
+  final planned target Ubuntu26.04 failure-useradd-v3 preflight,create,refresh,
+  resolve-git ONLY, then fresh exact bound review before fault/transaction.
+  No sudo/account preparation in this root APTrole; do not reuse the prior
+  nonroot48-addition bound. `git_debian_v3_review` checks actualtarget metadata,
+  baseline,image/source/resources. Root owns trackers and final acceptance.
+  Preflight passed18prior exactCIDs exited/PID0,148hashes,7.18GBmemory/
+  121.51GBdisk. Create82635 terminated0; freshCID
+  `4b604b08813781691c7147c78340d98ebf23e0a775d04a276035731fdcd98fe2`.
+  Refresh71965/resolve-git9909 terminated0. Root/independent accepted bound SHA
+  `82e82cc07e2d515b8a800fe99c2bd79bdd42804a7dc3ed426b068c90c5c9f460`:
+  53 exact metadata rows matchacceptedUbuntu26root,87-rowbaseline unchanged,
+  22,595,876archive/106,575,872installed bytes,no upgrades/removals,all15hashes/
+  fingerprint/floors verified. Operator cleared package-failure ONLY with
+  exacthook cleanup/noownedpublication required before recovery clearance.
+  Package-failure6771 terminated0/10PASS/CLI4; root/independent confirmed87→140
+  inventory/exact53additions/no originalchanges/removals,actualtargetpost-invoke
+  error,no Atlasownedfiles/locks,arm/disarm0/hook+markerabsent. Same-HOME root
+  recovery3088 terminated0/26PASS/tenrecordedcalls0; root independently compared
+  complete package/history equality. Stop24146 terminated0 and root checked
+  exactCID exited/PID0. No active runtime/controller atcheckpoint; final
+  independent final PASS subsequently read/accepted by root; currentcheckpoint
+  records exact report/hash.
+  Independent `git_native_policy_scope` is doing file-only native-policy
+  applicability planning for Git, writing only a new report. No VM/tests/runtime
+  commands authorized to that reviewer. Root retains acceptance and trackers.
+- Frozen controller `.local/state/atlas/git-qualification-20261030-r3/run-host-useradd-v3.sh`
+  uses manifest SHA `9ad021e49e984fb7521d7ac7ecc70d545c7dc7916129f45cf473b0534bab5cd5`
+  and existing `execution-gates-useradd-v3.json`.148 hashes reviewed; original
+  artifacts and failed attempts unchanged. No package-killing deadline, crash
+  signals, host mounts/session/credentials or host configuration changes.
+- Ubuntu26.04 package-failure role remains. Complete Git
+  qualification/security applicability review before tuple promotion; subsequent
+  modules, real newcomer/desktop journey, full gstack and final Cloudflare audit
+  remain required. Container success does not establish desktop support.
+
+
+## 2026-10-31 Ubuntu24 failure execution history
+
+- Execution history: sole operator `git_debian_v3_operator` cleared for
+  fresh Ubuntu24.04 failure-useradd-v3 preflight,create,refresh,resolve-git ONLY.
+  Root and `git_debian_v3_review` review a fresh exact package-failure bound before
+  arming the container-only APT hook or installing. Same rootfixture and failed
+  HOME recovery protocol; no create-user. Preserve all previous roles/evidence.
+  Preflight passed17 prior exactCIDs exited/PID0,148hashes,7.32GBmemory/
+  121.61GBdisk. Create92243 terminated0; freshCID
+  `5f90dad210dbe92e2cb1aa6dc5c7a066ac1e4adda99db1192bca8328d1eb36db`.
+  Refresh93467/resolve-git67124 terminated0. Root parsed46 exactmetadata rows
+  equal acceptedUbuntu24root and verified freshbound SHA
+  `3c5bcabbadf823dfdf9ef1cd830ec7c189af21a608ac48870069895b43b84add`:
+  18,892,596 archive/92,694,528 installed bytes,92-rowbaseline unchanged,
+  no upgrades/removals,allresolverhash/fingerprint/floors pass. Independent
+  readiness PASS accepted; operator cleared same-role package-failure ONLY,
+  exacthookremoval/noownedpublication required before recovery clearance.
+  Package-failure42743 terminated0/10PASS/CLI4. Root/independent verified actual
+  targetstderr post-invoke error and92→138 inventory/exact46additions/no original
+  changes/removals; no Atlasownedfiles/locks. Arm/disarm0,hook+marker absent.
+  Operator cleared same-HOME root package-recovery thencheckedstop onlyifpass;
+  complete rootpackage/history equality required.
+  Ubuntu24 package-recovery25306 terminated0/26PASS/tenrecordedcalls0; root
+  independently compared complete package AND history equality across138packages.
+  Stop88123 terminated0; root verified exactCID exited/PID0. No active
+  controller/runtime atcheckpoint; final independent PASS subsequently
+  read/accepted by root, exact report/hash in currentcheckpoint.
+
+## 2026-10-31 Debian failure execution history
+
+- Execution history: sole operator `git_debian_v3_operator` cleared for
+  fresh Debian13 failure-useradd-v3 preflight,create,refresh,resolve-git ONLY.
+  No create-user in this root APT failure role. Review fresh exact package-failure
+  bound before any fault/transaction. A unique container-only post-invoke false
+  hook exercises a real backend error after native package installation; confirm
+  hook removal and no managed-state publication, then separately clear recovery.
+  `git_debian_v3_review` owns file-only review of APT fault/restore flow and bound.
+  Independent reviewer found no concrete mismatch in frozen APTfault/cleanup/
+  recovery flow. Preflight verified16 prior exactCIDs exited/PID0,148hashes,
+  8.53GBmemory/121.73GBdisk. Create69301 terminated0; freshCID
+  `dd6dc6cbec9f8a4daebba11879b40e6cf3b75831ba1e07b9f902654e214f63c5`.
+  Refresh64286/resolve-git66033 terminated0. Root checked fresh bound SHA
+  `d84ebc3f1457a28d68fb34707448ad592c41e38f89122538809a83bc826db0fb`:
+  all55 exact metadata rows match accepted Debianroot,78-rowbaseline unchanged,
+  29,061,260 archive/134,767,616 installed bytes,no upgrades/removals,hashes/
+  fingerprint/resourcefloors pass. Full55 expectedadditions reflect the planned
+  post-invoke failure after native installation. Independent readiness PASS
+  accepted; operator cleared package-failure ONLY, automatic exact hook removal
+  and no owned publication required. Recovery awaits actual-result review.
+  Package-failure45966 terminated0/10PASS/expectedCLI4 after actual post-invoke
+  false error. Root/independent accepted78→133 inventory/exact55additions/no
+  originalchanges/removals; nativeGit2.47.3 present but Atlasownedfiles/locks
+  absent. Arm/disarm0,exacthook/armedmarker absent confirmed by collected and
+  additional read-only receipts. Operator cleared same-HOME package-recovery
+  thencheckedstop onlyifpass; complete rootpackage/history equality required.
+  Debian package-recovery17665 terminated0/26PASS/tenrecordedcalls0 in same
+  failed privateHOME/rootfixture. Root read log and independently verified
+  complete package AND history equality across133packages. Stop46041 terminated0;
+  root verified exactCID exited/PID0. No live controller/runtime atcheckpoint.
+  Independent final PASS subsequently read/accepted by root; currentcheckpoint
+  records exact report/hash.
+
+## 2026-10-31 Fedora failure execution history
+
+- Execution history: sole operator `git_debian_v3_operator` cleared for
+  fresh Fedora44 failure-useradd-v3 preflight then create,create-user,refresh,
+  resolve-git ONLY. Root and `git_debian_v3_review` must review the exact bound
+  before the temporary container-only DNF exclusion refusal. Expected additions
+  are empty for this fault; retain full fresh resolver evidence/resource bounds.
+  Restore DNF configuration exactly before any recovery. Subsequent git-core-only
+  preparation requires its own fresh resolver/bound; it is manual fixture repair,
+  followed by actual nonroot Atlas reuse, not candidate-driven runtime install.
+  Independent reviewer read frozen fault/restoration flow and found no concrete
+  mismatch; confirms unarmed fingerprint→container-only exclusion→terminality→
+  hash-verified backup restoration/byte equality before recovery.
+  Operator preflight passed15 previous exactCIDs exited/PID0,148hashes,
+  8.20GBmemory/121.86GBdisk. Create5268 terminated0; freshCID
+  `224da75ab2137147ca2aad17964e2783774585ea1b02ae42b1a63bbcd393d251`.
+  Create-user terminated0,actualUID/GID1000/1000. Refresh65267 terminated0;
+  root verified both prerequisite package inventories unchanged. Normal unarmed
+  resolve-git97539 terminated0. Root/independent accepted package-failure bound
+  SHA `c938c2bb9cd0fc996a0489d3b9d722d8a8716a8a13fb53f4f5629fde7e20f66f`:
+  expectedzeroadditions,13resolverhashes/fingerprint/147-rowbaseline matched.
+  Root parsed91 exact normalresolverrows equal acceptedFedoraroot;37MiBarchive/
+  142MiBinstalled estimates conservatively bounded64/256MiB,2GiBdisk/memoryfloor.
+  Operator cleared package-failure ONLY with automatic container exclusion and
+  checked restoration. No subsequent git-core preparation cleared yet.
+  Package-failure22863 terminated0/10PASS/expectedCLI4; root inspected exact
+  empty packagecomparison,absenceownedstate/locks and arm/disarm0. Saved original
+  and restored DNF config hash
+  `925151c8e1f2b1dd097877f3b53c9a8e236fe5b391ca091e2da3164305b30faf`
+  match; additional read-only check confirms byteidentity and armedmarkerabsent.
+  Root accepted scopedfailure and cleared resolve-git-core ONLY then fresh
+  git-core-fixture bound review before manual prerequisite installation.
+  Independent failure/restoration PASS accepted; verified armedbytes exactly
+  original plus the declared exclusion, restoredhash matches pre-armfingerprint.
+  Resolve-git-core71978 terminated0. Root/independent accepted manual
+  git-core-fixture bound SHA
+  `5be8837aaea295550c438f47be781010f95a895f0002bdd1d121c71ee391f5e3`:
+  17 exact additions,git-core0:2.56.0-1.fc44,git metapackage absent,weakdeps
+  retained;22MiBarchive/86MiBinstalled estimates bounded32/128MiB. All13resolver
+  hashes/147-rowbaseline/restoredconfig fingerprint match,2GiBfloors passed.
+  Operator cleared git-core-fixture ONLY; nonroot recovery awaits actualresult.
+  Git-core-fixture86619 terminated0; root/independent accepted actual147→164
+  inventory/exact17additions/no existingchanges/removals. Git runtime2.56.0
+  ownedbygit-core.x86_64;git metapackage,faultmarker and Atlasownedfiles absent.
+  Native download retried a mirror503 and completed;no override used.
+  Operator cleared actualnonroot package-recovery thencheckedstop onlyifpass,
+  requiring complete unchanged rootpackage/history through recovery.
+  Package-recovery50027 terminated0/23PASS/tenrecordedcalls0 atUID1000; root
+  read full log and independently compared complete package AND history equality.
+  Git metapackage remains absent/runtimegit-core2.56.0;164package rows preserved.
+  Stop32740 terminated0; root verified exactCID exited/PID0. No live runtime or
+  controller at checkpoint. Final independent PASS subsequently read/accepted
+  by root; current checkpoint records report/hash.
+
+## 2026-10-31 Ubuntu26 sudo execution history
+
+- Execution history: fresh Ubuntu26.04 sudo-useradd-v3 qualification with
+  the same frozen controller. Recheck all prior exactCIDs terminal, source and
+  resource floors before create. Sequential prerequisites: create,create-user,
+  missing-sudo,refresh,resolve-sudo; then review its fresh exact sudo transaction
+  bound before installation. Preserve default sudo-rs and actual nonzero fixture
+  UID. Each package transaction requires its own reviewed bound.
+  Reuse sole operator `git_debian_v3_operator` and independent file-only reviewer
+  `git_debian_v3_review`; both resumed for this role. Root owns trackers.
+  Operator preflight verified all14 known exactCIDs exited/PID0,148hashes and
+  8.13GB memory/121.97GB disk available. Create23923 terminated0; freshCID
+  `9c855f22b577f396b7467972e4976ee7eb4f344b620f47a0faf9f9d665fd8c31`.
+  Create-user terminated0(actualUID/GID1001/1001); missing-sudo50474 terminated0
+  with9PASS. Root checked complete package/history equality through both stages.
+  Refresh27689/resolve-sudo26110 terminated0. Root parsed21 exact metadata rows
+  and checked all resolver hashes/fingerprint/87-rowbaseline for sudo bound SHA
+  `da8073bcee191cf98b9df5c43f5000470367691cb9fd7bbb6ce407df0a044431`:
+  native sudo/sudo-common/sudo-rs and dependencies,11,093,596 archive/38,524,928
+  installed bytes,no upgrades/removals. Independent readiness PASS accepted;
+  operator cleared install-sudo→denied-sudo→exactgrant→resolve-git, retaining
+  native sudo-rs. Fresh native Git bound review required before Git transaction.
+  Install-sudo32219 terminated0/exact21additions; root checked actual
+  `sudo-rs 0.2.13-0ubuntu1.2`. Denied-sudo8198 terminated0/9PASS/CLI4 with
+  sudo-rs's refusal diagnostic; no fabricated password-required claim.
+  Authorize terminated0, exact apt-get Git-only rule parsedOK. Root compared
+  complete unchanged package/history through both stages. Resolve-git89790
+  terminated0. Root/independent native bound PASS accepted SHA
+  `e4ec96c4eb2f604626fe0c8e1c11115db13edaab228c85b4f5376f12c64fed17`:
+  48 exact additions equal prior root53 minus five exact-version dependencies
+  supplied by sudo preparation;no upgrades/removals. Git1:2.53.0-1ubuntu1.1,
+  21,076,792 archive/103,099,392 installed bytes,108-rowbaseline and all15
+  resolverhashes/fingerprint verified. Operator cleared native-install only,
+  retaining sudo-rs; postmatrix follows actual-result review.
+  Native-install40454 terminated0:29 assertions/nineCLI0,actualUID1001 through
+  sudo-rs,exact48additions/no existingchanges/removals. Root read log/comparison
+  and terminal sleep1+exitedorphans1332/5595. Operator cleared same-role
+  lifecycle/configuration/states/file-faults then checkedstop only if allpass.
+  Independent native actual-result PASS accepted; recomputed108→156 inventory,
+  ninecalls/repeatbytes/mode600/ownership/inodes/sourcechecks. Lifecycle17413
+  and configuration28967 terminated0 with28/154PASS. Root checked complete
+  package/history equality forboth; independentreview matched57calls/20saved
+  equalitypairs. States93621 terminated0/298PASS with fullpackage/history
+  unchanged. File-faults43566 terminated0/241PASS; root independently checked
+  complete package/history equality for both finalworkers. Stop82215 terminated0;
+  root verified exactCID exited/PID0. Main750assertions/251invocations plus18
+  refusal assertions passed; allsessions terminal/no controller atcheckpoint.
+  Final independent PASS subsequently read/accepted by root; current checkpoint
+  records exact report/hash.
+
+## 2026-10-31 Ubuntu24 sudo execution history
+
+- Execution history: sole operator `git_debian_v3_operator` is cleared for
+  fresh Ubuntu24.04 sudo-useradd-v3 prerequisite stages: recheck all prior exact
+  CIDs terminal/resources/source, then create,create-user,missing-sudo,refresh,
+  resolve-sudo. Record actual nonzero UID; Ubuntu has a preexisting account that
+  must not be adopted. Fresh sudo bound requires root/independent acceptance
+  before installation. `git_debian_v3_review` owns file-only independent review.
+  Operator owns new live handles and must send them promptly for this tracker.
+  Ubuntu preflight passed13 prior exactCIDs exited/PID0,148hashes,7.61GB memory
+  and122.14GB free storage. Create7915 terminated0; newCID
+  `65f9c7d5a421be3d70c7d470fb899741802d7b18b03c260905d22103d133a062`.
+  Create-user95051 terminated0, actual newUID/GID1001/1001 only atlasqual group;
+  preexisting Ubuntu account not adopted. Missing-sudo81227 terminated0/9PASS.
+  Root checked complete package/history equality through both stages.
+  Refresh46275/resolve-sudo48838 terminated0; all92 baseline packages unchanged.
+  Root parsed and verified sudo bound SHA
+  `4251a4170a83b1c1b27057fbab96ca16fb3f816269e853290c9b064256a1f19d`:
+  libapparmor1 amd64 4.0.1really4.0.1-0ubuntu0.24.04.9 and sudo amd64
+  1.9.15p5-3ubuntu5.24.04.4 only;1,000,460 archive/3,678,208 installed bytes,
+  no upgrades/removals. Independent bound review PASS accepted; all15resolver
+  hashes,92-rowbaseline,fingerprint,UID1001/isolation/sourcechecks matched.
+  Operator cleared install-sudo→denied-sudo→exactgrant→resolve-git, then fresh
+  native bound review before Git installation. No concurrent workload.
+  Install-sudo80402/denied-sudo86424/authorize terminated0. Root checked exact
+  two-package comparison and unchanged complete package/history through denial
+  and grant; sudo required a password without a terminal, not authenticated
+  policy denial. Exact single Git-install grant passed visudo.
+  Resolve-git52475 terminated0; root/independent accepted native bound SHA
+  `e5098c855ac0334c6e4b850bf6dc20188ab378085de9c4b783f52c8066746ff8`:
+  46 exact additions match accepted Ubuntu24 root, Git1:2.43.0-1ubuntu7.4,
+  18,892,596 archive/92,694,528 installed bytes,no upgrades/removals. All15
+  resolver hashes/fingerprint/94-rowbaseline matched; capacityfloors passed.
+  Operator cleared same-role native-install; report actual result before
+  post-install matrix. Independent actual-result review remains open.
+  Native-install43149 terminated0:29assertions/nineCLI0,actualUID/GID1001,
+  exact46additions/no existing changes/removals. Root read full log/comparison/
+  sleep-only terminal receipt. Operator cleared sequential lifecycle,
+  configuration,states,file-faults and checkedstop only if allpass. Independent
+  native result review PASS accepted; final matrix review remains open, no tuple
+  promotion. Lifecycle75207 terminated0/28PASS with complete package/history
+  equality. Configuration32394 terminated0/154PASS; root independently compared
+  complete package/history equality for both workers. Independent interimreview
+  also matched all57 calls/20stored equalitypairs andUID1001/sourcechecks.
+  States42450 terminated0/298PASS; complete package/history unchanged.
+  File-faults30192 terminated0/241PASS; root independently checked complete
+  package/history equality for both final workers. Stop42297 terminated0; root
+  verified exact Ubuntu24 CID exited/PID0. Main750 assertions/251invocations and
+  18prior refusal assertions passed. No active runtime/controller at this
+  checkpoint. Final independent PASS subsequently read/accepted by root; see
+  current checkpoint for exact report/hash.
+
+## 2026-10-31 Git qualification execution history
+
+Previous goal turn: **no progress** — answered the user's skill-status question.
+Revalidated the saved review and execution gate; the next safe action is the
+fresh Debian fixture retry described below. The preceding engineering turn
+completed the reviewed fixture correction without changing production code.
+
+- Full objective remains the complete cross-distro/newcomer milestone for user
+  review before publication. No module tuple, commit or push is approved yet.
+- Frozen Git code passed independent implementation review and the isolated
+  full suite (2,030/0). Real Fedora root checks passed30 assertions;9CLI calls0;
+  exactly91 new packages/no changed or removed originals. Container stopped.
+- Real Debian root checks passed30 assertions;9CLI calls0; exactly55 additions,
+  no changed/removed originals. The controller exited75 on an unreaped zombie.
+  Independent recovery collected/verified results and stopped the exact container.
+  Controller75 and missing original worker exit remain explicit; no fabricated
+  ordinary stage success. Both independent reports were read/accepted by root.
+- Ubuntu24.04 root passed30 assertions,9CLI calls and exact46 package additions,
+  with no changed/removed original packages. Root inspected native-install0 and
+  stop0 receipts, exactCID exited/PID0. Sessions30864/9834 are terminal. Root read
+  and accepted independent PASS in `docs/reports/2026-10-31-git-ubuntu2404-root-validation.md`,
+  SHA `2657866d26dbd060b23209e91acfdc1623ba91c2a6f6b7c87741e458ee4810b9`.
+- **Current work:** terminal-v2 host correction passed27 synthetic checks and
+  independent review; root accepted all91 manifest hashes, unchanged original82
+  and bundle, then created its distinct gate. Manifest SHA
+  `dd30ca3ca1841d3d4fbf07ccadc107a2bffb86b66e5c5adf51470c6494770d52`.
+  Report: `docs/reports/2026-10-31-git-terminality-harness-review.md`, SHA22137990….
+- Ubuntu26.04 root passed30 assertions and9CLI calls0; exactly53 additions,
+  no changed/removed originals. Root inspected native-install0/stop0 and exactCID
+  `6f0566650b76bd5906c075adbae74e4e35efe03591a0f92fce65e4444a24af53`
+  exited/PID0. Sessions84484/42906 are terminal. The real terminal receipt showed
+  sleep1 plus exited orphan2157/PPID1/Z; terminal-v2 completed normally. Root read
+  and accepted independent PASS in `docs/reports/2026-10-31-git-ubuntu2604-root-validation.md`,
+  SHA `50e8ef9ba9a372687a086267905c0874e81f02377bf2902adb6eed12dcf8f29a`.
+- All root-install product checks now have passing evidence across Fedora44,
+  Debian13, Ubuntu24.04 and Ubuntu26.04 (30 assertions and9CLI successes each).
+  Debian retains controller75 and separately reviewed recovery; never label all
+  four original controllers successful. All previous role containers stopped;
+  no active runtime session/controller lock at that checkpoint. No module tuple
+  is qualified yet.
+- Fedora44 sudo role completed with genuine fixtureUID/GID1000/1000. Before
+  authorization, install correctly returned4 without package/owned-file changes.
+  The exact container-only Git sudo grant was verified; native install passed
+  29 assertions/nineCLI0 with91 exact additions. Independent native review PASS.
+- Remaining Fedora sudo matrix completed: lifecycle28/configuration154/states346/
+  file-faults241 assertions (769 total), all controller exits0. Root independently
+  checked full before/after package AND history bytes unchanged for each stage.
+  ExactCID `e9057253d153b68afc5ad6a0d26f95b271171fe97b3ea3e01a447d1cb198945c`
+  is stopped/PID0; sessions50736/34078/57644/5551/90154 terminal. Root read and
+  accepted independent PASS in `docs/reports/2026-10-31-git-fedora-sudo-validation.md`,
+  SHA `f341173861f4533bfb9aca572371459d3c9a7817db2055e63c0297046489d1d0`.
+  Its five main workers total798 assertions/265 recorded CLI+hook/direct-query
+  invocations; prior denial9 is separate. Package-failure role remains pending.
+- Debian13 sudo create35006 passed; create-user failed1 before account creation:
+  `/usr/sbin/useradd` exists but the root fixture's restricted PATH omits it.
+  Saved probe confirms command lookup1, getent2 and no fixture home. No subsequent
+  stage or package operation ran. Failed original role and logs stay unchanged.
+  Root checked stop90477 terminal0 for exactCID
+  `68ed69571b4f6580a39c7090a5ab9165a265f41ad1a3135982fa818647ed74de`, now stopped/PID0.
+- **Current/next action:** operator prepares an additive versioned fixture bundle/
+  controller using explicit trusted `/usr/sbin/useradd` for root-only account
+  preparation and `/usr/sbin/visudo` for its later policy validation. Root review
+  identified the second same-class PATH defect before execution. Operator verified
+  both regular executable paths in all four exact pinned userspaces via archive
+  headers from previously recorded stopped bootstrap-sudo containers (no start,
+  pull, extraction or execution); evidence `useradd-v3-path-evidence/summary.json`.
+  Original82/91, bundle and failed role stay unchanged. New role/name
+  suffix and bound identity prevent overwriting/reusing the failed attempt.
+  Frozen v3 is ready:148-file manifest SHA
+  `9ad021e49e984fb7521d7ac7ecc70d545c7dc7916129f45cf473b0534bab5cd5`,
+  bundle SHA `74834a3a871305d3bdf31755aabf17d404e8d7e7877403dba5834e6c1206f2f5`.
+  Root read exact three-line helper delta/controller changes and verified148
+  hashes, unchanged original91 and only prepare-inside/bundlemanifest differences
+  in the new bundle. Useradd private RED3/2→GREEN5/0; visudoRED1/3→GREEN4/0.
+  Final independent review PASS accepted by root, report
+  `docs/reports/2026-10-31-git-fixture-admin-path-review.md`, SHA
+  `cec1ed46fecf1dc18cf4041e7226c3bdf975527f5c0624a8703da1efb31dc5cc`.
+  Root verified the distinct `execution-gates-useradd-v3.json` exists and binds
+  that report/manifest with unchanged full-suite and implementation-review gates.
+  Sole operator `git_debian_v3_operator` is cleared to recheck runtime and
+  resources, then execute fresh Debian sudo-useradd-v3 create, create-user,
+  missing-sudo, refresh and resolve-sudo sequentially. It owns live handles and
+  must report them promptly. No package transaction cleared until its fresh
+  role-specific resolver bound is reviewed. Previous roles remain historical.
+  Previous resumed operator/reviewer were interrupted after returning no status
+  or new role evidence; fresh agents received a concise saved checkpoint.
+  `git_debian_v3_review` owns independent file-only review. At root's last read
+  no new role or controller lock existed; the operator must inspect actual
+  process/container state before execution, not infer terminality from that.
+  Fresh operator preflight verified all12 known containers exited/PID0, rootless
+  runtime,148 hashes,9.06GB available memory and122.20GB free storage. Saved
+  `debian-v3-operator-preflight.json`. Create62586 and missing-sudo33942 terminated0;
+  create-user also0, actualUID/GID1000/1000 only atlasqual group. Root inspected
+  all9 missing-sudo assertions and expected CLI4, and independently compared
+  unchanged authoritative package/history bytes for both preparation stages.
+  NewCID `b191729d2e8893377ca1a9a36366b1e72a8e35b11bca15c7017f86370ca9f731`.
+  Refresh42127 and resolve-sudo15587 terminated0. All78 baseline packages
+  unchanged; the APT resolver alone rewrote its eipp.log.xz history, explicitly
+  permitted and recorded, not a native package change. No controller lock/live
+  workload at this checkpoint; exact container retained idle.
+  Root and independent reviewer accepted install-sudo bound SHA
+  `9bdee9cf26bfae49f31faf56902fadf88cdea6ce79188f5d0884b9d21de72698`:
+  libapparmor1 amd64 4.1.0-1 and sudo amd64 1.9.16p2-3+deb13u2 only,
+  2,130,144 archive/6,983,680 installed bytes; no upgrades/removals. All15
+  resolver file hashes/fingerprint/metadata matched; disk floor1,082,855,648 and
+  memory floor2,147,483,648 bytes passed fresh capacity checks. Operator cleared
+  for install-sudo, denied-sudo, exact narrow authorization and resolve-git,
+  then prepare a fresh Git bound for root/independent review before installation.
+  Install-sudo6642 terminated0 with exactly those two additions. Denied-sudo68761
+  terminated0/ninePASS/CLI4: actual refusal was no terminal/password available,
+  not authenticated policy denial. Authorize also0; root inspected exact
+  `atlasqual ALL=(root) NOPASSWD: /usr/bin/apt-get install -y git` and visudo OK.
+  Authoritative package/history bytes unchanged through denial/authorization.
+  Resolve-git86100 terminated0. Root/independent reviewer parsed all55 exact
+  metadata/resolver additions, identical to the accepted Debian root set;
+  Git1:2.47.3-0+deb13u1,29,061,260 archive/134,767,616 installed bytes,no upgrades
+  or removals. Baseline80 rows unchanged; all15 resolverfile hashes/fingerprint
+  passed. Native bound SHA
+  `2050cb2ce5ae58940a87905bac6f51fddbe73e8f1c0d94417970a9d6b48fe7cf`
+  accepted and native-install cleared for same exact role. Terminal receipt had
+  only sleep1 plus exited orphan937/PPID1/Z, correctly accepted by reviewed
+  state-aware guard. Root package history changed only resolver eipp.log.xz.
+  Native-install48957 terminated0:29 assertions/nineCLI calls0, actualUID/GID1000,
+  exactly55 additions/no changed or removed originals. Root read log/comparison/
+  terminal receipt (sleep1 plus exited orphans937/2557 PPID1/Z). Git owner git,
+  native version2.47.3/package1:2.47.3-0+deb13u1. Operator cleared sequential
+  lifecycle/configuration/states/file-faults, then checked stop only if allpass.
+  Any failure halts following stages; complete root package/history equality is
+  required for each post-install stage. Independent result review remains open.
+  Independent native result review PASS accepted: recomputed80→135 inventory,
+  verified allnine calls/repeat files/mode600/ownership/inodes/sourcechecks.
+  Lifecycle82261 terminated0/28PASS with complete package AND history equality.
+  Configuration44850 terminated0/154PASS; root independently compared complete
+  package AND history equality for both completed post-install workers.
+  States77699 terminated0/298PASS; Debian exercises foreign-empty-legacy refusal
+  in place of Fedora's five legacy migrations. Independent interim review
+  reconciled lifecycle12/configuration45/states118 invocation exits and58 stored
+  equality pairs, UID1000/sourcechecks and unchanged root package/history.
+  File-faults89895 terminated0/241PASS; root independently compared complete
+  package/history equality for states and file-faults too. Stop16595 terminated0;
+  root checked exactCID exited/Runningfalse/PID0. No live runtime/controller at
+  this checkpoint. Five mainworkers total750 assertions/251 recorded invocations;
+  18 prior refusal assertions/twoCLI4 separate. Independent final role report
+  pending before closing this scoped result. No Git tuple qualified yet.
+- Retry Debian sudo in the fresh role, then complete its actual
+  missing-sudo/denied-sudo/native/configuration/state/failure matrix. Ubuntu
+  nonroot and all package-failure roles still remain; no module tuple qualified.
+- Reports: `docs/reports/2026-10-31-git-fedora-root-validation.md` (SHA95dd60af…)
+  and `docs/reports/2026-10-31-git-debian-root-validation.md` (SHAb74d4725…).
+  Full hashes, handles and recovery detail are preserved below.
+
+## 2026-10-31 Fedora sudo execution history
+
+- **Current/next action:** sole operator completed Fedora44 sudo prerequisites
+  (create, create-user, refresh, resolve-sudo) and bound preparation. It owns
+  new handles and reports actual nonzero fixture UID. Fedora sudo create30837
+  and create-user80925 terminated0; actual fixtureUID/GID1000/1000 with only
+  atlasqual group. Refresh6316/resolve-sudo62847 terminated0, exactCID
+  `e9057253d153b68afc5ad6a0d26f95b271171fe97b3ea3e01a447d1cb198945c`.
+  Preflight91 hashes/all8 priorroles stopped/resource floors passed.
+  Root/independent review passed empty-additions install-sudo bound
+  `417bdbfea445eaa39314fd066f96c8a37036ef89cca4fc5cbc0628f1bb551eeb`:
+  actualRPMsudo0:1.9.17-10.p2.fc44 alreadyinstalled,147package rows unchanged.
+  Install-sudo90995, denied-sudo58658, authorize73995 and resolve-git95740
+  terminated0. Denial9PASS/CLI4 left native/userstate unchanged. Root inspected
+  the exact grant `atlasqual ALL=(root) NOPASSWD: /usr/bin/dnf install -y git`.
+  Git bound ready SHA `6aca6b5bc20cc9dda2c9c08f8356991c2dd75485279248285755f397ba4cf5e6`:
+  91 exact additions,37MiB archive/142MiB installed rounded estimates,no upgrades/
+  removals,147 unchanged baseline. Root matched freshrows/resolverhashes and
+  same exact versions as reviewed Fedora root. Independent boundary/bound PASS
+  also verified root package/history receipts and actualUID1000 permission denial.
+  Fedora sudo native-install **32770 terminated0**:29PASS/nineCLI0,91 exact
+  additions/no changed or removed packages. WorkerUID/GID1000; recorded process
+  snapshot shows Atlas as atlasqual and only sudo/dnf elevated. Repeat user-file
+  and package preservation passed; user history is explicitly nonauthoritative.
+  Root inspected log/comparison/terminalsleep-only and accepted independent
+  native-stage PASS. Container retained for the remaining same-role matrix.
+  Root reread all frozen case/shim files and cleared sequential lifecycle,
+  configuration, states and file-faults under terminal-v2, then checked stop ONLY
+  if all four pass. Lifecycle50736/configuration34078/states57644 terminated0;
+  file-faults **5551 is active** (hostPID117308), operator owns polling. Root counted
+  lifecycle28/configuration154 passing assertions; all completed stages preserved
+  authoritative package/history receipts. Unexpected failure stops
+  further stages with evidence preserved; no code edits or reruns authorized.
+  Nonroot lifecycle/configuration/states/file-faults and package-failure roles
+  remain for each target before Git tuple promotion. User's complete milestone,
+  subsequent modules/newcomer journey/final security gates remain unchanged.
+
+## 2026-10-31 root-install execution history
+
+**2026-10-31 resume:** previous turn made progress: Fedora root create, metadata
+refresh and resolve-git each have exit0. Old session43355 is now unavailable and
+its persisted terminal receipt supersedes the stale active note below. Native
+installation had not started at that checkpoint. Root inspected exact owned CID
+`96fdfd8b8d68659f168ee50c1b2ae83425f836d6bc7aa4511b2537ce3e0a457e`:
+exited/PID0, exit137, OOMKilled=false, finished2026-10-30T23:16:44+05:30.
+The reason for that earlier stop is not established; no stop.exit receipt existed
+at the resume checkpoint.
+The independent `git_resume_review` passed the exact source/bound and minimal
+resumption. Root restarted only this recorded sleep keepalive; runtime identity,
+isolation and idle-process checks passed. Native-install completed **exit0** in
+root-owned session **30888 (terminal)** using unchanged r3 controller and bound SHA
+`3e88224a8675d6ca1fe14a6071add6a33199fbe22684f688cdaa2bf21cf40963`.
+Root read30 passing assertions and exact91 additions, no removed/changed existing
+packages. Native install/verify/doctor/status and repeat preservation passed.
+Stop session46529 terminated0; saved inspection shows the exact container stopped.
+Root read and accepted the independent Ponytail PASS in
+`docs/reports/2026-10-31-git-fedora-root-validation.md`, SHA
+`95dd60afca3ab773b6f5d55aa8c39bde6ef0b4c77609acfdd4cf4d640b1b5307`.
+It independently checks nine CLI calls,30 assertions, actual DNF proposal and
+147→238 package count, repeat preservation and cleanup. Sole next operator
+`git_qualification_operator` is cleared for Debian13 root create, production-gate,
+fresh-cache, refresh and resolve-git, then bound preparation only. No Debian
+installation is cleared yet; operator owns and reports all its live handles.
+Debian root create session73829 and production-gate session3169 terminated0.
+Fresh-cache session87198 terminated0 (expected empty-index failure passed).
+Metadata refresh session24822 and resolve-git session13122 terminated0.
+All five Debian prerequisite stages passed; exact CID
+`031c1e3690d0c50b63dfedffed3e6fa041dcd12ace0069ee446f956ddd37df1c`. Its preflight
+verified82 frozen hashes, Fedora stopped/PID0 and current11,140,243,456B
+MemAvailable plus124,789,448,704B free storage/evidence.
+Debian native-install bound is ready: SHA
+`e0b14028314c767a60caa3e321550fe28dc3b5cd5d9faafd5f4e95f382922bc3`,
+55 exact additions,29,061,260B archive/131,609KiB installed estimates, no upgrades
+or removals. Root matched all55 rows and bound resolver hashes. Independent
+metadata review passed, including all selected archive records/size sums. Root
+cleared the sole operator for native-install with this exact bound, then stop
+after confirmed terminality. Native controller session **65306 terminated75**:
+worker log contains30PASS/MODULE_STAGE_COMPLETE, but guard refused process1795
+`[dpkg-preconfigu]`. Fresh operator inspection proves PPID1/stateZ (zombie),
+with only PID1 sleep otherwise. This is a controller-cleanup failure, not yet a
+completed qualification verdict. No native-install.exit exists; root post-package
+comparison/result copy were not reached. `.controller-active` and unresolved
+handle remain; no installation rerun/stop is authorized yet. Operator is preparing
+an exact-CID zombie-aware evidence/cleanup recovery script, with independent
+`git_resume_review` review before execution. Preserve original75 and separate
+recovered receipts; never invent a normal stage0. Independent recovery-script PASS and root review bind SHA
+`3db77dad207c34ea86da5eea50785f62284b6193f8ca953922300b1e1d7f5a23`.
+Root collection session33110 terminated0; root independently verified55 exact
+additions/no changed/removed and nine numbered CLI exits0. Stop session55012
+terminated0; root checked exactCID exited/PID0 and released global lock. The reviewed script preserves original75/missingworkerexit, proves exact
+PID1795 Z through top/proc, gathers and compares full finalpackages, then has a
+separate stop mode with fresh exact-CID checks and archived stale-lock release.
+No test process/container remains live. Original role unresolved receipt remains
+as historical failure evidence; no ordinary native-install.exit was fabricated.
+Root read and accepted independent recovered-evidence PASS in
+`docs/reports/2026-10-31-git-debian-root-validation.md`, SHA
+`b74d47251c959307a13bf4fd648a6373e987fd3463f3b0d9037f9353739e264c`.
+It explicitly separates30 product assertions/nineCLI0, controller75, unpersisted
+workerexit, recovered55 exactadditions/78→133installed and collect0/stop0.
+Next: operator prepares an additive host-only terminality-guard correction for
+future roles (PID/PPID/state-aware zombie handling with synthetic parser checks),
+without altering frozen r3 files/insidebundle/old evidence. Root must review that
+small delta and new manifest/gate before any next role; no new workload cleared. Investigation receipts are under the
+Debian role's `terminality-investigation-20261031/`.
+The controller checks
+source, metadata/package fingerprint and current resources before installation,
+then compares exact actual additions. The15-hour-old resolver is recorded local
+state, not a freshly refreshed claim; native re-resolution drift remains detectable
+after the transaction. Root saved before/after restart inspections and receipts
+under the role's `resume-20261031/` directory. No production or harness edits.
+
+## Earlier checkpoints and evidence (historical)
+
+User crash-notification follow-up (2026-10-30 17:41 UTC): user identified
+`/usr/bin/head`. Root repeated bounded, read-only crash-metadata queries. The
+available journal lists the earlier `head` SIGXFSZ at **20:00:18 +05:30** (PID
+139308), matching the documented SSH exhaustion fixture incident. Query since
+16:35:30 UTC returned `No coredumps found`; both queries retain the bus-access
+warning, so this is not complete desktop-monitoring evidence. No core contents
+were read, notifications disabled, or services restarted. Receipts:
+`test-crash-isolation-20261030/head-notification-followup.{log,exit,checked}` and
+`inventory-closeout-coredumps.{log,exit,checked}` under ignored local state.
+At that checkpoint, no package-installation stage had started and all inventory
+containers were stopped.
+
+
+Prepare the verified cross-distro milestone for user review before GitHub
+publication. Atlas exists to make switching from Windows to Linux easier.
+The full module/newcomer/recovery/final-security scope remains in plan.md.
+No commit or push; no exact module/platform tuple qualified yet.
+
+**Bootstrap promotion and incident isolation closeout are complete.** Root read
+both independent PASS verdicts in
+`docs/reports/2026-10-30-bootstrap-final-review.md` and
+`docs/reports/2026-10-30-test-crash-isolation-review.md`.
+Bootstrap hash `ed28f135bfa4f5bc896eca0dece4f5ccf56266cea9c213f120d77b07ddb7422c`
+enables Fedora44, Debian13, Ubuntu24.04/26.04 x86_64 mutable bootstrap only.
+Its prior actual662-check qualification was independently reviewed; old raw/tmp
+artifacts are unavailable and were not rerun in this restored environment.
+Post-promotion focused385/0; final isolated full suite **1,942/0, exit0**.
+No live test process remains (session83663 terminal). Published main still
+serves the older artifact until later user-reviewed publication.
+
+**Current module: core/git.** Approved design and independent re-review PASS:
+`docs/reports/2026-10-30-git-portability-brief.md` and
+`docs/reports/2026-10-30-git-portability-design-review.md`.
+Four initial findings were resolved: interrupted update/removal, legacy ownership
+versus health, and identity set-if-unset locking. Root read the resolved design.
+Agent `/root/git_portability_implementation` is cleared for test-first module-local
+implementation using the reviewed isolated test route. It owns core/git code,
+README, tests and implementation report; root owns plan/progress and final review.
+No module tuples until actual per-target qualification. No engine changes.
+Initial isolated Git RED is recorded and root-inspected: **54 passed/7 failed**,
+`.local/state/atlas/test-crash-isolation-20261030/git-red.log`. It exercises new
+ready state, empty/absent config locks, markerless refusal, explicitly empty
+identity, pending publication recovery and native install selection. Existing
+hooks now use conditional invocation and authorized legacy migration fixtures
+have genuine empty markers. This is the first slice, not the full required
+matrix. The module-local state helper and staged transaction implementation are now in
+`modules/core/git/state.sh` and `module.sh`, with expanded tests saved. **Implementation review PASS; root accepted the next validation gate.**
+Final focused r19 passed **143/0, exit0**; no test process remains. Root read the
+independent Ponytail report `docs/reports/2026-10-30-git-portability-implementation-review.md`,
+the final author report and candidate source/README/test hashes. All concrete
+ownership/parser/include/XDG/lock findings were resolved. The suspected conditional
+include-origin defect was retracted: r15–r18 used an inactive fixture condition;
+r19 proves the supported active condition preserves identity. Do not count those
+failed fixture runs as production regressions or retain the speculative restriction.
+
+Frozen module SHA: `745d651f4e7886515f77b7d6fbd4640e8eab85a043f976f124ded24cd4c92b60`;
+state helper: `0c4856b2e8c53417ac4f99995a5ec9247786ba495876403fb2e98714eead1ee1`;
+tests: `e5a22c5294110ff3d57e91346dcb9709c3fb872602ed3fd0a8f5dfea86a782f6`.
+Full hash/evidence tables and honest intermediate run results are in the reports.
+
+Root inspected the r19 wrapper/worker and all321 snapshot fingerprints. All live
+production/test/README bytes match. Five new Git reports are absent from that older
+snapshot, so author is preparing a fresh `full-git-r1` snapshot with all approved
+current regular source files for synthetic-index static checks. Exclude .local,
+.git and the user's preexisting .superpowers files; no keys/ignored files. Its
+namespace/filesystem/session boundary and unchanged tests/run.sh stay the same.
+Root verified all326 snapshot fingerprints and the unchanged reviewed worker,
+then the no-workload enclosure probe passed. The isolated full suite completed
+**2,029 passed/1 failed, exit1**; root session73378 is TERMINAL. Evidence paths
+under the incident directory: `full-git-r1.{log,exit,started}`, source/manifest and
+wrapper files named `full-git-…-r1`. Manifest SHA
+`14f4850274e213c34cfec12ed4e64679ef1e756160ce045ea8bea3e459e2a1f9`;
+wrapper `619de258f4b7358f6d2824f779ceaa2bd7dc000609fe7f20f3e2eee20c32fe27`;
+worker `59377283524897afce69375c68888e200643c83f35e0b35a68a6ee50f894d60d`.
+
+The sole r1 failure was `tests/test_module_github_cli.sh`: its runner update
+fixture never provisioned core/git. The original author corrected only that
+fixture: checked dependency setup, deterministic native query mocks/unexpected
+install guard and private XDG/Git configuration. Product Git remains unchanged.
+Focused isolated RED211/1 → GREEN**212/0, exit0**; independent narrow review PASS
+is appended to the Git implementation review. Root read the actual diff/report
+and accepted it. Test SHA
+`fb76bb878124420e2fdc77bcf4796535fabf0e1a5fca04c00b8c4ce199ede1c0`.
+
+**Full-git-r2 PASSED: 2,030 checks, 0 failures, exit0.** Root-owned session
+**63033 is TERMINAL**. Root verified all327
+fingerprints, exact live production/test match and wrapper-only path changes.
+Same reviewed worker and isolation checks. Evidence: `full-git-r2.{log,exit,started}`,
+`full-git-source-r2/`, `full-git-snapshot-r2.sha256`, `full-git-bwrap-r2.sh`;
+worker remains `full-git-bwrap-worker-r1.sh`. Manifest SHA
+`ea341f1ec0e6377b3c15aa04a7009e1f57e5456e02009fb271ce4248413ca736`;
+wrapper `8bf3865327d78657ebcf47911c85d3d5128dfeb20518f6c2df8b0b70ee966895`.
+Final log SHA `ada42e67742dabd7292ac57d2ed6a6c0d86f13035f74dc22d8ed9c92ddd66424`.
+Root inspected terminal output/receipt and `git diff --check` passed. The independent reviewer independently counted assertions, verified all327
+snapshot hashes and added a final closeout PASS; root read and accepted it. No live
+test process remains; previous failed-run logs/receipts remain intact.
+
+Root queried crash metadata since full-suite start `2026-10-30 16:35:30 UTC`:
+`No coredumps found`, alongside `Failed to acquire bus: Operation not permitted`.
+Saved `full-git-r1.coredumps` and `.coredumps.exit`. This is available journal
+metadata, not independent desktop monitoring; no core contents were read and no
+host reporting/service setting was changed. Root repeated the same bounded metadata query after full-r2: again no records
+with the same bus warning, saved in `full-git-r2.coredumps/.coredumps.exit`.
+The new **2,030/0** result supersedes **1,942/0** as the passing code baseline;
+it is isolated regression evidence, not real distro qualification.
+
+The completed real qualification plan is
+`docs/reports/2026-10-30-git-real-qualification-plan.md`: 16 sequential disposable
+roles, pinned official images, actual root/sudo installs, user-file/recovery
+matrix and separate real versus injected fault evidence. Root read the plan and
+accepted the Fedora git-core-only fixture preparation design. The same-module planner is now preparing
+the concrete harness against frozen source; no qualification workload has run. Execution requires current-candidate
+isolated full-suite PASS and review of the concrete harness; no host session or
+configuration mounts, and no package transaction deadline.
+
+
+The original 48-file qualification harness passed independent review and root
+acceptance at manifest SHA
+`59ab56f352dea4cf79a38da93952ebcf76a1e0e4fd8bfcd91f09c24942e4a336`.
+Root read the final review and critical controller/guard/workers, verified its
+hashes and created `execution-gates.json`. Actual local preflight confirmed all4
+pinned image IDs/amd64/Linux, rootless Podman, 7.9GiB MemAvailable and116.7GiB free
+storage/evidence space (`preflight-runtime.json`). No package stage was cleared.
+
+**First create attempt failed on a harness format bug, before source copy or
+qualification workers.** `run-host.sh` used bare `read` under `set -e` on Podman's
+64-byte CID file with no newline. The keepalive was created, then the controller
+exited1 before inspection/create.exit. Cleanup exposed a second parser issue:
+Podman's process table adds trailing whitespace; the original strict command
+string comparison refused it. These are harness defects, not product Git bugs.
+
+Root independently inspected exact CID
+`79559e2f1e96c3f5b10542f58c1578c264bad6f8dabb0794a40071223f2af483`
+(name `atlas-git-20261030-fedora44-inventory`), confirmed its sole PID1 command
+`/bin/sleep infinity`, then stopped only it. Standard Podman stop needed its10s
+SIGTERM→SIGKILL fallback for idle PID1; no worker/package process existed or was
+killed. Root tool session25107 is terminal0. `root-stop.exit=0` and
+`root-stopped.inspect.json` show Running=false; the independent reviewer rechecked
+that cleanup and all48 original frozen hashes. No live workload remains.
+
+Preserved evidence is in original ignored
+`.local/state/atlas/git-qualification-20261030/roles/fedora44-inventory/`:
+raw cid/create stdout/stderr, `root-create-attempt.exit`=1, actual process and
+inspection receipts before/after cleanup, and root-stop receipts. Do not overwrite
+or silently retry this role. No metadata inventory or package operation ran.
+
+**r2 retry created successfully; its inventory failed on a missing fixture tool.**
+The r2 CID/process-format repair passed31 synthetic checks and independent review;
+root accepted all62 frozen artifacts and its gate. Base
+`.local/state/atlas/git-qualification-20261030-r2/`, manifest SHA
+`98de00c5b52275471b72c9e31279926daf2e3633593ab8f107ddaed4dfbfdd07`.
+Its updated independent review SHA at clearance was
+`5693db79ec8912751724e3c5782671e135e2c0207bb7fb081d9fc7c7038dc0eb`.
+Fresh resource checks passed before create (`preflight-resources.json`).
+
+Fedora r2 create passed0, with runtime mount/source/identity checks. Container
+`03889e755a0f7b62791dc0698d53de9b7e421a3ef314806d18fc06e9f4be82b7`
+(`atlas-git-20261030-r2-fedora44-inventory`) completed its inventory worker with
+**exit1**, root session69143 TERMINAL. Native Git absence passed; repository
+metadata and dry-run resolutions were produced, then the harness's package-set
+comparison failed because the minimal Fedora image has no `cmp`. This is a
+harness dependency assumption, not a product bug or passing qualification run.
+The controller independently retained identical root before/after package
+receipts (147 rows); the reviewer confirmed that no installed package changed.
+
+Root ran the reviewed r2 stop stage after terminal-process checks; stop.exit0 and
+stopped.inspect.json confirm that exact keepalive is stopped. Root session26346
+is TERMINAL0. The reviewer independently checked create0/inventory1/stop0 and
+both container identities. **No live test, worker or container workload remains.**
+Both previous evidence directories remain intact; do not overwrite their failed
+stages or reinterpret them as qualification PASS.
+
+**r3 comparison repair passed independent review and root acceptance.** All32
+harness comparisons use a pure checked stdin-SHA256 helper, with no production
+command shadowing or extra packages. Twelve private synthetic checks passed.
+Root read the helper/regressions/final review and verified all82 frozen artifacts.
+Base `.local/state/atlas/git-qualification-20261030-r3/`; harness SHA
+`1e0ff8aa278007bc86fe450a958234d36f4a4e379f3b102be2f1cd94b084cf25`;
+bundle SHA `6b4d7e28fe2948ca785a68101e542563eab2448618ad5c71d1052294c5212cb9`;
+review SHA at clearance
+`b48e3d9bcfa6af0f777b5e9d9026490d1b690c230a75a98a11f186d732c9026d`.
+Root created its new execution gate and rechecked current memory/storage.
+
+**Fedora r3 inventory PASSED and is stopped.** Create0, inventory0, stop0;
+root sessions3475/66867/93603 are all TERMINAL. Exact container
+`fe03edacd22dff7b2e0dfc0851e76ff519b086784cb5b10bc5425e7fe4cf3c7a`,
+name `atlas-git-20261030-r3-fedora44-inventory`, has its final stopped receipt.
+Root verified all147 installed-package rows unchanged. Resolver estimates:
+Git91 packages/37MiB archives/142MiB installed; Git+sudo same (sudo already present);
+git-core-only17 packages/22MiB archives/86MiB installed. These are proposals, not
+installed packages or reusable transaction authorization. Metadata/absence checks
+passed; this does not qualify the Git module.
+
+**Remaining inventory operator: `/root/git_portability_plan`.** Root cleared only
+three sequential inventory targets (debian13, ubuntu2404, ubuntu2604), each
+create→inventory→inspect unchanged packages→stop, under the exact frozen r3
+controller/gate. Operator owns all new tool handles and sends them immediately;
+root must not duplicate those workloads. Check≥2GiB available memory and≥2GiB
+storage/evidence free space before each inventory. No root/sudo/failure role or
+package installation is cleared. On unexpected failure preserve it and stop
+further matrix stages; stop only known-terminal keepalives. Operator will write
+`docs/reports/2026-10-30-git-inventory-validation.md` with actual evidence/limits.
+Operator checkpoint: Debian completed create0/inventory0/stop0. Sessions71691 and
+85653 are TERMINAL; CID`bd87f3ff510809c3b412b8b518c9094336a79ca2f472424e263c10fa6ead4ba7`
+is stopped. Operator confirmed78 unchanged installed packages; Git proposal55
+packages/29,061,260 archive bytes/131,609KiB installed, sudo2/2,130,144B/6,820KiB;
+combined57/31,191,404B/138,429KiB, no upgrades/removals. These remain estimates.
+
+Ubuntu24.04 completed create0/inventory0/stop0. Sessions74968/16183 are terminal;
+CID`e218e1091881ce7b994109af2b7f9c381f9f9e1ccc7c5567b7d076c3d7494400` is stopped.
+Operator confirmed92 unchanged packages; Git46 additions/18,892,596 archive bytes/
+90,522KiB installed; sudo2/1,000,460B/3,592KiB; combined48/19,893,056B/94,114KiB,
+with no upgrades/removals proposed.
+
+**All four r3 inventories now passed and are stopped.** Ubuntu26.04 completed
+create0/inventory0/stop0; sessions48163/24396 are TERMINAL and exact CID
+`0d9ef00c660e31576237f3ccb3437d8127fd1c4136518048de900d551d661afd` is stopped.
+Operator confirmed87 unchanged packages; Git53 additions/22,595,876 archive bytes/
+104,078KiB installed; sudo21/11,093,596B/37,622KiB; combined69/32,170,388B/138,305KiB.
+No target proposed upgrades/removals. These are resolver estimates, not installations.
+No live tool session, metadata/package worker or inventory container remains.
+
+Operator completed the four-target report; root read it and verified its SHA
+`4a45e04ed11151cf642fc2a2282dfcc7e35ffd3a55145f39bb0244042eae94d4`.
+Report: `docs/reports/2026-10-30-git-inventory-validation.md`. The 231-file evidence
+manifest SHA is `dad244f85b73b342f90f0f90e8c431fa0ea14fa5e1d69b91ce78e55d0f9a420a`.
+Independent reviewer confirmed all231 fingerprints, four target source/pin/
+package/cleanup receipts and resolver sizes. Root read and accepted its final PASS in
+`docs/reports/2026-10-30-git-inventory-review.md` (SHA
+`336d5b3d6c27927cbf6e504adc5401efc494ea84f442132573d2dae80fe0b9f6`).
+No root/sudo/failure role or installation transaction is cleared.
+
+Both older failed attempts and receipts remain preserved/stopped and are checked
+by the r3 controller before creating new roles. Product Git and accepted
+full-git-r2 **2,030/0** remain unchanged; no tuple is enabled.
+
+Previous goal turn: progress — crash attribution was verified and the four-target
+inventory independent PASS was accepted. Current action: sole operator
+`/root/git_portability_plan` is cleared for Fedora root create, refresh and
+resolve-git, then preparation of exact additions/resource bounds. No transaction
+is cleared until root reads its fresh resolver and bound. Operator owns new live
+handles; Fedora root create session86469 terminated0. Metadata refresh session57407 terminated0. Role-local
+resolve-git session **43355 is active**, host PID1441837, exact CID
+`96fdfd8b8d68659f168ee50c1b2ae83425f836d6bc7aa4511b2537ce3e0a457e`. Frozen
+82 harness and22 source hashes passed; preflight8,791,625,728B MemAvailable and
+124,986,257,408B storage/evidence free. Do not duplicate its workloads. Frozen r3 harness
+and accepted source remain unchanged. No new workload ran during the earlier
+notification follow-up itself.
+Full-suite product validation is complete; metadata-only inventories are complete. No tuple promotion,
+commit or push. Do not redefine bootstrap or this module as the complete milestone.
+
+## Test safety incident and reusable isolation boundary
+
+The earlier host suite passed1,938/0 but caused desktop crashes: native overflow
+fixtures produced two cat SIGXFSZ events; SSH resource exhaustion caused head
+SIGXFSZ; real KConfig tests inherited the user's configuration and caused two
+kdialog SIGABRT events. User reported the problem; root accepted responsibility.
+The stop request reached the completed suite, so do not claim it was interrupted.
+No core contents were read/deleted and no host notifications/services were disabled.
+
+The scoped repair was independently reviewed: native capture ignores XFSZ only
+in its child and rejects streams reaching either byte ceiling; SSH fault fixture
+requires ordinary failure1; real KConfig uses private HOME/XDG/session and a
+recording-substitute gate. Current native helper baseline before Git work:
+`ac01eab7a6c8b2b81c11e1d12ebbeade9420441e34cf4cee99e32073e7fe0c18`.
+Safe preserved-before RED0/4 → GREEN4/0; then separately reviewed actual guarded
+native overflow/SSH cleanup/substituted KConfig4/0; then real KConfig round-trip
+passed inside verified filesystem/PID/network isolation.
+
+The isolated full r1 run completed1,918/24 without new crashes. Its failures
+revealed three fixture assumptions:22 Starship cases used the operator's binary,
+one SSH symlink case depended on /etc/hostname, and one staging case assumed
+/tmp was disk-backed. Three test-only repairs preserve behavior assertions:
+command stub, private sentinel with before-byte comparison, exact filesystem-type
+mock with a query sentinel. Corrected r3 focused **188/0**, then full **1,942/0**.
+One prior full-r3 permission review timed out before process creation; the
+explicitly allowed single retry ran successfully. Never restart a live process
+merely because observation expires.
+
+All production/test bytes matched frozen r3 at closeout; later report/tracker
+edits were separate. Source snapshot320 files, no actual Git history/hooks/remotes,
+no .superpowers/ignored artifacts; synthetic index includes prospective new code.
+Read-only /usr and source; private writable /work/repo, /home, /tmp, /run, /dev/shm;
+no host home, desktop bus or network. Outer tool sandbox blocks namespace setup,
+so execution used narrowly approved escalation to this inner confinement.
+A no-workload probe proved isolation first; there is no unsandboxed fallback.
+
+Reusable scripts/evidence under ignored
+`.local/state/atlas/test-crash-isolation-20261030/`:
+`full-suite-bwrap-r3.sh`, `full-suite-bwrap-worker-r3.sh`,
+`full-suite-snapshot-r3.{sha256,json}`, `full-suite-source-r3/`,
+`focused-r3.{log,exit,started}`, `full-suite-r3.{log,exit,started}`.
+Wrapper SHA `3ae7d0f5f9e1eea1e8b867e46cccd48d404b0145505d852b62cf16bb4204baf7`;
+worker `59377283524897afce69375c68888e200643c83f35e0b35a68a6ee50f894d60d`;
+manifest `7ee536551115316a5ee7771c5535208a26f5c34d91901b5ded3f38d6f4e9f71e`.
+Keep original failed evidence; future module tests use versioned fresh snapshots
+inside this boundary. Existing ordinary-SSH disk-warning test conditionally skips
+on tmpfs; substituted filesystem type does not prove physical-disk behavior.
+
+Root queried crash metadata after controlled/KConfig/full runs: no new coredumps
+since20:16 (same journal bus-access warning as earlier queries). This is scoped
+observed evidence, not a guarantee about every unrelated host service. AGENTS.md
+now records durable validation-safety rules, linked from CONTRIBUTING.md.
+Incident details: `docs/reports/2026-10-30-test-crash-isolation.md`.
+
+## Restart recovery — 2026-10-30
+
+Current filesystem inspection confirms the recorded production bootstrap and
+`internal/os.sh` SHA-256 values still match. However, all prior
+`/tmp/atlas-bootstrap*` scratch directories are absent. The historical raw logs,
+receipts and staged docs cannot be re-read in this environment. The completed
+qualification report and final independent review survive in the repository;
+they record the earlier actual execution and independent receipt inspection.
+Do not describe those historical checks as newly rerun.
+
+An independent in-memory reconstruction of the single four-tuple case line
+produces the exact qualified candidate hash `ed28f135…`. Reconstruct promotion
+drafts under ignored `.local/state/atlas/bootstrap-promotion-20261030/`, review
+the new documentation/test patch, then apply only after root clearance. Retain
+new validation logs there and summarize observed results in tracked reports.
+The reconstruction and patch-review agents completed their recorded work but
+are no longer live. Current closeout agent/validation handle are above. No live
+package operation.
+
+## Bootstrap: historical pre-promotion evidence
+
+Historical bootstrap SHA-256 (before promotion, empty qualification table):
+`6af027a5699f35131860de4f2f65ca2001a559b05393e2752e90cbc707f802d2`.
+Candidate `/tmp/atlas-bootstrap-candidate-20261029/bootstrap.sh`:
+`ed28f135bfa4f5bc896eca0dece4f5ccf56266cea9c213f120d77b07ddb7422c`.
+Its only difference is one case enabling the four proposed exact tuples.
+Do not use the preserved initial `bootstrap-v1.sh` candidate (945f7fd4).
+Historical canonical detector/native-helper file `internal/os.sh` before
+the crash-isolation repair (current hash is in the active checkpoint):
+`0e4241160b92971d61fa7abb64c4edeadf10bcec2611eab46f5cc6c4d3fe5f6f`.
+
+Final focused checks: **378/0**. Independent reviewer repeated them and passed
+34 extra actual-main credential/control probes. Final exact-snapshot full suite:
+**1,931/0**, session 87327 terminal, `/tmp/atlas-bootstrap-full-final.log`, SHA-256
+`d5ada78218fe2c15e817360ab041b33bae91713bd007da54abaa421e018f7666`.
+Root inspected the final log, source hashes, code/diff and independent review.
+No implementation test handles remain. Syntax, whitespace and all 31 module
+contracts passed. Earlier RED/intermediate evidence is preserved in the report.
+
+The implemented repairs include strict APT refresh failure handling, no-query
+rpm-ostree refusal (same accepted host set), credential-safe URI validation,
+exclusive marker/launcher publication, preservation of existing files/modes,
+standalone detector-copy parity and clear bootstrap-only user guidance.
+Actual APT 2.8.3/3.0.3/3.2.0 returned 0 for an isolated failed plain fetch versus
+100 with `apt-get --error-on=any update`; no native sources/trust were changed.
+
+Reports:
+- `docs/reports/2026-10-29-bootstrap-portability-report.md`
+- `docs/reports/2026-10-29-bootstrap-ponytail-review.md`
+- `docs/reports/2026-10-29-bootstrap-qualification-review.md`
+- `docs/reports/2026-10-29-bootstrap-fresh-apt-metadata.md`
+- `docs/reports/2026-10-29-bootstrap-apt-strict-refresh.md`
+- `docs/reports/2026-10-30-bootstrap-git-resolver.md`
+- `docs/reports/2026-10-30-bootstrap-real-qualification.md` (complete)
+
+Actual qualification scratch: `/tmp/atlas-bootstrap-qualification-20261029/`.
+Keep that run identity although the local date is now October 30. Root and
+independent reviewer approved the frozen harness: controller hash starts
+`5c60ca9793bcd79a`, inside `ad83cb737a9877343`, preparation `44381e85613790f3`;
+full hashes are in `qualification-scripts.sha256`. Artifact and copied-harness
+receipts are checked before execution. No production helper overrides are used.
+
+Root cleared the entire reviewed matrix on the four pinned official images:
+distinct gate/root/sudo/failure roles, fixture-user and narrow sudo-rule setup,
+actual package operations, verified fault cleanup/recovery, isolated unprivileged
+public HTTPS cloning and owned-container shutdown. **No further per-step approval
+is needed.** At most two active network/package jobs; do not time-limit or kill
+package transactions. Preserve failures before repairs, and continue unaffected
+work. No host mounts, credentials, keys, host package/service changes or pushes.
+
+Current real results and handles (evidence agent owns polling):
+- All four no-network gate roles passed 9 checks each (36 total), stopped.
+- All four genuine Git-absent root roles passed 62 checks each (248 total), stopped.
+- Fedora sudo: denied 7/0, user lifecycle 62/0, public HTTPS 9/0; stopped.
+- Debian and both Ubuntu sudo roles each passed missing sudo 7/0, denied 7/0,
+  user lifecycle 62/0 and public HTTPS 9/0; all stopped.
+- All three APT controlled partial-failure/recovery roles passed 12/0 each,
+  with hook absence verified and recovery skipping packages; stopped.
+- Fedora failure role **37403** ended with a fixture assertion failure: excluding
+  only `git` still allowed native `git-core` (17 packages), so bootstrap correctly
+  succeeded. The original log and installed state are preserved; its DNF config
+  was restored with a matching hash. This is not passing failure-path evidence.
+  Original Fedora keepalive is now stopped; all 16 original role containers
+  are stopped, and their valid stages total **653 passing checks**.
+- Separate fresh r2 fixture under `/tmp/atlas-bootstrap-qualification-20261029-r2/`
+  uses `excludepkgs=git*`. Root and reviewer approved its narrow correction:
+  controller `865e2cce…`, inside `60b4a383…`, precheck `84530b18…`, unchanged
+  candidate. Native precheck returned 1 with explicit DNF5 excluded-provider
+  refusal and no transaction plan. Its helper also returned 1 because it expected
+  DNF4 wording; preserve this mismatch, do not count it as automated PASS.
+  Root read the real diagnostic and separate Git-absence/config/RPM-DB hash
+  receipts and accepted the required condition manually. No extra probe was
+  needed. Actual r2 candidate failure/recovery passed **9/0**, session 88110
+  terminal 0, with exact config restoration and normal 91-package recovery.
+  Root inspected that log. The valid matrix totals **662 passing assertions**
+  across 27 successful case logs; both failed fixture attempts remain separate.
+  All 17 owned role containers are stopped and all handles terminal. Final
+  cleanup copies verify all three APT hooks absent and both Fedora configs
+  restored. `final-verification.json` records the results; the 136-file evidence
+  manifest SHA is `30abf0bc2b4bc6e0b0940f1bb46b82fdfa6c0f6bd82b80a0ed8442e7a144932f`.
+  Production remains unchanged pending final evidence review/promotion.
+
+All four completed public clones fetched main commit
+`2379b11c443e3b06155be9327814aa5d247a4831`, with canonical origin and managed
+marker/launcher assertions passing. Published checkout bytes are distinct from
+the unpublished candidate installer. No downloaded code was executed. Local
+fixture clones cover conflicts/failures without remote credentials.
+
+All metadata/resolver-only inventories are terminal/stopped. Initial Fedora
+metadata reached its 180-second deadline (124) before any package operation;
+the preserved versioned 600-second metadata-only retry succeeded. Native DBs
+remained unchanged. Root reviewed the complete package sets: Fedora Git 91 new /
+37 MiB archive estimate; Debian Git 55 /29,061,260 bytes; Ubuntu 24 Git 46 /
+18,892,596 bytes; Ubuntu 26 Git 53 /22,595,876 bytes. Sudo/default dependencies
+are separately recorded, including Ubuntu 26's normal sudo-rs/Python chain.
+No upgrades/removals or trust/default changes were proposed. Completed actual package counts/downloads matched these reviewed bounds, as
+recorded in the real qualification report.
+
+Promotion is prepared, **not applied**:
+`docs/reports/2026-10-30-bootstrap-promotion-checklist.md` and
+`/tmp/atlas-bootstrap-promotion-20261030/promotion.patch`, staged files and
+before/staged checksum manifests. Root reviewed the docs, linked quick-start
+correction and bootstrap/module boundary. Seven actual declaration tests were
+rehearsed in scratch: empty table 3 pass/4 fail, candidate 7/0. Public HTTPS
+wording is conditional on actual passing results. Recheck source fingerprints
+before applying, preserve exact candidate bytes, then run focused/full checks
+and independent promotion review. No support claim is cleared until every
+required real stage passes review.
+
+## Completed foundations and installed skills
+
+Compatibility metadata and whole-selection preflight passed independent Ponytail
+and scoped gstack review, 36 focused checks and the then-full 1,427/0 suite.
+Reports: `2026-10-29-preflight-{brief,report,ponytail-review,gstack-review}.md`
+under `docs/reports/`. Do not reimplement this completed foundation.
+
+Native adapters passed 286 focused checks and the then-full 1,620/0 suite.
+Actual unchanged API evidence passed 155 queries, 80 root/sudo transaction
+assertions, 18 APT partial-failure assertions and four policy-failure checks.
+The prior native-validation `internal/os.sh` snapshot was 94fd81dd, before the
+later bootstrap detector correction; those receipts are not executions of the
+new whole-file hash. Native API implementation/review and r3 query/transaction
+reports in `docs/reports/2026-10-29-native-*` preserve all failed attempts and
+repairs. Actual DNF partial mutation remains untested, with unit coverage only.
+See `docs/native-package-api.md` for the reviewed contracts.
+
+Cloudflare security audit, gstack and Ponytail are installed at pinned revisions;
+69 entries were verified, with provenance/checks in
+`docs/reports/2026-10-29-requested-skills.md`. Codex was restarted and all three
+families are visible. The reported skill-catalog warning is separate from the
+conversation context: inspection found 321 local skill files plus plugins and
+a bounded catalog budget. No skills were disabled/deleted/reconfigured.
+The full gstack pre-landing workflow and final Cloudflare audit remain open;
+the scoped gstack report records runtime/fingerprint limitations honestly.
+
+## SSH backup verification
+
+RFC-0038 is accepted under the user's authorization conditional on independent
+review PASS. Backup verification, shared archive validation, restore writer,
+live guard and public CLI integration are implemented. Independent specification
+and quality reviews passed; root reviewed the integration. Root inspected the
+SSH-phase full-suite result: **1,345 passed, 0 failed**, and real Fedora CLI logs.
+
+On Fedora 44 x86_64, a synthetic-key rehearsal using the actual module backup
+producer and public CLI passed twice. Live and artifact bytes, modes, inodes and
+mtimes remained unchanged; private staging was empty afterward, and the fixture
+GPG home tree was unchanged across rehearsals.
+This establishes recovery of the tested artifact, not current-state coverage,
+off-box availability or universal private-key usability. Detailed evidence and
+limitations are in `docs/reports/2026-10-27-backup-verification.md`. Review results are in
+`docs/reports/2026-10-27-rfc-review.md`; the implementation brief is in
+`docs/reports/2026-10-27-backup-implementation-brief.md`.
+
+## Portability
+
+RFC-0039 is accepted. The candidate platform detector passed independent review
+and is now called by the independently reviewed runner preflight. No
+compatibility tuple is enabled. Native package query validation is complete;
+transaction validation is complete within the reported headless scope. Bootstrap implementation, real qualification and exact promotion passed independent closeout; core/git implementation is now active. No non-Fedora module is qualified. The
+next-stage matrix and unresolved backend/database questions are in
+`docs/reports/2026-10-27-portability-implementation-brief.md`.
+
+Actual headless backend probes now supplement the earlier environment inspection.
+They are adapter research evidence, not module qualification.
+
+## Final validation, CI and security
+
+Latest completed full suite: isolated post-repair snapshot passed **1,942/0**,
+with targeted188/0 and independent closeout PASS; see the current checkpoint.
+Historical pre-promotion bootstrap validation passed1,931/0, focused378/0 and
+34 independent credential/control probes. Exact promotion is complete.
+Earlier native package implementation passed **1,620/0** full-suite
+checks and **286/0** focused checks. Independent review passed after each concrete
+repair. Actual query APIs passed **155/155** on all four clean userspaces at the
+same source hash. Transaction/privilege validation passed 80 normal assertions,
+18 APT partial-failure assertions and four policy-failure checks. Earlier
+preflight review and its **1,427/0** suite are preserved in their own reports.
+
+Earlier baseline: root ran `bash tests/run.sh > /tmp/atlas-final-combined-suite.log 2>&1` after
+the SSH, CI and platform changes: **1,391 passed, 0 failed**. The CI correction
+passed independent specification and quality review with six focused tests.
+The platform detector passed independent specification and quality review with
+55 focused assertions: 27 identity/layout, 15 probes and 13 legacy. Its
+conservative limitations are recorded in
+`docs/reports/2026-10-27-platform-detection.md`.
+
+A narrow ignore rule covers `core-ssh.tar.gpg` and its `.tmp.*` candidates at
+any depth; checks confirmed unrelated GPG and public-key files remain unaffected.
+
+Remote security settings were independently verified across 19 eligible
+personal repositories with zero reported issues. Four have CI gates; 15 have
+coverage gaps. Paid secret scanning was not enabled for nine private
+repositories; no organization repositories were changed. Local policy, CI
+and report files remain unpublished. Private repository details stay in the
+private `/tmp/atlas-personal-security-20261027/` artifacts; only aggregate
+results are recorded here.
+
+Continue one module at a time under the repository's required test-first,
+review and validation workflow. No additional approval is needed absent a
+material scope change; no commit or push is authorized.
