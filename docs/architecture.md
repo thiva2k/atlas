@@ -51,9 +51,12 @@ Atlas has two lifecycles that never bleed into each other.
 
 **Platform verbs** — what the *user* runs:
 
+RFC-0038 defines the `backup-verify` contract below.
+
 ```
 atlasctl install       atlasctl update        atlasctl verify
-atlasctl backup        atlasctl restore       atlasctl doctor
+atlasctl backup        atlasctl backup-verify atlasctl restore
+atlasctl doctor
 atlasctl status        atlasctl self-update   atlasctl self-version
 atlasctl self-verify
 ```
@@ -72,6 +75,7 @@ software distributions that provide an `atlas` executable.
 | `update`  | optional | Bring it to the latest desired version.           |
 | `remove`  | optional | Cleanly remove it.                                 |
 | `backup`  | optional | Capture this module's irreplaceable state.        |
+| `backup_verify` | optional | Rehearse recovery of a backup artifact.     |
 | `restore` | optional | Re-apply previously captured state.               |
 
 A module lifecycle platform verb is nothing more than the **runner fanning that
@@ -91,12 +95,21 @@ through the module contract (§7).
 
 ## 4. Runtime dependency policy
 
-An end user performing a fresh installation must need only:
+The existing Fedora installation baseline needs only:
 
 - **Bash**
 - **Core GNU utilities** (coreutils, grep, sed, etc.)
 - **Git** (bootstrapped by `bootstrap.sh` if missing)
 - the **Fedora base system**
+
+Accepted RFC-0039 authorizes a staged extension to explicitly qualified Linux
+platforms. Platform detection, module preflight and the
+[native package helpers](native-package-api.md) are implemented. Bootstrap is
+qualified on mutable x86_64 Fedora 44, Debian 13, Ubuntu 24.04 and Ubuntu 26.04;
+see the [qualification report](reports/2026-10-30-bootstrap-real-qualification.md)
+for its headless package/checkout scope. No exact module/platform tuple is
+currently qualified. Detecting a package manager or a platform does not establish
+module support, and legacy Fedora compatibility does not qualify an exact release.
 
 Explicitly **not** required at runtime: Ansible, Python frameworks, `jq`, `yq`,
 any YAML parser, `just`, `make`, or any orchestration framework.
@@ -115,12 +128,12 @@ Consequences that shape the whole codebase:
 
 ```text
 atlas/
-├── atlas                 # the CLI entrypoint — parses args, dispatches a verb
+├── atlasctl              # the CLI entrypoint — parses args, dispatches a verb
 ├── bootstrap.sh          # zero-dependency first touch on a fresh machine
 ├── internal/             # the reusable engine (shared, not user-facing)
 │   ├── log.sh            # logging system (§9)
 │   ├── error.sh          # error handling + exit codes (§8)
-│   ├── os.sh             # Fedora / dnf / flatpak / privilege helpers
+│   ├── os.sh             # platform detection; Fedora / dnf / privilege helpers
 │   ├── module.sh         # module discovery, contract, dependency resolution
 │   ├── runner.sh         # module lifecycle verbs, implemented on the contract
 │   └── self.sh           # Atlas engine self-management (self-update)
@@ -157,6 +170,8 @@ Every module is a self-contained directory:
 ```text
 modules/<category>/<name>/
 ├── module.sh    # metadata + lifecycle hooks (the contract)
+├── recovery.sh  # optional module-local helper, sourced by module.sh
+├── backup-verify.sh # optional module-local helper, sourced by module.sh
 ├── config/      # files this module owns (templates, dotfiles) — optional
 └── README.md    # what it does, what it installs/configures, what it depends on
 ```
@@ -188,6 +203,20 @@ MODULE_DEPENDS=()          # e.g. ("core/base") — references are "category/nam
 The category is **not** declared here; it is derived from the directory path.
 Keep metadata to the minimum that carries meaning.
 
+RFC-0039 adds optional `MODULE_PLATFORMS`, an indexed Bash array of exact
+`id:version_id:arch:flavor` tuples. Each field matches
+`[a-z0-9][a-z0-9._-]*`; there are no wildcards or distribution-family fallbacks.
+An absent declaration permits only successfully detected mutable Fedora legacy
+behavior, without release qualification. An empty array supports no platforms;
+a wrong type or any malformed entry fails closed.
+
+Top-level module initialization is trusted Bash and must be side-effect-free:
+the runner sources it while reading metadata before invoking hooks. Metadata
+readers run in isolated subshells, clear inherited module metadata and suppress
+source stdout. Initialization must explicitly propagate failures; it must not
+rely on `set -e` to detect a failed command followed by success. Dependency/source
+initialization failures stop resolution before any hook.
+
 ### 7.2 Hooks
 
 Hooks are functions in a `module::` namespace. `check`, `install`, and `verify`
@@ -203,6 +232,7 @@ module::verify()  { ... }   # 0 = healthy/not installed; non-0 = installed but b
 module::update()  { ... }
 module::remove()  { ... }
 module::backup()  { ... }
+module::backup_verify() { ... }
 module::restore() { ... }
 ```
 
@@ -219,6 +249,11 @@ module::restore() { ... }
   Atlas-managed evidence exists and the capability is broken.
 - Optional hooks follow the same convention: `0` = success, non-zero = failure
   with a logged reason.
+- `backup-verify` maps to the optional `backup_verify` hook. An absent hook is
+  skipped; an optional hook may return zero and emit the exact `__SKIP__` stdout
+  token when it has nothing to do. An all-skipped run succeeds and reports zero
+  verified modules; a hook failure uses the module-failure exit status. The
+  runner remains independent of module recovery internals (RFC-0038).
 
 Modules communicate **only** through this contract. If the runner ever needs to
 reach inside a module, the contract is wrong and should be extended instead.
@@ -229,7 +264,7 @@ reach inside a module, the contract is wrong and should be extended instead.
 
 Failure behaviour is predictable and loud.
 
-- The `atlas` entrypoint runs under `set -uo pipefail` and propagates exit
+- The `atlasctl` entrypoint runs under `set -uo pipefail` and propagates exit
   codes explicitly; each **module hook subshell** runs under `set -euo
   pipefail`. Fatal paths go through `die`.
 - **Module isolation.** Each module hook runs in its own subshell, so one
@@ -292,17 +327,24 @@ Walkthrough of `atlasctl install`:
    `modules/<category>/<name>/module.sh`.
 3. **`module.sh`** reads each module's `MODULE_DEPENDS`, builds a dependency
    graph, and **topologically orders** the modules (a cycle is a fatal exit `3`).
-4. For each module in order, the runner:
+4. The runner calls `os::platform_detect` once and preflights the entire resolved
+   dependency closure against module compatibility declarations. An unsupported
+   explicit or default/all selection exits `5`, reports every unsupported module
+   and executes zero hooks. This gate also applies to `update`, `activate` and
+   `deactivate`.
+5. For each module in order, the runner:
    - sources `module.sh` in a **subshell**,
    - runs `module::check`; if satisfied, logs and skips,
    - otherwise runs `module::install`, then `module::verify`,
    - records the outcome.
-5. The runner prints a **summary** (installed / skipped / failed) and exits with
+6. The runner prints a **summary** (installed / skipped / failed) and exits with
    a meaningful code.
 
-`atlasctl verify`, `atlasctl backup`, etc. follow the same shape — only the hook that
-gets fanned out changes. This uniformity is the point: to learn one verb is to
-learn them all.
+`verify`, `doctor`, `status`, `backup`, `restore` and `backup-verify` resolve
+dependencies and dispatch their hooks independently of installation platform
+qualification. The runner never introspects ownership markers: modules retain
+their health, ownership, artifact and conflict checks. Compatibility metadata
+does not certify health or artifact portability.
 
 ---
 

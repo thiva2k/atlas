@@ -25,6 +25,8 @@ around the engine.
 ```text
 modules/<category>/<name>/
 ├── module.sh
+├── recovery.sh    # optional module-local helper
+├── backup-verify.sh # optional module-local helper
 ├── README.md
 └── config/        # optional module-owned templates/data
 ```
@@ -48,6 +50,42 @@ MODULE_DEPENDS=() # e.g. ("core/git")
 Dependencies use `category/name` identifiers. The runner resolves and orders
 them; modules must not call sibling modules directly.
 
+Top-level initialization must be side-effect-free and explicitly propagate
+failures, including failures while sourcing module-local helpers. The runner
+reads metadata in isolated subshells before hooks, clears inherited module
+metadata and suppresses source stdout. Do not rely on `set -e`: an ignored
+failure followed by success cannot reliably be detected by checking `source`.
+Dependency metadata or source initialization failures stop resolution before
+any hook.
+
+## Optional platform metadata
+
+RFC-0039 defines `MODULE_PLATFORMS` as an indexed Bash array of exact
+`id:version_id:arch:flavor` tuples. Each field must match
+`[a-z0-9][a-z0-9._-]*`; wildcards and `ID_LIKE` family matching are not supported.
+
+```bash
+# Syntax illustration only; this does not establish Debian support.
+# MODULE_PLATFORMS=('debian:13:x86_64:mutable')
+```
+
+Omitting the declaration preserves only successfully detected mutable Fedora
+legacy behavior, without qualifying an exact release. `MODULE_PLATFORMS=()`
+supports no platforms. A scalar, associative array or any malformed entry
+rejects the declaration even if another entry matches.
+
+For `install`, `update`, `activate` and `deactivate`, the runner detects the host
+once and preflights the complete resolved dependency closure. Any unsupported
+member in an explicit or default/all selection causes exit `5`, reports all
+unsupported members and executes zero hooks, including `check`.
+
+`verify`, `doctor`, `status`, `backup`, `restore` and `backup-verify` remain
+independent of installation qualification. Modules must apply their own health,
+ownership, artifact and conflict rules: verification of unmanaged state succeeds,
+owned broken or unverifiable state fails, and compatibility metadata alone never
+proves that a module is installed or healthy. The runner does not inspect
+ownership markers or infer artifact compatibility from a host tuple.
+
 ## Required hooks
 
 ```bash
@@ -67,15 +105,23 @@ Hook contract:
 
 Optional hooks:
 
+The `backup_verify` contract is defined by RFC-0038.
+
 ```bash
 module::update()  { ...; }
 module::remove()  { ...; }
 module::backup()  { ...; }
+module::backup_verify() { ...; }
 module::restore() { ...; }
 ```
 
 If an optional hook is meaningful, implement it. If the module owns no
 restorable state, document the hook as a no-op so the lifecycle is explicit.
+For `backup-verify`, an absent hook is skipped. An optional hook with nothing to
+verify may return zero and emit the exact `__SKIP__` token on stdout; diagnostic
+and user-facing text goes to `log::*`. Follow RFC-0038 for artifact validation,
+isolation and failure reporting. Module-local recovery helpers may be sourced
+from `module.sh`; the runner interacts only with hooks.
 
 ## Ownership rules
 
@@ -173,3 +219,15 @@ atlasctl install <category>/<name>
 ```
 
 The second install must perform no unintended work.
+
+Before enabling any RFC-0039 tuple, repeat the lifecycle matrix on clean real
+Fedora and the exact target distribution release and architecture. Include
+failure recovery and record the module, tuple, trusted source, versions,
+commands, date and results for review. Mocks and package-manager detection do
+not qualify a release. No exact module/platform tuple is currently qualified.
+Bootstrap qualification covers mutable x86_64 Fedora 44, Debian 13, Ubuntu 24.04
+and Ubuntu 26.04; its [headless package/checkout evidence](reports/2026-10-30-bootstrap-real-qualification.md)
+does not qualify any module. Module qualification remains separate.
+Use the [native package helper contract](native-package-api.md) for new portable
+package queries and transactions, preserving its tri-state results, reviewed
+module-local mappings and direct-mutator cache rule.

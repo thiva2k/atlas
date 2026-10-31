@@ -20,6 +20,9 @@ See [`docs/module-authoring.md`](docs/module-authoring.md).
 
 ## Tests
 
+Follow the [validation safety rules](AGENTS.md#validation-safety), including
+private configuration/session paths and isolated real integration checks.
+
 Run the whole suite with:
 
 ```bash

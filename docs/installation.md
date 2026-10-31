@@ -9,25 +9,82 @@ The global launcher is named `atlasctl` because Fedora already has unrelated
 software that may provide `/usr/bin/atlas`. Atlas does not compete for that
 command name.
 
+## Platform qualification
+
+Atlas is being extended to help people moving from Windows establish a Linux
+workstation. Linux must already be installed; bootstrap does not repartition
+storage, install an operating system or migrate Windows files.
+
+Bootstrap is qualified for these exact platforms:
+
+| Distribution | Release | Architecture | Installation |
+| --- | --- | --- | --- |
+| Fedora | 44 | x86_64 | mutable |
+| Debian | 13 | x86_64 | mutable |
+| Ubuntu | 24.04 | x86_64 | mutable |
+| Ubuntu | 26.04 | x86_64 | mutable |
+
+`x86_64` means 64-bit Intel/AMD systems. A `mutable` installation allows normal
+system package changes; immutable or image-managed editions remain unsupported.
+
+The [bootstrap qualification report](reports/2026-10-30-bootstrap-real-qualification.md)
+records actual native package operations, root and non-root execution, local
+fixture clones, public default HTTPS clones, repeat runs and failure recovery
+in clean official container userspaces. This qualifies downloading Atlas only;
+it does not qualify a booted desktop or a complete workstation setup.
+
+Other platforms stop with status 5 before changes; `bash bootstrap.sh --help`
+is available on any platform. No exact module/platform entries are qualified
+yet. The existing Fedora modules retain legacy behavior, subject to platform
+preflight; that is not exact-release qualification.
+Arch, openSUSE, immutable installations and other architectures remain future
+qualification work. A package manager being present does not establish support.
+
 ## Requirements
 
-- Fedora Linux.
-- Bash and standard GNU utilities.
-- Git. `bootstrap.sh` installs Git through Fedora package management if needed.
-- Network access to `github.com` for the default bootstrap and self-update path.
+- An explicitly qualified Linux release and architecture from the table above.
+- Bash, GNU core utilities and `findmnt` from the distribution's base utilities.
+- The native package manager and database in their standard system locations.
+- Git, or permission to install it from the distribution's configured repositories.
+- curl for the one-line download command below.
+- Network access to those repositories when Git is missing, and to `github.com`
+  for the default download and self-update path.
 
 Atlas has no Python, Ansible, YAML parser, `jq`, `make`, or framework runtime
-dependency.
+dependency. An administrator must install missing base utilities before bootstrap.
+Bootstrap refuses hosts with `rpm-ostree` available until those installations
+can be qualified; it does not query that service or claim the host is immutable.
 
-## Standard install
+## First download
+
+Review the platform table before running bootstrap. The script first checks
+support, even when Git is already available. If Git is missing, it announces a
+native package installation. On Debian/Ubuntu it refreshes the configured APT
+package indexes first using `apt-get --error-on=any update`, so even partial
+refresh failures stop the download path. It preserves the distribution's repository trust and
+package defaults. A non-root user may see sudo's password prompt; Atlas does
+not read or store the password. Only package commands use sudo, so the checkout
+and launcher belong to the user who runs bootstrap. Run it as your normal user
+for a personal workstation.
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/thiva2k/atlas/main/bootstrap.sh | bash
-export PATH="$HOME/.local/bin:$PATH"
-atlasctl install
 ```
 
-The bootstrap target defaults to:
+A successful bootstrap means Atlas was downloaded;
+**no workstation modules have been installed**. From the printed checkout path:
+
+```bash
+cd "$HOME/atlas"
+./atlasctl --help
+```
+
+Choose modules only after reviewing their exact platform qualification. Do not
+run an all-modules installation on a partially qualified platform. The runner
+rejects a selection with any unsupported dependency before running module hooks.
+Desktop/session support requires its own evidence beyond headless bootstrap.
+
+The default download target is:
 
 ```text
 Repository: https://github.com/thiva2k/atlas.git
@@ -36,30 +93,56 @@ Launcher:   ~/.local/bin/atlasctl
 Branch:     main
 ```
 
+A launcher is created only for a fresh canonical checkout on `main`, with no
+conflicting marker or launcher and a private marker directory. Bootstrap reports
+whether the launcher is available. If it exists, add `~/.local/bin` to PATH in
+your shell before using `atlasctl`; repository-local execution remains available.
+
 ## Custom checkout path
 
-Set `ATLAS_HOME` before bootstrap:
+Export `ATLAS_HOME` before the pipeline so the Bash process receives it:
 
 ```bash
-ATLAS_HOME="$HOME/src/atlas" \
-  curl -fsSL https://raw.githubusercontent.com/thiva2k/atlas/main/bootstrap.sh | bash
+export ATLAS_HOME="$HOME/src/atlas"
+curl -fsSL https://raw.githubusercontent.com/thiva2k/atlas/main/bootstrap.sh | bash
 ```
 
-Atlas self-management is recorded only when bootstrap creates a canonical
-managed checkout. Existing directories are left alone.
+Alternatively, put the assignment on the Bash side:
 
-## Existing checkout
+```bash
+curl -fsSL https://raw.githubusercontent.com/thiva2k/atlas/main/bootstrap.sh | ATLAS_HOME="$HOME/src/atlas" bash
+```
 
-If you already cloned Atlas:
+Use an absolute path. Existing checkouts, files and self-management markers are
+left unchanged; bootstrap never adopts an existing checkout. Custom repositories
+and branches other than `main` remain unmanaged. Repository URLs with embedded
+HTTP(S) user information, password-bearing URI authorities and control
+characters are refused. Username-only SSH URLs and configured Git credential
+helpers remain available.
+
+## Existing checkout and recovery
+
+For a checkout you already trust:
 
 ```bash
 cd /path/to/atlas
-./atlasctl install
+./atlasctl --help
 ```
 
-This works, but `atlasctl self-update` may refuse until the checkout has a valid
-self-management marker. That refusal is intentional: Atlas will not guess that
+`atlasctl self-update` refuses an unmanaged checkout. Atlas does not guess that
 an arbitrary repository is safe for engine self-management.
+
+If a package command fails, read its native diagnostic and resolve the cause
+before rerunning bootstrap. A failed transaction can still install packages;
+bootstrap does not roll them back or force database repair. A failed APT refresh
+stops before the Git installation. A successful package command must also leave
+Git runnable before bootstrap downloads anything.
+
+If download fails, inspect the destination and choose a new unused path or
+resolve the partial checkout yourself. Bootstrap does not delete it. A marker
+or launcher conflict leaves the checkout unmanaged and preserves the conflicting
+file. An existing marker directory with a mode other than 700 is left unchanged;
+inspect its ownership and contents before changing its permissions yourself.
 
 ## Updating Atlas
 

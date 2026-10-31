@@ -1,92 +1,84 @@
 # Quick Start
 
-Atlas turns a clean Fedora workstation into a managed engineering workstation.
-The normal public command is `atlasctl`. Repository-local execution remains
-available as `./atlasctl`.
+Atlas helps people moving from Windows establish a Linux workstation. Linux
+must already be installed. Atlas does not repartition disks, install an
+operating system or migrate Windows files.
 
-## 1. Bootstrap Atlas
+## 1. Check your platform and download Atlas
 
-Run this on Fedora:
+Read the [installation guide](installation.md) first. Bootstrap is qualified on
+mutable x86_64 Fedora 44, Debian 13, Ubuntu 24.04 and Ubuntu 26.04. This covers
+downloading Atlas and preparing Git; module and desktop support are separate.
+With curl available, run as your normal user:
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/thiva2k/atlas/main/bootstrap.sh | bash
 ```
 
-The bootstrap script:
+Bootstrap checks platform support before changing anything. If Git is missing,
+it uses the native package manager; Debian/Ubuntu also refresh package indexes.
+A non-root user may need sudo authorization for those package commands.
 
-- ensures Git is present;
-- clones `https://github.com/thiva2k/atlas.git` to `~/atlas` when missing;
-- installs a managed launcher at `~/.local/bin/atlasctl`;
-- records a self-management marker only for the canonical `main` checkout.
+The default checkout is `~/atlas`. A fresh canonical checkout on `main` can be
+self-managed when no marker or launcher conflict is reported. Bootstrap reports
+a validated launcher at `~/.local/bin/atlasctl` when available. Existing clones,
+custom repositories and non-main branches are not adopted. Follow any reported
+warning before relying on self-management.
 
-It does not adopt arbitrary existing clones.
+## 2. Open the command guide
 
-## 2. Ensure `atlasctl` is on `PATH`
+From the checkout path printed by bootstrap:
 
-Most Fedora desktop sessions include `~/.local/bin` automatically after login.
-If the current shell does not see it yet:
+```bash
+cd "$HOME/atlas"
+./atlasctl --help
+```
+
+Repository-local execution works without a global launcher. If bootstrap
+reported the launcher and your shell does not find it, add its directory:
 
 ```bash
 export PATH="$HOME/.local/bin:$PATH"
-```
-
-Confirm the launcher:
-
-```bash
 command -v atlasctl
 readlink -f "$(command -v atlasctl)"
 ```
 
-Expected target:
+For the default checkout, the expected paths are:
 
 ```text
 /home/<user>/.local/bin/atlasctl
-/home/<user>/atlas/atlas
+/home/<user>/atlas/atlasctl
 ```
 
-If `atlasctl` is unavailable, use repository-local execution:
+Check whether the checkout is managed:
 
 ```bash
-cd ~/atlas
-./atlasctl help
+./atlasctl self-verify
 ```
 
-## 3. Install the workstation
+An unmanaged checkout can still run repository-local commands; self-update
+requires valid self-management state.
 
-```bash
-atlasctl install
-```
+## 3. Choose supported modules
 
-or, from the repository:
+Bootstrap has not installed workstation modules. No exact module/platform
+entries are qualified yet. Existing Fedora modules retain legacy behavior,
+subject to platform preflight; Debian and Ubuntu module installation remains
+unsupported until individual modules are qualified.
 
-```bash
-cd ~/atlas
-./atlasctl install
-```
+Read each module's README and platform evidence before selecting it. Do not run
+an all-modules installation on a partially qualified platform. The runner
+rejects an unsupported selection or dependency before running module hooks.
+Desktop and login-session support require their own validation.
 
-Atlas runs modules in dependency order. It installs only managed resources and
-refuses to silently take ownership of user configuration.
+For a supported selection, validate that same selection with `verify`, `doctor`
+and `status`, then repeat its installation to check that no unintended work
+occurs. Verification alone does not prove installation: never-installed state
+is valid and can pass verification.
 
-## 4. Validate the workstation
+## 4. Update Atlas itself
 
-```bash
-atlasctl verify
-atlasctl doctor
-atlasctl status
-```
-
-Then run the install again:
-
-```bash
-atlasctl install
-```
-
-The second run should report modules as already satisfied or intentionally
-skipped. It must not perform unintended work.
-
-## 5. Update Atlas itself
-
-For checkouts created by `bootstrap.sh`:
+For a managed checkout:
 
 ```bash
 atlasctl self-verify
@@ -99,19 +91,7 @@ To run the full test suite after updating:
 atlasctl self-update --verify
 ```
 
-`self-update` fails closed if the repository is dirty, on the wrong remote,
-on the wrong branch, not fast-forwardable, or if the current executable does
-not match the managed launcher recorded in the marker.
-
-## What success looks like
-
-A healthy v1 workstation reports:
-
-- `atlasctl install` completes without failed modules;
-- a repeated `atlasctl install` performs no unintended work;
-- `atlasctl verify` exits successfully;
-- `atlasctl doctor` exits successfully;
-- `atlasctl status` shows installed modules and valid skipped modules.
-
-Warnings can still be correct. For example, Atlas may report an external SSH key
-that it does not own, or an intentionally unimplemented future module.
+Self-update refuses a dirty checkout, a wrong remote or branch, an update that
+is not fast-forwardable, or a launcher that does not match the managed marker.
+For package, download or ownership conflicts, follow the
+[recovery guidance](installation.md#existing-checkout-and-recovery).

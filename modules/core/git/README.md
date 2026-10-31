@@ -1,111 +1,155 @@
-# git
+# Git
 
-**What it does:** Installs Git and layers Atlas's opinionated defaults *underneath*
-your own global configuration.
+Atlas makes Git available and places its defaults underneath your global
+preferences. It depends on no other Atlas module. Design:
+[RFC-0001](../../../docs/rfcs/RFC-0001-git-module.md) and
+[RFC-0039](../../../docs/rfcs/RFC-0039-linux-portability.md).
 
-**Installs / configures:**
-- the `git` package (via `dnf`, only when Git is absent)
-- an Atlas-owned config fragment at `~/.config/atlas/git/gitconfig`
-- one `include.path` directive at the **top** of your `~/.gitconfig`
-- optionally `user.name` / `user.email`, only if they are not already set
+Atlas owns its configuration fragment, the include directive it creates and its
+installation record. It never owns your Git package, repositories, identity,
+credential helpers, signing keys or other global settings.
 
-**Depends on:** nothing.
+## Installation and platform scope
 
-**Design:** [RFC-0001](../../../docs/rfcs/RFC-0001-git-module.md).
+```sh
+atlasctl install core/git
+atlasctl verify core/git
+```
 
-## Atlas provides defaults; you always win
+The module has candidate mappings for mutable x86_64 Fedora 44, Debian 13,
+Ubuntu 24.04 and Ubuntu 26.04. **No exact module/platform tuple is qualified or
+enabled yet.** The production module retains the runner's legacy Fedora metadata
+behavior. Candidate mappings and mocked tests do not enable Debian/Ubuntu support;
+real module qualification and independent review are required first.
 
-Atlas never edits your settings. It writes its own fragment and points your
-`~/.gitconfig` at it with a single directive placed **before** everything else:
+A working `/usr/bin/git` with the expected native owner is reused. Fedora's
+runtime package is `git-core` (`git-core.x86_64` owner); Debian/Ubuntu use native
+`git` (`git` or `git:amd64`). A missing `git` metapackage does not invalidate
+working Fedora Git. Only established native absence permits the native package
+adapter to install `git`, using normal administrator privileges. Query errors,
+broken installations and an installed Git hidden from PATH stop with guidance.
+Atlas does not add repositories, bypass signatures or remove packages after a
+failed transaction.
+
+A working external executable in PATH is also reusable. Atlas records its exact
+resolved path as external; its installation and updates remain user-managed.
+An unexpected native owner, shell function/alias, broken executable or change
+from the recorded source is a conflict. Restore the recorded source before
+retrying; package existence never grants Atlas ownership.
+
+## Defaults and identity
+
+The managed fragment is `${ATLAS_CONFIG_HOME:-$HOME/.config/atlas}/git/gitconfig`
+(with the normal XDG configuration fallback). Atlas places its include first in
+the selected global file: an explicit `GIT_CONFIG_GLOBAL`, otherwise an existing
+`~/.gitconfig`, or an existing `$XDG_CONFIG_HOME/git/config` when `~/.gitconfig`
+is absent. If neither exists, it creates `~/.gitconfig`. This matches Git's normal
+single-file write selection. If both implicit global files exist, Atlas refuses
+before mutation: review the settings and explicitly select `GIT_CONFIG_GLOBAL`.
+It does not silently override one file's identity or preferences with the other.
+
+For example:
 
 ```ini
 [include]
-	path = "/home/you/.config/atlas/git/gitconfig"
+    path = "/home/you/.config/atlas/git/gitconfig"
 
-# …your configuration, untouched, below…
+# Your settings remain below this block and take precedence.
 ```
 
-Git resolves configuration positionally — the last value read wins — and expands
-an include where the directive sits. Because the include comes first, anything
-you set below it overrides the Atlas default. Set `pull.rebase = false` in your
-own config and it stays `false`.
+The [fragment](config/gitconfig) provides `init.defaultBranch`, `pull.rebase`,
+`push.default`, `push.autoSetupRemote`, `fetch.prune`, `rebase.autostash` and
+`color.ui`. Your overrides win. Verification checks that the managed fragment
+still supplies `init.defaultBranch=main` and is resolved through the include;
+it does not require Atlas's defaults to override your preferences.
 
-The corollary: `atlas verify core/git` checks that the fragment is intact and that
-Git *resolves* it. It does **not** check that Atlas's value is the winning one,
-because for any key you have overridden it deliberately is not.
-
-The managed defaults live in [`config/gitconfig`](config/gitconfig):
-`init.defaultBranch`, `pull.rebase`, `push.default`, `push.autoSetupRemote`,
-`fetch.prune`, `rebase.autostash`, `color.ui`.
-
-## Identity
-
-`user.name` and `user.email` are yours, not Atlas's, so Atlas only fills them in
-when they are missing. It reads them from the environment first, then from
-`~/.config/atlas/atlas.env`:
+Optional identity comes from `ATLAS_GIT_USER_NAME` and `ATLAS_GIT_USER_EMAIL`,
+first in the environment, then in Atlas's `atlas.env` file:
 
 ```sh
-ATLAS_GIT_USER_NAME=Ada Lovelace
+ATLAS_GIT_USER_NAME="Ada Lovelace"
 ATLAS_GIT_USER_EMAIL=ada@example.com
 ```
 
-Neither is required. With no identity available, `install` warns and continues —
-a missing identity is not an install failure, and never a `verify` failure. An
-identity you have already set is never overwritten.
+Missing inputs produce a warning and do not fail installation. Existing values,
+including explicitly empty values and values from included files, remain yours.
+Requested identity writes occur in a staged global configuration while the real
+file remains locked. A query or write error fails before live publication; it
+is never treated as an unset key. Atlas never edits an included identity file.
+Update and removal do not write identity.
 
-## Lifecycle
+## Ownership and recovery
 
-The module implements these **hooks** (`atlas <verb> core/git` fans a verb out to
-the matching hook):
+The existing state path is
+`${ATLAS_STATE_DIR:-$HOME/.local/state/atlas}/installed/core-git`, with normal XDG
+state fallback. New records are private mode 600 and bind the platform, source,
+executable and configuration paths. They contain no identity or credentials.
 
-| Hook | What happens |
-|---|---|
-| `check` | Git present, fragment readable, and the include is the **first** section |
-| `install` | install Git if absent → write the fragment → wire the include → fill in identity if missing |
-| `verify` | `git --version` works, the fragment is intact, and Git resolves it |
-| `update` | re-apply the fragment (picks up new Atlas defaults) and re-check the include |
-| `remove` | drop the include and delete the fragment |
+| State | Meaning and recovery |
+| --- | --- |
+| No marker or Atlas configuration | Verification succeeds as unmanaged; installation may create fresh configuration. |
+| Empty legacy Fedora marker | Existing configuration ownership is retained. Install/update can repair missing, empty or malformed owned defaults and misplaced includes. Read-only commands do not migrate it. |
+| Fragment/include without a marker | Healthy legacy configuration can still verify, but these remnants do not authorize overwrite or deletion. Preserve and inspect them; Atlas will not silently adopt them. |
+| `installing` | Repeat `atlasctl install core/git` to finish. |
+| `updating` | Repeat `atlasctl update core/git` to finish. |
+| `removing` | Repeat the same remove-hook invocation to finish. Install/update will not reverse removal. |
+| `ready` | Source and configuration health are checked. Update can regenerate owned defaults, including user-edited defaults. |
 
-> **`remove` is not reachable from the CLI yet.** Atlas's frozen architecture
-> defines a `remove` *hook* but no `remove` *platform verb*, so `atlas remove
-> core/git` currently exits `2` (unknown command). The hook is implemented and
-> covered by the test suite; closing the engine gap is tracked by RFC-0002.
+Pending installation/update records recognize only their recorded before or after
+fragment bytes. A retry can safely use a changed template after checking that old
+transition; unrelated replacement bytes stop recovery. Removal retains its record
+until the include and owned fragment are removed, and accepts already-completed
+steps. A compatible pending installation/update can also be cancelled by the
+remove hook. Records for another platform, malformed records, changed bound paths
+and unsafe files are left untouched. Do not delete a record simply to bypass a
+conflict: doing so also removes the evidence needed for safe repair or removal.
 
-`backup` / `restore` are intentionally **not implemented**: the fragment is
-regenerable, and everything else in `~/.gitconfig` belongs to you, not to Atlas.
-Omitting a hook you do not need is correct — the runner simply skips it.
+A package failure can leave native packages partially installed. Atlas leaves
+them in place, reports failure and rechecks native state on retry. Configuration
+publication begins only after Git and the staged configuration validate.
 
-`update` does not upgrade the Git package, and `remove` does not uninstall it
-(shared, high blast radius) or touch your identity. `remove` restores your
-`~/.gitconfig` byte-for-byte.
+## Lifecycle and file safety
 
-`check` requires the include to be *first*, not merely present, because the runner
-skips `install` whenever `check` passes. That is what lets a config wired up by an
-older, buggy Atlas migrate itself on the next run.
+| Hook | Behavior |
+| --- | --- |
+| `check` | Requires a healthy recorded source and resolving include-first configuration; pending state is unsatisfied. |
+| `install` | Reuses or installs Git, stages defaults and optional identity, then records a completed configuration. Healthy ready installations are unchanged. |
+| `verify` | Succeeds for healthy managed or never-installed state; fails on broken or conflicting managed state. |
+| `update` | Regenerates owned defaults and repairs their include; never upgrades packages or writes identity. |
+| `remove` | Removes only the owned include, fragment and marker; preserves Git and your identity. |
+| `backup` / `restore` | Explicit successful no-ops: defaults are regenerable, and user configuration is not Atlas-owned. |
 
-## Editing your global config safely
+`remove` is a hook only. There is no `atlasctl remove` command; a future platform
+verb requires its own accepted architecture decision.
 
-Atlas has to modify a file it does not own, so it is careful:
+Mutations take the module-state lock and then the resolved global configuration's
+`.lock`, even for absent or empty files. They never steal another writer's lock.
+Existing user directories are not chmodded. Global file modes and supported
+symlinks are preserved by staging in the target directory and atomically renaming
+onto the target. An unsupported path, unsafe parent, foreign-owned file, lock,
+invalid user configuration or unowned fragment stops before live configuration
+writes. Absolute paths with ordinary spaces work; controls, quotes and backslashes
+are currently refused with guidance. Fragment and marker paths must not traverse
+symlinks; a global config symlink may point to a safe regular user-owned target.
+When that target is in another directory, relative include paths are refused: staging there could change their meaning. Use absolute
+include paths, or review the layout and explicitly select the
+intended direct configuration file. An existing owned include with unsupported
+spelling (such as a trailing comment or uppercase `PATH`) is also refused before
+publication; normalize that directive to the documented block before retrying.
+Foreign includes and their comments remain untouched.
 
-- the rewrite is a **single atomic write** (temp file in the same directory, then
-  `mv`), so a crash leaves your old file intact
-- the file's **mode is preserved** (a `600` config stays `600`)
-- a **symlinked** `~/.gitconfig` (chezmoi, stow) keeps its link; the target is rewritten
-- it takes Git's own `.lock` file, and never steals one it did not create
-- `$GIT_CONFIG_GLOBAL` is honoured when set
+Each file publication is atomic; the operation spans several files, so interruption
+can leave a pending record. Retry the recorded operation after resolving the
+reported failure. A leftover lock must be inspected before removal; Atlas never
+assumes it is stale.
 
-It **refuses** (exit `4`, telling you what, why, and how to fix it) rather than
-touch a config that is locked, unwritable, not a regular file, a dangling symlink,
-unparseable by Git, or owned by another user while Atlas runs as root. Nothing is
-ever modified before those checks pass.
+## Validation
 
-## Testing
-
-Every test sandboxes `HOME`, `GIT_CONFIG_GLOBAL`, `GIT_CONFIG_SYSTEM`, and
-`ATLAS_CONFIG_HOME` into a fresh temp directory and mocks `os::dnf_install`, so
-the suite never touches your real `~/.gitconfig` and never runs `dnf`. Run it on
-Linux — Windows Git-Bash mangles POSIX paths:
-
-```sh
-bash tests/run.sh
-```
+[Implementation evidence](../../../docs/reports/2026-10-30-git-portability-implementation.md)
+records the exact isolated test scope and remaining review gates. The Git tests use
+private HOME/XDG/configuration/state paths, real Git on disposable user files and
+mocked native package boundaries. Faults use ordinary command failures. They run
+through the reviewed Bubblewrap enclosure, without host credentials, desktop
+sessions, package transactions or network access. Follow the repository's
+[validation safety rules](../../../AGENTS.md#validation-safety). Unit results do
+not establish distro support or complete newcomer-workstation qualification.

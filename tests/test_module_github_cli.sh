@@ -2,8 +2,8 @@
 # development/github-cli — RFC-0003
 #
 # No test runs real `dnf`, real `gh`, or touches the real $HOME.
-#   - HOME, GH_CONFIG_DIR, ATLAS_CONFIG_HOME → fresh mktemp -d
-#   - os::dnf_install and os::has_cmd are mocked
+#   - HOME, XDG paths, Git globals, GH_CONFIG_DIR and Atlas paths are private
+#   - dnf/native package boundaries and os::has_cmd are mocked
 #   - `gh` is mocked as a shell function (functions beat PATH), recording both
 #     argv and stdin so tests can assert what was asked of it.
 #
@@ -18,10 +18,14 @@
 PRE='
 set -euo pipefail
 HOME="$(mktemp -d)"; export HOME
+export XDG_CONFIG_HOME="$HOME/.config" XDG_DATA_HOME="$HOME/.local/share"
+export XDG_STATE_HOME="$HOME/.local/state" XDG_CACHE_HOME="$HOME/.cache"
+export XDG_RUNTIME_DIR="$HOME/runtime"
+export GIT_CONFIG_GLOBAL="$HOME/.gitconfig" GIT_CONFIG_SYSTEM=/dev/null
 GH_CONFIG_DIR="$HOME/.config/gh"; export GH_CONFIG_DIR
 ATLAS_CONFIG_HOME="$HOME/.config/atlas"; export ATLAS_CONFIG_HOME
 ATLAS_STATE_DIR="$HOME/.state"; export ATLAS_STATE_DIR
-mkdir -p "$GH_CONFIG_DIR" "$ATLAS_CONFIG_HOME"
+mkdir -p "$GH_CONFIG_DIR" "$ATLAS_CONFIG_HOME" "$XDG_RUNTIME_DIR"
 unset GH_TOKEN GITHUB_TOKEN ATLAS_GH_TOKEN 2>/dev/null || true
 
 GH_ARGV_LOG="$HOME/gh.argv"; export GH_ARGV_LOG
@@ -34,7 +38,14 @@ source "$ATLAS_ROOT/internal/log.sh"
 source "$ATLAS_ROOT/internal/env.sh"
 source "$ATLAS_ROOT/internal/os.sh"
 
+os::platform_detect() { printf "fedora\t44\tx86_64\tmutable\n"; }
+
 # --- mocked engine primitives ---------------------------------------------
+# core/git reuses the known native fixture executable; package operations are
+# never delegated to the host. Any attempted native transaction is unexpected.
+os::native_pkg_probe() { [ "$#" -eq 1 ] && [ "$1" = git-core ] || return 2; }
+os::native_pkg_owner() { [ "$#" -eq 1 ] && [ "$1" = /usr/bin/git ] || return 2; printf "git-core.x86_64\n"; }
+os::native_pkg_install() { printf "%s\n" "$*" >> "$HOME/unexpected-native-install"; return 2; }
 os::dnf_install() { printf "%s\n" "$*" >> "$DNF_LOG"; GH_PRESENT=1; }
 os::has_cmd() {
   case "$1" in
@@ -427,7 +438,7 @@ source "$ATLAS_ROOT/internal/runner.sh"'
 
 # `atlas install development/github-cli` installs core/git first. Tests that
 # exercise a verb *after* provisioning must do the same.
-DEPS='runner::run install core/git development/github-cli >/dev/null 2>&1'
+DEPS='runner::run install core/git development/github-cli >/dev/null 2>&1 || exit $?'
 
 bash -c "$PRE; $RUNNER; GH_PRESENT=1 GH_STORED=1
 runner::run install development/github-cli" >/dev/null 2>&1
@@ -470,7 +481,15 @@ $DEPS
 runner::run doctor development/github-cli" >/dev/null 2>&1
 assert_eq "runner: doctor on an unauthenticated box exits 0" "$?" "0"
 
-for verb in update backup restore; do
+# Update operates on installed dependencies. The checked setup is required now
+# that Git refuses mutation without recorded ownership; it must not be ignored.
+bash -c "$PRE; $RUNNER; GH_PRESENT=1
+$DEPS
+runner::run update development/github-cli" >/dev/null 2>&1
+assert_eq "runner: update exits 0" "$?" "0"
+
+# Backup and restore deliberately exercise their fresh-state no-op behavior.
+for verb in backup restore; do
   bash -c "$PRE; $RUNNER; GH_PRESENT=1
 runner::run $verb development/github-cli" >/dev/null 2>&1
   assert_eq "runner: $verb exits 0" "$?" "0"

@@ -17,7 +17,7 @@
 
 PRE='
 set -uo pipefail
-HOME="$(mktemp -d)"; export HOME
+HOME="$(mktemp -d /dev/shm/atlas-ssh-module.XXXXXX)" || exit 99; export HOME
 ATLAS_CONFIG_HOME="$HOME/.config/atlas"; export ATLAS_CONFIG_HOME
 ATLAS_STATE_DIR="$HOME/.state"; export ATLAS_STATE_DIR
 GH_CONFIG_DIR="$HOME/.config/gh"; export GH_CONFIG_DIR
@@ -78,6 +78,7 @@ gh() {
 
 MOD="$ATLAS_ROOT/modules/core/ssh/module.sh"
 source "$MOD"
+_ssh_track "$HOME"             # synthetic fixture root, never the real home
 
 # helpers used by the test bodies -------------------------------------------
 mkkey() { ssh-keygen -t ed25519 -f "$1" -N "${2:-}" -q -C "${3:-test}" </dev/null; }
@@ -526,10 +527,13 @@ run_hook restore >/dev/null 2>&1
 [ -e \"\$HOME/.ssh/id_ed25519.pub\" ] && echo WROTE-OTHERS || echo wrote-nothing" 2>&1 | tail -1)"
 assert_eq "restore conflict: nothing else is written either" "$out" "wrote-nothing"
 
-out="$(bash -c "$BACKED; rm -f \"\$HOME/.ssh/id_ed25519\"; ln -s /etc/hostname \"\$HOME/.ssh/id_ed25519\"
+out="$(bash -c "$BACKED; rm -f \"\$HOME/.ssh/id_ed25519\"
+printf 'unowned target bytes\\n' > \"\$HOME/symlink-target\"
+cp \"\$HOME/symlink-target\" \"\$HOME/symlink-target.before\"
+ln -s \"\$HOME/symlink-target\" \"\$HOME/.ssh/id_ed25519\"
 run_hook restore >/dev/null 2>&1; echo \"rc=\$?\"
 [ -L \"\$HOME/.ssh/id_ed25519\" ] && echo still-symlink || echo REPLACED
-[ \"\$(cat /etc/hostname)\" = \"\$(cat \"\$HOME/.ssh/id_ed25519\")\" ] && echo target-intact || echo TARGET-WRITTEN" 2>&1 | tail -3 | tr '\n' ' ')"
+cmp -s \"\$HOME/symlink-target.before\" \"\$HOME/symlink-target\" && echo target-intact || echo TARGET-WRITTEN" 2>&1 | tail -3 | tr '\n' ' ')"
 assert_eq "restore never writes through a symlinked target" "$out" "rc=1 still-symlink target-intact "
 
 out="$(bash -c "$PRE; run_hook restore >/dev/null 2>&1; echo \"rc=\$?\"" 2>&1 | tail -1)"
@@ -668,8 +672,8 @@ assert_eq "restore refuses an artifact whose key does not match its manifest" "$
 
 # --- member-type validation, on an otherwise VALID archive -----------------
 # The earlier symlink-member test also fails for a lesser reason (no manifest).
-# This one is a complete, well-formed archive that merely hides a symlink.
-out="$(bash -c "$BACKED; rm -rf \"\$HOME/.ssh\"
+# This one has no divergent live state, so rejection exercises the archive boundary.
+out="$(bash -c "$BACKED; rm -rf \"\$HOME/.ssh\" \"\$ATLAS_CONFIG_HOME/ssh\"
 w=\$(mktemp -d)
 gpg --batch -q --pinentry-mode loopback --passphrase-fd 3 -d \"\$(artifact)\" 3< <(printf 'bp\n') 2>/dev/null | tar -x -C \"\$w\"
 rm -f \"\$w/home/.ssh/id_ed25519\"
@@ -677,7 +681,7 @@ ln -s /etc/passwd \"\$w/home/.ssh/id_ed25519\"       # valid archive + one symli
 tar -cf - -C \"\$w\" ./home ./config | gpg --batch --yes -q --pinentry-mode loopback \
    --passphrase-fd 3 --symmetric --cipher-algo AES256 -o \"\$(artifact)\" 3< <(printf 'bp\n')
 run_hook restore >\"\$HOME/o\" 2>&1
-grep -qi 'not plain files or directories' \"\$HOME/o\" && echo type-rejected || echo NOT-REJECTED
+grep -qi 'SSH recovery input rejected' \"\$HOME/o\" && echo type-rejected || echo NOT-REJECTED
 [ -e \"\$HOME/.ssh/id_ed25519\" ] && echo EXTRACTED || echo contained" 2>&1 | tail -2 | tr '\n' ' ')"
 assert_eq "restore rejects a symlink member in an otherwise valid archive" "$out" "type-rejected contained "
 

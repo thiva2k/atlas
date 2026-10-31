@@ -8,6 +8,7 @@ _runner_hooks_for_verb() {
     update)  echo "update"  ;;
     verify)  echo "verify"  ;;
     backup)  echo "backup"  ;;
+    backup-verify) echo "backup_verify" ;;
     restore) echo "restore" ;;
     status)  echo "check"   ;;
     doctor)  echo "verify"  ;;
@@ -26,8 +27,12 @@ _runner_run_module() {
   (
     set -euo pipefail
     ATLAS_LOG_SCOPE="$id"
+    unset MODULE_NAME MODULE_DESCRIPTION MODULE_DEPENDS MODULE_PLATFORMS || exit 1
     # shellcheck source=/dev/null
-    source "$(module::path "$id")"
+    source "$(module::path "$id")" >/dev/null || {
+      log::error "module initialization failed; fix '$id' before retrying"
+      exit 1
+    }
     local hook
     for hook in $hooks; do
       if [ "$verb" = "install" ] && [ "$hook" = "check" ]; then
@@ -48,8 +53,8 @@ _runner_run_module() {
         fi
         exit 0
       fi
-      # activate/deactivate: a module with no such hook is genuinely skipped, not "ok"
-      if { [ "$verb" = "activate" ] || [ "$verb" = "deactivate" ]; } \
+      # These verbs count missing optional hooks as a genuine skip.
+      if { [ "$verb" = "activate" ] || [ "$verb" = "deactivate" ] || [ "$verb" = "backup-verify" ]; } \
            && ! module::has_hook "$hook"; then
         printf '__SKIP__'
         exit 0
@@ -63,6 +68,30 @@ _runner_run_module() {
   )
 }
 
+# Fail before every hook if any member of the resolved selection is unsupported.
+# Detection and metadata inspection never populate the parent package cache.
+_runner_platform_preflight() {
+  local identity platform='' display='' id failed=0
+  if identity=$(os::platform_detect); then
+    if [[ $identity =~ ^[a-z0-9][a-z0-9._-]*$'\t'[a-z0-9][a-z0-9._-]*$'\t'[a-z0-9][a-z0-9._-]*$'\t'[a-z0-9][a-z0-9._-]*$ ]]; then
+      platform=${identity//$'\t'/:}
+      display=${identity//$'\t'/ }
+    fi
+  fi
+  for id in "$@"; do
+    if [ -z "$platform" ] || ! module::supports_platform "$id" "$platform"; then
+      if [ -z "$platform" ]; then
+        log::error "[$id] cannot verify this computer's Linux platform: OS identity or native package tools could not be confirmed; check this module's README for supported platforms before retrying"
+      else
+        log::error "[$id] is unsupported on '$display'; check this module's README for supported platforms and select supported modules"
+      fi
+      failed=1
+    fi
+  done
+  [ "$failed" -eq 0 ] || return "$ATLAS_EXIT_UNSUPPORTED"
+  return 0
+}
+
 # runner::run <verb> [id...]
 runner::run() {
   local verb="${1:-}"; shift || true
@@ -70,11 +99,19 @@ runner::run() {
     die "$ATLAS_EXIT_USAGE" "unknown command: $verb" "" "run 'atlas --help'"
 
   local -a ids
-  if [ "$#" -gt 0 ]; then ids=("$@"); else mapfile -t ids < <(module::discover); fi
+  local discovered
+  if [ "$#" -gt 0 ]; then ids=("$@"); else
+    discovered=$(module::discover) || return "$ATLAS_EXIT_DEPENDENCY"
+    ids=()
+    [ -z "$discovered" ] || mapfile -t ids <<< "$discovered"
+  fi
   if [ "${#ids[@]}" -eq 0 ]; then log::warn "no modules found"; return 0; fi
   local _ordered
   _ordered="$(module::resolve_order "${ids[@]}")" || return $?
   mapfile -t ids <<<"$_ordered"
+  case "$verb" in
+    install|update|activate|deactivate) _runner_platform_preflight "${ids[@]}" || return $? ;;
+  esac
 
   log::step "atlas $verb (${#ids[@]} modules)"
   local id out rc ok=0 skip=0 fail=0

@@ -2,10 +2,10 @@
 
 [![Tests](https://github.com/thiva2k/atlas/actions/workflows/test.yml/badge.svg)](https://github.com/thiva2k/atlas/actions/workflows/test.yml)
 
-**Atlas is a workstation lifecycle manager.** It takes a fresh Fedora machine to
-a fully configured engineering workstation — and keeps it that way: installing
-and configuring tooling, verifying health, and backing up and restoring the
-irreplaceable bits.
+**Atlas is a workstation lifecycle manager built to make switching from Windows
+to Linux easier.** It installs and configures tools, verifies their health, and
+backs up and restores the irreplaceable state it owns. Fedora is the existing
+baseline; exact cross-distro qualification is in progress.
 
 Atlas is not a migration script, a dotfiles repo, or a package installer.
 Those are *capabilities*, expressed as modules.
@@ -35,21 +35,23 @@ Plasma remains the working desktop and a permanent fallback throughout.
 
 ## Quick start
 
+Start with the [installation and platform guide](docs/installation.md).
+Bootstrap is qualified on mutable x86_64 installations of Fedora 44, Debian 13,
+Ubuntu 24.04 and Ubuntu 26.04. Bootstrap and module qualification are separate.
+
+With curl available, run as your normal user:
+
 ```bash
-# On a fresh Fedora workstation:
 curl -fsSL https://raw.githubusercontent.com/thiva2k/atlas/main/bootstrap.sh | bash
-
-# If ~/.local/bin is already on PATH:
-atlasctl install
-
-# Otherwise:
-cd ~/atlas
-./atlasctl install
+cd "$HOME/atlas"
+./atlasctl --help
 ```
 
-Read the full [Quick Start](docs/quick-start.md) and
-[Installation](docs/installation.md) guides before provisioning a machine you
-cannot easily recover.
+A successful bootstrap downloads Atlas and prepares Git; it does not install
+workstation modules. No exact module/platform entries are qualified yet. Existing
+Fedora modules retain legacy behavior subject to platform preflight. Choose
+modules only after checking their platform support. Custom-path examples and
+recovery instructions are in the [installation guide](docs/installation.md).
 
 ## Commands
 
@@ -72,8 +74,8 @@ uses the `atlas` executable name.
 
 ## Documentation
 
-- [Quick Start](docs/quick-start.md) — the shortest safe path from fresh Fedora
-  to a managed workstation.
+- [Quick Start](docs/quick-start.md) — download Atlas and check the next steps
+  for your platform.
 - [Installation](docs/installation.md) — bootstrap, PATH, self-management, and
   update details.
 - [Architecture Overview](docs/architecture.md) — how the engine, runner,
@@ -99,10 +101,9 @@ binary, config file, or service merely existing on the machine.
 
 ## Requirements
 
-- Fedora Linux.
-- Bash.
-- GNU coreutils and standard Fedora base utilities.
-- Git. `bootstrap.sh` installs it if needed.
+- A qualified Linux platform for the selected operation; see the installation guide.
+- Bash, GNU core utilities and standard native base utilities.
+- Git. On qualified bootstrap targets, bootstrap installs it if needed.
 
 ## Status
 

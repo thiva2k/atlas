@@ -28,6 +28,9 @@ os::has_cmd() {
     *) command -v "$1" >/dev/null 2>&1 ;;
   esac
 }
+# Match the presence stub with a command stub: module validation must not
+# invoke a real Starship from the operator PATH or fail when it is unavailable.
+starship() { [ "$#" -eq 1 ] && [ "$1" = prompt ]; }
 # Make starship "present" by default; individual tests remove it to test refusal.
 : > "$STARSHIP_BIN"; chmod +x "$STARSHIP_BIN"
 

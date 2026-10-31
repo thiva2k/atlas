@@ -55,9 +55,10 @@ it explicitly the moment you are done — do not leave it on disk until the subs
 
 ### Stdout is a control channel
 
-The runner reads a hook's stdout looking for the `__SKIP__` token. All user-facing output
-goes through `log::*`, which writes to stderr. A hook that prints to stdout corrupts the
-runner's bookkeeping.
+The exact `__SKIP__` stdout token from a successful optional hook signals that
+there is nothing to do (RFC-0038). All user-facing output goes through `log::*`,
+which writes to stderr. Other stdout corrupts the runner's bookkeeping. An absent
+`backup_verify` hook is skipped; do not change other verbs' missing-hook behavior.
 
 ## Naming
 
@@ -221,9 +222,15 @@ is bound to the bytes on disk so the claim can be re-checked on every run:
 
 ## The backup contract
 
+RFC-0038 defines backup verification and shared restore changes.
+
 `atlasctl backup` and `atlasctl restore` are generic platform verbs that fan out to every
 module. The runner has no special cases. A module with no persistent state implements
 no-op hooks (or omits them — the runner treats an absent optional hook identically).
+`atlasctl backup-verify` similarly dispatches optional `backup_verify` hooks; it
+rehearses artifact recovery and reports skipped modules separately. An all-skipped
+run succeeds with zero verified modules. It does not prove current-state coverage
+or the existence of an off-box copy (RFC-0038).
 
 A module that *does* hold state follows this contract:
 
@@ -248,15 +255,16 @@ A module that *does* hold state follows this contract:
    candidate back before reporting success, verify its required contents, and assert it
    does **not** decrypt with an empty passphrase. A nonzero encryption status is advisory
    only when every stronger read-back check passes; otherwise discard the candidate.
-8. **No plaintext copy.** Stage a farm of symlinks and let `tar --dereference` stream
+8. **Backup streams plaintext.** Stage a farm of symlinks and let `tar --dereference` stream
    straight into `gpg`. Decrypt into a `700` directory on tmpfs (`/dev/shm`) where
    available. Warn — keyed on the filesystem *type* (`stat -f`), not on how the base was
    chosen — whenever staging lands on a real disk, so an operator override to a disk
    directory warns exactly like the involuntary `$TMPDIR` fallback. A module may accept an
    `ATLAS_<…>_STAGING_DIR`-style override for operators whose `/dev/shm` is too small.
-9. **Restore validates everything before writing anything.** List the archive with
-   `tar -tv` (`tar -t` prints names only and cannot see member types), reject anything
-   that is not a regular file or directory, then scan **every** destination for conflicts.
+9. **Restore validates everything before writing anything.** Check bounded raw tar
+   headers as well as names and types; ordinary listings may hide PAX and GNU extension
+   headers. Reject unsupported extensions and anything other than allowed regular files
+   and directories, validate the manifest and scan **every** destination for conflicts.
    A destination that exists and differs — or that is a symlink — is a conflict, and a
    single conflict means **nothing at all is written**. Byte-identical destinations are
    skipped, which is what makes a second `restore` a no-op.
@@ -265,3 +273,16 @@ A module that *does* hold state follows this contract:
     `--format=posix`, whose pax `atime`/`ctime` headers destroy it. The GPG artifact is
     *not* reproducible, because symmetric encryption draws a fresh salt — and it must not
     be, or an observer could prove two backups are equal.
+
+SSH backup verification uses a single immutable ciphertext snapshot and private,
+verified tmpfs staging, with isolated GPG homes and checked cleanup. Plaintext
+files temporarily exist there; tmpfs may be swapped and abrupt termination can
+prevent cleanup. A disk-backed override fails for rehearsal, although existing
+ordinary restore retains its own staging policy. The rehearsal invokes the same
+validator and writer as restore into isolated roots, then repeats to check
+idempotency. It neither contacts a service nor adopts live ownership. See
+RFC-0038 for bounds, state handling and recovery limitations.
+Ordinary SSH restore also uses a bounded descriptor-based ciphertext snapshot
+and the shared validator, live guard and writer. Rehearsal uses fresh private
+GPG homes with `--no-options`, `--no-autostart` and `--no-symkey-cache`; the
+independent empty-passphrase probe must not yield plaintext.

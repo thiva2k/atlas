@@ -26,16 +26,48 @@ module::has_hook() { declare -F "module::$1" >/dev/null 2>&1; }
 # Print a module's declared dependencies (one per line), read in isolation.
 module::deps_of() {
   local id="$1" p; p="$(module::path "$id")"
-  [ -r "$p" ] || return 0
+  [ -r "$p" ] || return 1
   ( set +u
+    unset MODULE_NAME MODULE_DESCRIPTION MODULE_DEPENDS MODULE_PLATFORMS || return 1
     MODULE_DEPENDS=()
+    # Metadata initialization is trusted, side-effect-free code. It must
+    # explicitly propagate failures; source stdout is not dependency data.
     # shellcheck source=/dev/null
-    source "$p"
-    local d
+    source "$p" >/dev/null || return 1
+    local d declaration
+    declaration=$(declare -p MODULE_DEPENDS) || return 1
+    [[ $declaration =~ ^declare\ -[^[:space:]]*a[^[:space:]]*\  ]] || return 1
     for d in "${MODULE_DEPENDS[@]}"; do
-      [ -n "$d" ] && printf '%s\n' "$d"
+      [[ $d =~ ^[a-z0-9][a-z0-9_-]*/[a-z0-9][a-z0-9_-]*$ ]] || return 1
+      printf '%s\n' "$d"
     done )
 }
+
+# Return 0 for compatibility, 1 for unsupported or invalid metadata.
+# An absent declaration preserves legacy Fedora behavior, not qualification.
+module::supports_platform() (
+  set +u
+  local id="$1" platform="$2" declaration entry matched=1
+  unset MODULE_NAME MODULE_DESCRIPTION MODULE_DEPENDS MODULE_PLATFORMS || return 1
+  # shellcheck source=/dev/null
+  source "$(module::path "$id")" >/dev/null || return 1
+  if ! declaration=$(declare -p MODULE_PLATFORMS 2>/dev/null); then
+    [[ $platform =~ ^fedora:[a-z0-9][a-z0-9._-]*:[a-z0-9][a-z0-9._-]*:mutable$ ]]
+    return $?
+  fi
+  [[ $declaration =~ ^declare\ -[^[:space:]]*a[^[:space:]]*\  ]] || {
+    log::error "[$id] invalid MODULE_PLATFORMS: module authors must declare an indexed Bash array"
+    return 1
+  }
+  for entry in "${MODULE_PLATFORMS[@]}"; do
+    [[ $entry =~ ^[a-z0-9][a-z0-9._-]*:[a-z0-9][a-z0-9._-]*:[a-z0-9][a-z0-9._-]*:[a-z0-9][a-z0-9._-]*$ ]] || {
+      log::error "[$id] invalid MODULE_PLATFORMS entry: module authors must use exact id:version:architecture:flavor tokens"
+      return 1
+    }
+    [ "$entry" != "$platform" ] || matched=0
+  done
+  return "$matched"
+)
 
 # Print ids + transitive deps in dependency-first order. Cycle => exit 3.
 module::resolve_order() {
@@ -44,7 +76,12 @@ module::resolve_order() {
   local -a _order=()
 
   _module_visit() {
-    local id="$1" d
+    local id="$1" d dependencies
+    [[ $id =~ ^[a-z0-9][a-z0-9_-]*/[a-z0-9][a-z0-9_-]*$ ]] ||
+      die "$ATLAS_EXIT_DEPENDENCY" \
+        "invalid module id: $id" \
+        "module selections and dependencies must use category/name identifiers" \
+        "use a category/name identifier from the module README"
     if [ ! -r "$(module::path "$id")" ]; then
       die "$ATLAS_EXIT_DEPENDENCY" \
         "unknown module: $id" \
@@ -59,14 +96,19 @@ module::resolve_order() {
               "break the loop by editing a module's MODULE_DEPENDS" ;;
     esac
     _state[$id]=temp
+    dependencies=$(module::deps_of "$id") || {
+      log::error "cannot read dependencies for '$id': module metadata initialization failed or MODULE_DEPENDS is invalid; fix the module metadata and retry"
+      return "$ATLAS_EXIT_DEPENDENCY"
+    }
     while IFS= read -r d; do
-      [ -n "$d" ] && _module_visit "$d"
-    done < <(module::deps_of "$id")
+      [ -n "$d" ] || continue
+      _module_visit "$d" || return $?
+    done <<< "$dependencies"
     _state[$id]=done
     _order+=("$id")
   }
 
   local id
-  for id in "${input[@]}"; do _module_visit "$id"; done
+  for id in "${input[@]}"; do _module_visit "$id" || return $?; done
   printf '%s\n' "${_order[@]}"
 }

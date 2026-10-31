@@ -2,6 +2,10 @@
 .local/
 *.log
 
+# SSH backup ciphertext stays local, including a custom ATLAS_STATE_DIR.
+core-ssh.tar.gpg
+core-ssh.tar.gpg.tmp.*
+
 # Secrets. atlas.env normally lives in $ATLAS_CONFIG_HOME (outside the repo), but
 # a developer pointing ATLAS_CONFIG_HOME at a checkout must never commit one.
 atlas.env

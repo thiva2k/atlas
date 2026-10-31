@@ -1,5 +1,33 @@
 # Atlas Autonomous Engineering Pipeline
 
+## Product purpose
+
+Atlas exists to make switching from Windows to Linux easier. Cross-distribution
+compatibility serves that purpose: help newcomers establish a useful, reliable
+Linux workstation without requiring them to understand distro-specific package
+managers or become shell experts first.
+
+Use this purpose when prioritizing and reviewing work:
+
+- Make the first-run path clear, with useful defaults and plain-language guidance.
+- Explain what an operation changes, prerequisites, failures and recovery steps.
+- Preserve user files, settings, credentials and ownership; never assume consent
+  to migrate Windows data, repartition disks or replace an operating system.
+- Qualify support on actual distro releases and report unsupported capabilities
+  honestly. Package-manager detection alone is not compatibility.
+- Evaluate the milestone as a newcomer journey, from a fresh Linux installation
+  through setup, verification, repeat runs and recovery, as well as code tests.
+- Keep the existing lifecycle architecture and security boundaries. This product
+  purpose does not make Atlas an automatic Windows-data migration tool.
+
+## Durable goal tracking
+
+Keep `plan.md` and `progress.md` current throughout the active goal. Update them
+after meaningful implementation, review, validation, scope changes or blockers,
+and before handing work off. Record completed evidence separately from planned
+work, the next concrete action, and any live process handles needed to resume.
+Do not claim distro support or goal completion from plans or mock tests alone.
+
 This repository is governed by the Atlas architecture and module contract.
 Before changing code, read and treat these documents as normative:
 
@@ -29,6 +57,17 @@ Work on one module at a time. Complete these phases in order:
 7. Validation — run syntax checks, `git diff --check`, module validation, the
    full suite, and real Fedora validation when applicable.
 8. Deliverable — produce an engineering report with recommendation.
+
+## Validation safety
+
+Tests must use private HOME, XDG configuration, state and runtime directories,
+with no access to the operator's desktop session or session bus. Substitute
+desktop and package commands unless running an explicitly isolated integration
+check; real integration checks must keep host configuration and credentials
+outside writable mounts. Fault fixtures must fail with ordinary nonzero exits,
+not intentional crash signals. Stop and repair isolation if validation produces
+desktop crash notifications; never disable host notifications or crash reporting
+to make a test pass. Record the isolation boundary and actual validation scope.
 
 ## Standing principles
 

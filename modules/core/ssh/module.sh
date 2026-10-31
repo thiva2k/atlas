@@ -14,6 +14,8 @@ MODULE_DESCRIPTION="OpenSSH client: manages an Atlas-owned workstation identity,
 MODULE_DEPENDS=()
 
 _SSH_MODULE_DIR="$(cd -P "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+source "$_SSH_MODULE_DIR/recovery.sh"
+source "$_SSH_MODULE_DIR/backup-verify.sh"
 
 # Manifest records, populated by _ssh_manifest_load. Declared at module scope so
 # every hook can measure them with ${#…[@]} even before a load — that form takes
@@ -27,11 +29,16 @@ _SSH_K_ORIGIN=(); _SSH_K_PATH=(); _SSH_K_FP=(); _SSH_K_HASH=(); _SSH_K_MODE=(); 
 # idempotent trap, and a body that touches only globals.
 _SSH_CLEANUP=()
 _ssh_cleanup() {
-  local p
+  local p failed=0
   for p in "${_SSH_CLEANUP[@]:-}"; do
-    [ -n "$p" ] && rm -rf -- "$p"
+    [ -z "$p" ] || _ssh_remove_stage "$p" || failed=1
   done
-  return 0
+  return "$failed"
+}
+_ssh_remove_stage() {
+  [ -n "$1" ] && rm -rf -- "$1" && [ ! -e "$1" ] && [ ! -L "$1" ] || {
+    log::error 'cannot remove SSH staging; inspect and remove the private temporary directory'; return 1;
+  }
 }
 _ssh_track() {
   [ -n "${_SSH_TRAP_SET:-}" ] || { trap _ssh_cleanup EXIT; _SSH_TRAP_SET=1; }
@@ -39,7 +46,7 @@ _ssh_track() {
 }
 
 # Sets $_SSH_TMP to a fresh 700 dir for key material. Prefers tmpfs (/dev/shm) so
-# the plaintext never touches the disk. NEVER call in $( … ): the tracking would
+# staging is memory backed (tmpfs may be swapped). NEVER call in $( … ): tracking would
 # happen in a subshell and the dir would leak.
 #
 # $ATLAS_SSH_STAGING_DIR overrides the base directory — for an operator whose
@@ -62,7 +69,7 @@ _ssh_mktemp_dir() {
   else
     base="${TMPDIR:-/tmp}"
   fi
-  # stat -f reports the filesystem type; tmpfs (and ramfs) keep plaintext off disk.
+  # stat -f identifies memory-backed staging; tmpfs may still be swapped.
   local fstype; fstype="$(stat -f -c '%T' "$base" 2>/dev/null || true)"
   case "$fstype" in
     tmpfs|ramfs) ;;
@@ -793,153 +800,40 @@ _ssh_backup_impl() {
   return 0
 }
 
-# Thin wrapper: guarantees the staging dir — which holds DECRYPTED private keys —
-# is removed the instant restore returns, on EVERY path including failure, rather
-# than lingering on tmpfs until the module's subshell exits. The `_ssh_cleanup`
-# trap remains the backstop (a SIGKILL between here and the rm). `set -f` for the
-# duration: the archived-manifest split below is `set -- $line`, which globs.
+# Restore retains RFC-0004 staging selection, including its explicit disk warning.
+# Recovery input and writes share the same boundary as the isolated rehearsal.
 module::restore() {
-  local -; set -f
-  local st_before="${_SSH_TMP:-}"
-  _ssh_restore_impl; local rc=$?
-  # Remove the staging dir this call created (if any), even on the failure paths.
+  local st_before="${_SSH_TMP:-}" rc=0
+  _ssh_restore_impl || rc=1
   if [ -n "${_SSH_TMP:-}" ] && [ "${_SSH_TMP:-}" != "$st_before" ]; then
-    rm -rf -- "$_SSH_TMP"
+    _ssh_remove_stage "$_SSH_TMP" || rc=1
   fi
+  if [ "$rc" = 0 ]; then log::info 'restore complete; Atlas owns the validated archived records'; fi
   return "$rc"
 }
 
 _ssh_restore_impl() {
-  local art; art="$(_ssh_artifact)"
-  [ -f "$art" ] || { log::error "no backup artifact at $art"; return 1; }
-  os::has_cmd gpg || { log::error "gpg is not installed"; return 1; }
+  local art st
+  art="$(_ssh_artifact)"
+  _ssh_recovery_live_guard "$HOME" "$ATLAS_CONFIG_HOME" || {
+    log::error 'live SSH ownership is malformed or divergent; repair it before restore'; return 1;
+  }
+  [ ! -L "$art" ] && [ -f "$art" ] && [ -r "$art" ] || {
+    log::error "no safe readable backup artifact at $art"; return 1;
+  }
+  os::has_cmd gpg || { log::error 'gpg is not installed'; return 1; }
   env::get_secret ATLAS_BACKUP_PASSPHRASE >/dev/null || {
-    log::error "no usable ATLAS_BACKUP_PASSPHRASE — cannot decrypt $art"; return 1; }
-
+    log::error 'no usable ATLAS_BACKUP_PASSPHRASE; configure it before restore'; return 1;
+  }
   _ssh_mktemp_dir || return 1
-  local st="$_SSH_TMP"
-
-  gpg --batch --quiet --pinentry-mode loopback --passphrase-fd 3 -d "$art" \
-      3< <(env::get_secret ATLAS_BACKUP_PASSPHRASE) > "$st/archive.tar" 2>/dev/null || {
-    log::error "cannot decrypt $art (wrong passphrase, or a corrupt artifact)"; return 1; }
-
-  # LIST BEFORE EXTRACTING. `tar -t` prints names only — it cannot see member
-  # types, so a symlink member would sail through. `tar -tv` shows the type flag.
-  local types name
-  types="$(tar -tvf "$st/archive.tar" 2>/dev/null | cut -c1 | sort -u | tr -d '\n')" || {
-    log::error "cannot list $art"; return 1; }
-  # Only regular files (-) and directories (d) are allowed. Test the character SET,
-  # not a sorted string: `sort -u` orders "-d", and the collation is locale-dependent.
-  # `-` must come last inside the bracket so it is a literal, not a range.
-  case "$types" in
-    ''|*[!d-]*)
-      log::error "the artifact contains members that are not plain files or directories"
-      log::error "  (a symlink, hardlink or device member — refusing to extract it)"
-      return 1 ;;
-  esac
-  while IFS= read -r name; do
-    [ -n "$name" ] || continue
-    name="${name#./}"
-    case "$name" in
-      home/*|config/*) ;;
-      *) log::error "artifact member outside home/ or config/: $name"; return 1 ;;
-    esac
-    case "$name" in
-      /*|*..*) log::error "unsafe artifact member: $name"; return 1 ;;
-    esac
-  done < <(tar -tf "$st/archive.tar" 2>/dev/null | grep -v '/$')
-
-  mkdir -p "$st/x" || return 1
-  tar -xf "$st/archive.tar" -C "$st/x" --no-same-owner 2>/dev/null || {
-    log::error "cannot extract $art"; return 1; }
-
-  # Validate the archived manifest against the archived keys.
-  local am="$st/x/config/ssh/manifest"
-  [ -f "$am" ] || { log::error "the artifact has no manifest"; return 1; }
-
-  # Scan EVERY target for conflicts before writing ANY of them.
-  local -a srcs=() dsts=() modes=()
-  local line rel fp hash mode src dst conflicts=0
-  while IFS= read -r line || [ -n "$line" ]; do
-    line="${line%$'\r'}"
-    case "$line" in ''|\#*) continue ;; esac
-    # shellcheck disable=SC2086
-    set -- $line                                  # globbing disabled by the wrapper's set -f
-    [ "${1:-}" = "key" ] || continue
-    # The archived manifest is untrusted input. A short record must be REJECTED,
-    # not crash the hook: under the runner's `set -u`, `rel="$3"` on a 2-field
-    # line aborts the whole subshell with `$3: unbound variable`.
-    if [ "$#" -ne 6 ]; then log::error "the artifact's manifest has a malformed key record"; return 1; fi
-    rel="$3"; fp="$4"; hash="$5"; mode="$6"
-    # `dst` is built as `$HOME/$rel`. A `..`, an absolute path, or a glob in `rel`
-    # would let a crafted (passphrase-protected) artifact write outside where Atlas
-    # is allowed to. Refuse; the write target must stay a plain path under $HOME.
-    case "$rel" in
-      /*|*..*) log::error "the artifact names an unsafe key path: $rel"; return 1 ;;
-      *'*'*|*'?'*|*'['*|*']'*) log::error "the artifact names a glob key path: $rel"; return 1 ;;
-    esac
-    # An owned key lives directly in ~/.ssh. A crafted, passphrase-protected
-    # artifact must not be able to name (say) `.bashrc` and have restore write
-    # arbitrary bytes there. The generated key is `.ssh/id_ed25519`; imports are
-    # constrained to ~/.ssh too. (Security hardening, §12.)
-    case "$rel" in
-      .ssh/*/*) log::error "the artifact names a key outside ~/.ssh: $rel"; return 1 ;;
-      .ssh/?*) ;;
-      *) log::error "the artifact names a key outside ~/.ssh: $rel"; return 1 ;;
-    esac
-    src="$st/x/home/$rel"
-    [ -f "$src" ] || { log::error "the artifact is missing $rel"; return 1; }
-    [ "$(_ssh_hash_of "$src")" = "$hash" ] || { log::error "$rel does not match its recorded hash"; return 1; }
-    [ "$(_ssh_fp_of_pub "$src.pub")" = "$fp" ] || { log::error "$rel does not match its recorded fingerprint"; return 1; }
-    srcs+=("$src" "$src.pub"); dsts+=("$HOME/$rel" "$HOME/$rel.pub"); modes+=("$mode" "644")
-  done < "$am"
-
-  srcs+=("$am"); dsts+=("$(_ssh_manifest)"); modes+=("600")     # manifest LAST
-  if [ -f "$st/x/config/ssh/known_hosts" ]; then
-    srcs=("$st/x/config/ssh/known_hosts" "${srcs[@]}")
-    dsts=("$(_ssh_known_hosts)" "${dsts[@]}")
-    modes=("644" "${modes[@]}")
-  fi
-
-  local i
-  for ((i = 0; i < ${#dsts[@]}; i++)); do
-    dst="${dsts[$i]}"
-    if [ -L "$dst" ]; then
-      log::error "conflict: $dst is a symlink; Atlas will not write through it"; conflicts=1
-    elif [ -e "$dst" ]; then
-      if ! cmp -s "${srcs[$i]}" "$dst"; then
-        log::error "conflict: $dst exists and differs from the backup"; conflicts=1
-      fi
-    fi
-  done
-  if [ "$conflicts" -ne 0 ]; then
-    log::error "restoring would overwrite files that are not the ones Atlas backed up"
-    log::error "  nothing has been written"
-    log::error "  fix: move the listed files aside, or restore into a different \$HOME"
-    return 1
-  fi
-
-  log::info "restoring into $HOME:"
-  for ((i = 0; i < ${#dsts[@]}; i++)); do log::info "  ${dsts[$i]}"; done
-
-  _ssh_ensure_dot_ssh || return 1
-  mkdir -p "$(_ssh_cfg_dir)" || return 1
-  chmod 700 "$(_ssh_cfg_dir)" || return 1
-  for ((i = 0; i < ${#dsts[@]}; i++)); do
-    dst="${dsts[$i]}"
-    if [ -e "$dst" ]; then continue; fi                       # byte-identical: skip (idempotent)
-    mkdir -p "$(dirname "$dst")" || return 1
-    cp -f "${srcs[$i]}" "$dst" || { log::error "cannot write $dst"; return 1; }
-    chmod "${modes[$i]}" "$dst" || return 1
-  done
-
-  # The trap (§5.1) is a safety net for the failure paths, and it fires only when
-  # the module's subshell exits. Staging holds the DECRYPTED private keys, so on
-  # the success path remove it the moment it is no longer needed rather than
-  # leaving it on tmpfs for the rest of the run. The trap's later `rm -rf` on an
-  # already-removed path is a harmless no-op.
-  rm -rf -- "$st"
-
-  log::info "restore complete — Atlas now owns the keys listed above"
+  st="$_SSH_TMP"
+  _ssh_artifact_snapshot "$art" "$st/snapshot.gpg" || {
+    log::error 'unsafe, oversized or changing backup artifact; use manual recovery'; return 1;
+  }
+  _ssh_verify_decrypt "$st/snapshot.gpg" "$st" || {
+    log::error 'cannot securely decrypt bounded backup (wrong passphrase, corruption or size limit)'; return 1;
+  }
+  _ssh_archive_validate "$st/archive.tar" "$st/source" || return 1
+  _ssh_restore_materialize "$st/source" "$HOME" "$ATLAS_CONFIG_HOME" || return 1
   return 0
 }

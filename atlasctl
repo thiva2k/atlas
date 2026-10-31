@@ -37,6 +37,7 @@ Commands:
   update     bring modules to their latest desired state
   verify     check that modules are healthy
   backup     capture irreplaceable module state
+  backup-verify rehearse recovery of captured module artifacts
   restore    re-apply previously captured state
   doctor     diagnose the workstation
   status     show what is / isn't installed
@@ -77,7 +78,7 @@ main() {
   case "${verb:-help}" in
     help)    usage ;;
     version) echo "$ATLAS_VERSION" ;;
-    install|update|verify|backup|restore|doctor|status|activate|deactivate)
+    install|update|verify|backup|backup-verify|restore|doctor|status|activate|deactivate)
       runner::run "$verb" "${rest[@]}" ;;
     self-update)
       self::update "${rest[@]}" ;;

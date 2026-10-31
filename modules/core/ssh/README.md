@@ -106,7 +106,8 @@ you have no GitHub account.
 
 ## Backup and restore
 
-`core/ssh` is Atlas's reference implementation of encrypted local backup.
+`core/ssh` is Atlas's reference implementation of encrypted local backup and
+the recovery rehearsal defined by RFC-0038.
 
 ```sh
 # ~/.config/atlas/atlas.env
@@ -114,20 +115,20 @@ ATLAS_BACKUP_PASSPHRASE=another long passphrase
 ```
 
 ```sh
-atlas backup            # -> ~/.local/state/atlas/backup/core-ssh.tar.gpg
-atlas restore
+atlasctl backup            # -> ~/.local/state/atlas/backup/core-ssh.tar.gpg
+atlasctl backup-verify core/ssh
+atlasctl restore
 ```
 
 What goes in: the manifest, every key Atlas owns (private and public), and Atlas's own
 `known_hosts`. Nothing else — not `~/.ssh/config`, not `authorized_keys`, not a key
 Atlas does not own.
 
-- The plaintext archive **never touches the disk.** Staging is a farm of symlinks, and
-  `tar` streams straight into `gpg`. The small amount of key material that *is* staged
-  (during generation and restore) goes on a tmpfs (`/dev/shm`), so it stays in RAM. If
-  your `/dev/shm` is too small for a large backup, set `ATLAS_SSH_STAGING_DIR` to a
-  roomier tmpfs. Atlas warns if that directory turns out to be on a real disk, because
-  then the decrypted key touches the platter.
+- Backup stages symlinks and streams the archive into `gpg`. Generation and ordinary
+  restore prefer tmpfs and warn when staging is disk-backed. Rehearsal requires a
+  verified tmpfs, including for `ATLAS_SSH_STAGING_DIR`, and fails without one.
+  Decrypted archives and restored files temporarily exist there; tmpfs can be swapped,
+  and abrupt termination or system failure can prevent cleanup.
 - Atlas **reads the artifact back** before reporting success — and checks that it does
   *not* open with an empty passphrase. This validation is authoritative even if GPG
   reports a late nonzero status after writing usable ciphertext; Atlas warns in that
@@ -143,12 +144,24 @@ Atlas does not own.
 **Restore never overwrites anything silently.** It checks every destination first. If a
 single file exists and differs, it writes **nothing at all**, lists the conflicts, and
 exits. Files that are already byte-identical are skipped, which is what makes a second
-`atlas restore` a no-op. It will not write through a symlink, and it inspects the
+`atlasctl restore` a no-op. It will not write through a symlink, and it inspects the
 archive's member types before extracting so a tampered artifact cannot escape into
 `$HOME`.
 
-Restoring **re-establishes ownership**: it rewrites the manifest. Atlas prints the
-paths it is about to own before it writes them.
+`backup-verify` rehearses recovery of an immutable artifact snapshot into isolated
+roots, validates it and repeats the shared restore writer. It does not upload the
+artifact, contact a service or change live ownership. A passed rehearsal does not
+prove that the artifact covers current live state, that a separate off-box copy
+exists, or that a recovered private key is usable for every external service. An
+absent artifact with no restorable managed state is skipped; missing artifacts for
+managed keys, malformed state, unsafe artifacts or recovery failures are errors.
+The decrypt and independent empty-passphrase probe use fresh private GPG homes,
+without starting or disturbing the user's GPG agent. Ordinary restore also uses
+a bounded ciphertext snapshot and the shared validation and writer, while
+retaining its existing staging fallback warning.
+
+Restoring **re-establishes ownership** from the validated archived manifest. It
+preserves identical existing files and refuses conflicting destinations.
 
 ## known_hosts
 
@@ -188,6 +201,7 @@ divergence too. Re-import to resolve it. Loading a key into the agent (`ssh-add`
 | `verify` | key integrity, permissions, external keys reported, GitHub connectivity (never fatal) |
 | `update` | refresh the pinned `known_hosts`. Touches no key |
 | `backup` / `restore` | above |
+| `backup_verify` | isolated artifact recovery rehearsal, above |
 
 `verify` **fails** on a bad permission — OpenSSH will refuse a `644` private key, so the
 module genuinely is unhealthy — and prints the exact `chmod`. It does not run it for

@@ -68,3 +68,5 @@ shipped · `Superseded by RFC-NNNN` · `Rejected`.
 | [0035](RFC-0035-lockscreen-hud.md) | Lock-screen HUD — `desktop/lockscreen` LnF package + reversible activation | Accepted |
 | [0036](RFC-0036-login-canvas.md) | Login canvas — Atlas greeter wallpaper (plasma-login-manager `/etc`), reversible | Accepted |
 | [0037](RFC-0037-ksplash.md) | KSplash — Atlas startup splash in the `org.atlas.hud` package (reuses 0035) | Accepted |
+| [0038](RFC-0038-backup-verification.md) | Backup verification | Accepted |
+| [0039](RFC-0039-linux-portability.md) | Linux portability | Accepted |
