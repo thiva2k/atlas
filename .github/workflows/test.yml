@@ -18,12 +18,12 @@ jobs:
 
       - name: Syntax check entrypoints
         run: |
-          bash -n atlas
+          bash -n atlasctl
           bash -n bootstrap.sh
 
       - name: Syntax check shell files
         run: |
-          find internal modules tests -name "*.sh" -exec bash -n {} \;
+          find internal modules tests -name "*.sh" -exec bash -c 'for file do bash -n "$file" || exit; done' bash {} +
 
       - name: Whitespace check
         run: git diff --check
