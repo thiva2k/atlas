@@ -123,6 +123,30 @@ Current execution (2026-10-31):
   Preserve completed test evidence and
   avoid rerunning broad checks without a concrete change or unresolved concern.
 
+- Next implementation: reuse the accepted image and guest/controller code for
+  bounded actual source/trust/APT/policy prerequisite inventory. Independently
+  review the concrete baseline transport/provisioning delta before runtime.
+  In parallel, implement only the already-reviewed guest static HTTP transport
+  with isolated tests; actual use stays conditional on the observed baseline.
+  No new downloads, package operations or support promotion follow from a draft.
+  The static transport candidate passed eight isolated tests and independent
+  review; root accepted it for later integration only. Baseline collector and
+  controller implementation passed15 focused tests and independent scoped review.
+  Root accepted the frozen exact prerequisite sequence through graceful cleanup;
+  sole operator is assigned execution with fresh resource checks and stage-bound
+  receipts. No packages, cache transport or Atlas lifecycle actions are included.
+  Actual normal/root observations completed; a reviewed collector-only fix
+  resolved false keyword/comment holds without changing configuration. Corrected
+  root inventory has no holds, confirms APT2.8.3, Git absence, official HTTP
+  sources and unchanged native state/history. Graceful cleanup and independent
+  actual-result review passed; root accepted all60 final checkpoint bindings and
+  original supervisor exit0. No live guest/observer remains. Host HTTPS batch
+  helper also passed scoped review after a tested IPv6 guard correction; no
+  network fetch occurred. Next implement/review native request capture and the
+  concrete cache-media/native-APT integration. Preserve native APT background
+  update hooks and account for their observed completion; do not disable defaults.
+  Native acquisition/authentication/cache reuse and Git installation remain open.
+
 
 No complete module/platform tuple is qualified or enabled. Full gstack pre-release
 review, final Cloudflare audit and the newcomer journey remain required. No

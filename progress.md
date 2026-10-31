@@ -1,8 +1,9 @@
 # Atlas work progress
 
 Updated 2026-10-31. Current handoff for work on `feat/hyprland-source-build`.
-Local checkpoints `0fa5368` (CI/security) and `1330832` (backup recovery and
-portability foundations) are committed; no push has been performed.
+Local checkpoints `0fa5368` (CI/security), `1330832` (backup recovery and
+portability foundations) and `780fb4d` (tracking/fixture closeout) are committed;
+no push has been performed.
 Preserve the user's preexisting dirty
 `.superpowers/sdd/` files and other unrelated changes. Only synthetic fixture
 keys were used; no backups or keys were uploaded. The user lifted the hard
@@ -11,11 +12,182 @@ independent review.
 
 ## Active goal and current checkpoint
 
-Current engineering goal turn: **progress** — two reviewed local commits now
-preserve completed code, and the Ubuntu firstboot VM shut down gracefully with
-actual supervisor exit0. Root read the durable terminal receipts and host exit
-observations. The full milestone remains active; user emphasizes care and cost
-discipline. Native Git policy/package qualification is still open.
+Previous goal turn: **progress** — three local checkpoints preserved completed
+code/tracking and closed the firstboot guest. This goal turn: **progress** — an
+actual Ubuntu normal/root prerequisite inventory is accepted, its fresh guest
+shut down gracefully with exit0, and both offline transport/acquisition candidates
+passed scoped review. The full milestone remains active; native Git installation
+and policy/lifecycle qualification are still open.
+
+**Resume checkpoint:** no live VM, supervisor, observer or assigned test handle
+remains. Baseline launch50781 and cleanup91532 completed0; exact PIDs543047,
+543036 and546655 are absent. Root accepted final results report SHA
+`c47aff4f7ee02d2470be2f7d48feba87696c6e5c86df58b70b5b864faa99866b`
+and60-file checkpoint SHA
+`7debf8d6e91b8932d8c8f22cf2bd4c55c178bbc796b5c5e3d8c9e8bbdbb659ab`.
+Independent final review SHA
+`24fce454c1c3ae30e20d698cc18c07824a7c71f209a226e4e38972a04891a774`.
+Earlier live handles below are historical, not permission to restart anything.
+Next implement/review native request capture and the concrete guest cache-media
+integration, reusing accepted source/image/baseline and helper candidates. No
+download, native update, cache acquisition/use or installation has yet occurred.
+
+Known next-stage native behavior: effective APT Update Pre-Invoke starts
+`apt-news.service` and `esm-cache.service` with `--no-block`. Preserve those
+defaults; later preparation, evidence collection and idle checks must account
+for their actual completion/side effects instead of silently disabling them.
+Root inventory holds=[] is not authentication or package-work clearance.
+
+At turn entry the worktree was revalidated at `780fb4d`; only the ten preserved
+`.superpowers/sdd/` modifications existed before this turn's reports/tracking.
+`/root/git_vm_readiness` implemented the follow-on guest baseline execution
+path, reusing reviewed host/setup/guest helpers and the verified base, and
+completed the accepted runtime sequence described below. It collected actual APT
+source/trust/config/cache and root-readable policy
+information; the old worker's `baseline` action also seeds Git configuration
+and is not interchangeable with read-only prerequisite inventory.
+`/root/checkpoint_review` completed the conditional guest static HTTP transport
+in `cache-draft/`, with private pure/stub tests and no host listener.
+`/root/git_native_policy_scope` independently reviewed concrete deltas and native
+API assumptions. No new acquisition, package or cache-transport runtime is assigned.
+Root retains final acceptance and tracker ownership. Reuse completed evidence;
+do not introduce a new framework or repeat broad suites for harness-only work.
+
+Static transport candidate is implemented and accepted for later integration
+review after independent Ponytail PASS. Root read the complete source/interface
+and saved test result: eight isolated pure/in-memory/stub tests passed, with
+socket/DNS APIs forbidden; no listener or package command ran. Frozen source
+SHA `c01bef581b20d96998e97b692793eef80fd5ce8adf96248a97e412af6a756083`,
+freeze SHA `fb1ba7ff71042dccf9a287bafadc34f47a76fc998466a5e8bf7f8084fdf4e554`.
+Review: `docs/reports/2026-10-31-git-static-cache-review.md`, SHA
+`35a647ca3810e8e4b3663cc8aeddedb9a70fd12afb3507ab2e4e6ce6dbc8148f`.
+It serves exact URL-mapped, hashed ISO payloads on guest loopback only; native
+APT still owns repository authentication. Actual origins, native-client behavior,
+media integration, cache reuse and process cleanup remain unproved. No runtime
+authorization follows from this candidate acceptance.
+
+The baseline collector/controller/dynamic shutdown delta is implemented and
+frozen. Fifteen focused private/stub checks pass, including realistic terminal
+prompt bytes, one-password/cached-sudo paths and an initial180s getty observation
+matching the actual prior boot delay. Root's draft review requested bounded file
+reads across growth and structured inventory-limit records; both are fixed.
+Independent scoped review passed, report SHA
+`845509deb88e71a0b5f09f807966c91abdfff93b5e4d9a86e1b84ea31fd7a4a6`
+at `docs/reports/2026-10-31-git-ubuntu2404-baseline-review.md`.
+Root read/accepted implementation/runbook SHA
+`fe5c63cbbdad2be5b34b58fc5b90e19d966c6600d13d4f11d8c9a53c59108374`
+and authorized the sole operator's exact prepare→fresh-resource launch→normal
+login→provision→inspect→normal/root prerequisite inventory→graceful cleanup
+sequence. Every stage retains its bound gate and receipts; no auto retry or
+forced cleanup. The old baseline action that seeds Git config stays excluded,
+as do package/update/cachetransport/Atlas lifecycle actions. Await actual results.
+
+Execution source bindings: baseline.py
+`cd48204f982210ed97f2dbe43e0e6cee345198360013d0c3e8998ccdf8959a76`,
+baseline-pins.json
+`811985621faec3bbb92db22a3be76d04593efae602d3be74794a635c05f448b2`,
+baseline_collect.py
+`a0c973388c884054cc91413a512237c99c4828b011e1f06113fb229189cabf5b`,
+control-baseline.py
+`5b8cfd35b1cfc08bf6e47574a1f061085ddde9d8c63855f342a6162cecd50ddf`.
+Fixed fresh root: `.local/state/atlas/git-native-policy-20261031/ubuntu2404-baseline-v1`.
+Preparation completed0 in session69319/controllerPID542766. Sole operator is
+`/root/git_vm_readiness`. Source/dependency revalidation receipt SHA
+`20172434899ae8fbf84e812625174ed2c0a94f047da42dbadc04319488116121`;
+prepare gate SHA `f83ff7e9bc5ba74861b4d17abb4ff123d3e779d8e8ac17ee790e8a81f86327a6`.
+Prepared receipt SHA `04fe5bd3fac29eaa798afaba8c5b811283f7ab4c03d4ba27724b78c39be44eb7`;
+fresh resource check recorded9.974GB available memory/121.153GB disk, zero
+pressure, KVM access and no competing QEMU. Root read prepared argv/bindings.
+Baseline guest is now live: UUID `b7e79273-43da-4db0-a5d9-d4d51050879c`,
+supervisor session50781/PID543036, QEMU PID543047/start2938453.
+QMP/serial directory `/tmp/atlas-policy-b7e79273-43da-4db0-a5d9-d4d51050879c`.
+Launch receipt SHA `c6bcdcdc2e4a1198f95a7e460da4098c7af717808747a3fb0215f37fc0551ee1`.
+Status confirmed exact UUID running; login observer session41641/PID543233
+completed0 with normal UID/GID/loginuid1000 and expected guest identity. Token
+`a77cc53af6c95d20d123c0740e84d293`, log SHA
+`957306e410e9ddfad2b8c549827014267db1c24c4309093712f34a3a28336364`.
+Actual cloud-init remained running, so provisioning did not execute. Root
+authorized only fixed read-only cloud-init JSON status observations on the same
+authenticated console, at least5s apart and at most12 samples/60s. Continue the
+accepted prerequisite sequence only after done/done rc0 with empty error fields;
+terminal errors/unknown/observation failure require preserved evidence and review.
+No login retry/restart or package action is authorized. One subsequent fixed
+observation completed0 and proved done/done rc0, stage null, errors[] and
+recoverable_errors{}, with exact UUID rechecked. Receipt SHA
+`d81dbfde9354bf1108c0068586e2e720540cf1fdacc95a6d53cc977b9c47bbec`.
+The earlier running result is preserved. Provision, inspect, normal and root
+collector stages all completed0; normal UID1000 and root UID0/home/root with
+preserved loginuid1000 were observed. Native status/history were unchanged.
+Normal inventory SHA `554fbcc6b95be5f1ba593a83703e30e3ff6b91011c96d89a91517295bcebeb7c`;
+root inventory SHA `9935ac8a9be980fc05dc8ef7401ebb2ab9013daab82be23304fb6f0244c05c4b`.
+Original collector holds remain: global secret-keyword filtering suppressed the
+successful dpkg output (including native passwd package) and root aa-status JSON;
+source scanning also misread a help.ubuntu.com documentation comment as an origin.
+The normal-user aa-status permission failure/cache access gap are real and remain
+distinct. Actual active sources are archive/security Ubuntu HTTP with the Ubuntu
+archive keyring; no proxy/auth hold appeared. Root read sanitized query/hold
+summaries; no transport clearance or Git-absence claim follows yet.
+
+Supervisor50781/VM543047 was held idle before shutdown for a minimal versioned
+collector-only correction, avoiding another boot. No shutdown request was sent.
+V2 now passed seven focused tests and independent review; the retained RED
+reproduces native passwd/1password name suppression. Structured export applies
+only to exact native dpkg/aa-status commands and strict public schemas; the
+unstructured credential filter/auth-file exclusion remain unchanged. Actual
+source comment and upstream versioned AppArmor JSON evidence informed the fix.
+Root read the complete delta/adapter and accepted one new normal then root
+observation on the same UUID, followed by the unchanged reviewed graceful
+cleanup after fresh terminal/idle checks. No provision, inspect, package/config
+change or lifecycle rerun is assigned. Updated review SHA
+`0fe0b376442295ad65b1a540f28fb6b39c31da9a23534f5965bf1eaaf38889b0`.
+V2 adapter SHA `dd441613691ac7ab4de0d5709a6bbe89fb449093619b90e6ce9a06fc52d857a0`,
+collector SHA `a9fc1aee4ce4e93f56955e5e5d80404c4ab5c8b317f60b1c98fdffd513c32144`,
+pins SHA `a7c0d445323054636a910a539f5d7e911be07e6a00608f1f597fa4c6fef07ee5`.
+Both source/prepared-bound v2 observations completed0, preserving all originals.
+Root independently read/rehashed normal inventory
+`3f21dd71b15fe75f8553fab0913ed1063b5daee9ac570b57ab2a47d01c89b088`
+and root inventory
+`3cb5296f283938fb3d25c1a67c84aab5112fa8968c29941fad86ec99bb4a1b98`.
+Both report284 native packages, Git absent, APT2.8.3 amd64, only official
+archive/security Ubuntu HTTP origins, and unchanged native state/history.
+Root holds=[]; AppArmor JSONv2 reports112 profiles/0 process groups. The normal
+user's genuine cache/AppArmor permission holds remain explicit. This establishes
+prerequisite evidence, not native installation/policy-behavior qualification.
+Independent actual-result review is assigned.
+
+Graceful cleanup is complete: observer session91532/PID546655 and original
+supervisor session50781/PID543036 exited0; QEMU543047 is absent.
+Updated cleanup gate SHA
+`c1278792738bfa0699cb6c086218b8919163e3fbcd18e99d6887107ee61470f7`
+binds both v2 terminal receipts and prior stages. Fresh idle proof passed,
+exactly one powerdown was acknowledged, and original boot/terminal.json recorded
+QEMU exit0 (SHA `76acc4cf75d6aa4425714c1b4ac8867f309bdd859f1ce3583bb6465a3f5d1587`).
+Actual-host terminal check SHA
+`613c7bb8bb82065ff4dfd077967ec6079e76fc20de5945c673fad1c3bf308a70`
+confirms all three PIDs absent. Root independently read/rehashed these receipts;
+independent final result review passed. No forced shutdown was used.
+
+The host HTTPS batch acquisition candidate is implemented and accepted for
+integration review only. Root read the complete source/interface and the final
+one-line scoped-IPv6 correction; independent review passed. Original nine
+private/stub checks passed; a focused RED exposed a textual IPv6 zone reaching
+socket creation, then four relevant GREEN checks proved pre-connect refusal and
+ordinary IPv4/IPv6/TLS handling. No network or native command ran. Corrected
+source SHA `d22c77800cd6db29e5cb84d7ff38565fcd762c9e2aaadb203d3be23e9eaf60d7`,
+freeze SHA `4ae7175ea25c8246158df39106a1c2b39288666d2b3be825fda9258861d10ede`,
+review SHA `c454c0e09291d2eb3579568a8acfcaa68704c6afe7e879728c2ee7c39ac8de58`.
+Original candidate/evidence are preserved in cache-draft/acquisition-v1/.
+The helper binds exact source/native-request evidence, complete strong archive
+resolver sets, official same-path HTTPS and public numeric TLS peers. It does
+not itself establish native APT authenticity. Real native requests, actual
+authentication/resolution and concrete ISO/controller integration remain next.
+
+The old successful firstboot `vm-active` claim was explicitly archived to
+`.local/state/atlas/git-native-policy-20261031/vm-active-closed-firstboot`.
+All three original hashes are preserved; baseline `claim-archive.json` SHA
+`55c0b107351d301092c528d1eb21c897179a65aefc9b3bd0dc04b8e57c3e7177`
+maps old report/checkpoint `vm-active` references to this archive. Do not compare
+old firstboot terminal bindings against the new active baseline claim.
 
 User requested a clear build/status overview and asked why nothing was committed
 or pushed. At that point the branch remained at e08945e with milestone edits local
