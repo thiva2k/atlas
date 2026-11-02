@@ -51,13 +51,20 @@ _git_atlas_state_present() {
 
 # True if the Atlas [include] is the first section of $1 (blanks/comments skipped).
 _git_include_is_first() {
-  local file="$1" body first second
+  local file="$1"
   [ -r "$file" ] || return 1
-  body="$(grep -vE '^[[:space:]]*([#;].*)?$' "$file")" || return 1
-  first="$(printf '%s\n' "$body" | sed -n 1p | sed 's/^[[:space:]]*//;s/[[:space:]]*$//')"
-  second="$(printf '%s\n' "$body" | sed -n 2p | sed 's/^[[:space:]]*//;s/[[:space:]]*$//')"
-  [ "$first" = "[include]" ] || return 1
-  [ "$second" = "path = \"$(_git_fragment)\"" ] || return 1
+  # Inspect only two significant lines; config values never enter shell traces.
+  # ARGV preserves the fragment literally, without awk -v escape decoding.
+  awk '
+    BEGIN { expected = "path = \"" ARGV[2] "\""; ARGC = 2 }
+    /^[[:space:]]*([#;].*)?$/ { next }
+    {
+      gsub(/^[[:space:]]+|[[:space:]]+$/, "")
+      if (++n == 1 && $0 != "[include]") exit 1
+      if (n == 2) { matched = ($0 == expected); exit }
+    }
+    END { exit !matched }
+  ' "$file" "$(_git_fragment)" || return 1
 }
 
 # Strip the supported legacy include forms pointing at our fragment: quoted or bare (an older Atlas wrote it bare via `git config --add`),

@@ -3,7 +3,8 @@
 Updated 2026-11-02. Current handoff for work on `feat/hyprland-source-build`.
 Local checkpoints `0fa5368` (CI/security), `1330832` (backup recovery and
 portability foundations), `780fb4d` (tracking/fixture closeout) and `0bf9c92`
-(Ubuntu prerequisite evidence and cache tooling reviews) are committed;
+(Ubuntu prerequisite evidence and cache tooling reviews), plus `40cc5fa`
+(whole-code Ponytail audit and native request discovery) are committed;
 no push has been performed.
 Preserve the user's preexisting dirty
 `.superpowers/sdd/` files and other unrelated changes. Only synthetic fixture
@@ -12,6 +13,62 @@ Sol/Terra restriction; choose agents and tools according to the work and retain
 independent review.
 
 ## Active goal and current checkpoint
+
+**Completed validation: Git/self-update credential-trace repairs.** Previous
+goal turn was **progress**: the whole-code audit changed the repair priorities
+and its reports/coverage were committed as `40cc5fa` under verified `thiva2k`.
+The current focused change addresses the Git/global-config and self-update URL
+parts of finding 1; GitHub CLI's exported-token branch remains a separate module
+change. `/root/git_native_policy_scope` owns code and failing-first regressions;
+`/root/checkpoint_review` independently reviews connected paths using Ponytail
+and relevant scoped gstack checks. `/root/git_vm_readiness` prepares the existing
+isolated full-suite enclosure for root execution after candidate review. No
+suite, native VM, acquisition or package operation is currently running.
+Root owns final review, trackers and meaningful local commits. No push before
+milestone review; preserve unrelated `.superpowers/sdd/` changes.
+
+The first direct focused runs were invalid Git regression evidence: the tool
+sandbox reports foreign ownership for parent directories, so existing guards
+correctly refused fixtures. These failures are preserved; no guard was relaxed.
+Root independently reviewed the versioned existing bwrap enclosure and its
+367-file tracked-only snapshot. The no-workload namespace/private-filesystem
+probe passed0. Focused RED completed in root-owned exec session `84313` with
+exit1: **218 passed, four failed**, exclusively the expected self-update accepted/
+refused URL traces and Git include-first/header-first traces. All other baseline
+and new checks passed. Logs/terminal receipt are `trace-fix/enclosure-red.log` /
+`enclosure-red.exit` under the private audit directory. There is no live enclosure.
+Root accepted the intended RED evidence before the surgical production fix.
+
+The frozen candidate now changes only `internal/self.sh` and
+`modules/core/git/module.sh`, plus their two regression-test files. Self-update
+contains URL reads/normalization in a locally trace-disabled boolean predicate;
+Git compares the first two significant config lines directly without capturing
+their contents in shell variables. Root and independent connected-code review
+found no remaining defect in this scoped change. Syntax and whitespace checks
+passed. Root ran the full isolated suite once; its included regressions supplied
+GREEN as well as the complete-suite result. No duplicated focused GREEN run was
+needed. Finding 1's GitHub CLI token path remains open.
+
+**Validation closed:** root-owned exec session `51954` returned0 with
+**2,067 passed, zero failed**, including all37 new assertions. The log contains
+`FULL_SUITE_EXIT=0`, and the separate terminal receipt is0. There is no live
+enclosure handle. Source snapshot has 368 files, manifest SHA
+`2c2ed2a179d881bcb136ba88fcf7fb86a9296b916a479e40db531411ad35681a`;
+the no-workload probe passed0. Evidence root is
+`.local/state/atlas/ponytail-trace-suite-20261102/`, with
+`full-suite-r1.log`, `full-suite-r1.started` and `full-suite-r1.exit`.
+The worker is byte-identical to the accepted prior enclosure; all four changed
+implementation/test files match the reviewed candidate exactly. No native VM or
+acquisition process is assigned. Log SHA
+`ca15b84c40e70fc32e0d9b28e3ccd7a1ef6045de2f772bab76b84e34fd011ad3`.
+Engineering report: `docs/reports/2026-11-02-git-self-trace-repair.md`;
+independent review: `docs/reports/2026-11-02-git-self-trace-review.md`.
+Independent result review and root final review passed; the related local code
+checkpoint is ready. Both reviewers checked the exact four tested file bindings
+and the final evidence reports. Next concrete
+implementation is SSH live-manifest/helper-load safety, then its key/pin writers,
+under the one-module workflow. Native qualification must use updated reviewed
+source bindings; older native evidence is retained at its original source scope.
 
 **Completed checkpoint: whole-code Ponytail review/audit; fixes remain open.** The user explicitly
 invoked both skills and clarified that all code must go through this workflow.

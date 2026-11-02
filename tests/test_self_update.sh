@@ -61,6 +61,7 @@ case "${1:-}" in
     ;;
   remote)
     [ "${2:-}" = "get-url" ] && [ "${3:-}" = "origin" ] || exit 1
+    [ "${FAKE_GIT_REMOTE_RC:-0}" = 0 ] || exit "$FAKE_GIT_REMOTE_RC"
     printf '%s\n' "$remote_url"
     ;;
   symbolic-ref)
@@ -268,3 +269,51 @@ esac
 
 assert_status "atlas update atlas is not a self-update alias" 3 \
   bash -c 'ATLAS_MODULES_DIR="$ATLAS_ROOT/tests/fixtures/modules" bash "$ATLAS_ROOT/atlasctl" update atlas'
+
+
+# Trace the real update/preflight path, including helper call arguments. Keep
+# xtrace on its own descriptor so stderr-only checks cannot miss a leak.
+for trace_mode in on off; do
+  for remote_case in accepted refused read_failure; do
+    home="$(_self_test_home)"; bin="$home/bin"
+    _self_fake_git "$bin" "$home/git.log"
+    _self_write_marker "$home" "$ATLAS_ROOT" "$ATLAS"
+    remote_url='https://audit-user:SELF_TRACE_SENTINEL@github.com/thiva2k/atlas.git'
+    expected=0; remote_rc=0; fetches=1
+    case "$remote_case" in
+      refused) remote_url='https://audit-user:SELF_TRACE_SENTINEL@example.invalid/thiva2k/atlas.git'; expected=1; fetches=0 ;;
+      read_failure) remote_rc=7; expected=1; fetches=0 ;;
+    esac
+    out="$(HOME="$home" ATLAS_STATE_DIR="$home/.local/state/atlas" \
+      ATLAS_EXECUTABLE_PATH="$ATLAS" FAKE_GIT_ROOT="$ATLAS_ROOT" \
+      FAKE_GIT_LOG="$home/git.log" FAKE_GIT_REMOTE_URL="$remote_url" \
+      FAKE_GIT_REMOTE_RC="$remote_rc" PATH="$bin:$PATH" bash -c '
+        set -uo pipefail
+        source "$ATLAS_ROOT/internal/log.sh"
+        source "$ATLAS_ROOT/internal/self.sh"
+        _self_post_update_validate() { log::info "validation stub complete"; }
+        exec 3>"$HOME/trace"
+        BASH_XTRACEFD=3
+        [ "$1" != on ] || set -x
+        if self::update; then rc=0; else rc=$?; fi
+        case $- in *x*) after=on;; *) after=off;; esac
+        printf "after-call-marker\n" >/dev/null
+        set +x
+        printf "rc=%s trace=%s\n" "$rc" "$after"
+      ' _ "$trace_mode" 2>"$home/ordinary")"
+    assert_eq "self trace $trace_mode $remote_case preserves status/options" "$out" "rc=$expected trace=$trace_mode"
+    assert_eq "self trace $trace_mode $remote_case preserves fetch boundary" "$(grep -c '^fetch origin' "$home/git.log")" "$fetches"
+    assert_status "self trace $trace_mode $remote_case hides credentials on all descriptors" 1 \
+      grep -F SELF_TRACE_SENTINEL "$home/trace" "$home/ordinary"
+    if [ "$trace_mode" = on ]; then
+      assert_status "self trace resumes after $remote_case" 0 grep -F after-call-marker "$home/trace"
+    else
+      assert_status "self trace remains disabled after $remote_case" 1 test -s "$home/trace"
+    fi
+    if [ "$remote_case" = accepted ]; then
+      assert_status "self trace $trace_mode retains success log" 0 grep -F 'validation stub complete' "$home/ordinary"
+    else
+      assert_status "self trace $trace_mode retains refusal log" 0 grep -F 'Refusing self-update.' "$home/ordinary"
+    fi
+  done
+done

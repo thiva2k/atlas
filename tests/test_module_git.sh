@@ -775,3 +775,40 @@ assert_status "git symlink includeIf with absolute path preserves active identit
   export ATLAS_GIT_USER_NAME=Different
   hook install >/dev/null 2>&1 && hook verify &&
   [ "$(git config --global --includes --get user.name)" = "Existing Conditional" ]'
+
+
+# The include-position check must not capture unrelated credentials in shell
+# variables, including when the first significant section is itself sensitive.
+for trace_mode in on off; do
+  for layout in included header_first empty; do
+    assert_status "git check trace $trace_mode/$layout protects config and options" 0 bash -c "$PRE"'
+      hook install >/dev/null 2>&1 || exit 1
+      case "$2" in
+        included) printf "[http]\n extraHeader = TRACE_CONFIG_SENTINEL\n" >> "$GIT_CONFIG_GLOBAL"; expected=0 ;;
+        header_first)
+          cp "$GIT_CONFIG_GLOBAL" "$HOME/config-before"
+          { printf "[http \"https://TRACE_CONFIG_SENTINEL@example.invalid/\"]\n extraHeader = TRACE_CONFIG_SENTINEL\n"; cat "$HOME/config-before"; } > "$GIT_CONFIG_GLOBAL"
+          expected=1 ;;
+        empty) printf "# comment only\n\n" > "$GIT_CONFIG_GLOBAL"; expected=1 ;;
+      esac
+      exec 3>"$HOME/trace"
+      BASH_XTRACEFD=3
+      [ "$1" != on ] || set -x
+      if hook check >"$HOME/ordinary" 2>&1; then rc=0; else rc=$?; fi
+      case $- in *x*) after=on;; *) after=off;; esac
+      printf "after-call-marker\n" >/dev/null
+      set +x
+      [ "$rc" = "$expected" ] && [ "$after" = "$1" ] || exit 1
+      ! grep -F TRACE_CONFIG_SENTINEL "$HOME/trace" "$HOME/ordinary" || exit 1
+      if [ "$1" = on ]; then grep -F after-call-marker "$HOME/trace" >/dev/null
+      else [ ! -s "$HOME/trace" ]; fi
+    ' _ "$trace_mode" "$layout"
+  done
+done
+assert_status "git include predicate preserves literal quoted path/comments and missing-file refusal" 0 bash -c "$PRE"'
+  export ATLAS_CONFIG_HOME="$HOME/config # semi;colon"
+  { printf "  # comment\n ; comment\n\n [include]  \n\n ; between\n\tpath = \"%s\"  \n" "$(_git_fragment)"; } > "$GIT_CONFIG_GLOBAL"
+  _git_include_is_first "$GIT_CONFIG_GLOBAL" || exit 1
+  if _git_include_is_first "$HOME/absent"; then exit 1; fi
+  : > "$GIT_CONFIG_GLOBAL"
+  if _git_include_is_first "$GIT_CONFIG_GLOBAL"; then exit 1; fi'

@@ -71,6 +71,15 @@ _self_remote_identity_from_url() {
   esac
 }
 
+# Keep URL credentials inside this predicate, including helper arguments.
+_self_remote_matches() {
+  local -; set +x
+  local remote_url remote_identity
+  remote_url="$(git -C "$_SELF_MARKER_PATH" remote get-url "$ATLAS_SELF_REMOTE" 2>/dev/null)" || return 1
+  remote_identity="$(_self_remote_identity_from_url "$remote_url")"
+  [ "$remote_identity" = "$ATLAS_SELF_REMOTE_IDENTITY" ]
+}
+
 _self_marker_init() {
   _SELF_MARKER_STATE=absent
   _SELF_MARKER_SOURCE=
@@ -182,7 +191,7 @@ _self_validate_preflight() {
   _self_marker_load || return 1
   _self_current_executable_matches || return 2
 
-  local marker_root atlas_root git_root remote_url remote_identity branch status_out
+  local marker_root atlas_root git_root branch status_out
   marker_root="$(_self_canonical_path "$_SELF_MARKER_PATH")" || return 1
   atlas_root="$(_self_canonical_path "$ATLAS_ROOT")" || return 1
   [ "$marker_root" = "$atlas_root" ] || return 1
@@ -191,9 +200,7 @@ _self_validate_preflight() {
   git_root="$(_self_canonical_path "$git_root")" || return 1
   [ "$git_root" = "$marker_root" ] || return 1
 
-  remote_url="$(git -C "$_SELF_MARKER_PATH" remote get-url "$ATLAS_SELF_REMOTE" 2>/dev/null)" || return 1
-  remote_identity="$(_self_remote_identity_from_url "$remote_url")"
-  [ "$remote_identity" = "$ATLAS_SELF_REMOTE_IDENTITY" ] || return 1
+  _self_remote_matches || return 1
 
   branch="$(git -C "$_SELF_MARKER_PATH" symbolic-ref --short HEAD 2>/dev/null)" || return 1
   [ "$branch" = "$ATLAS_SELF_BRANCH" ] || return 1
