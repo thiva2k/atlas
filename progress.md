@@ -1,8 +1,9 @@
 # Atlas work progress
 
-Updated 2026-10-31. Current handoff for work on `feat/hyprland-source-build`.
+Updated 2026-11-02. Current handoff for work on `feat/hyprland-source-build`.
 Local checkpoints `0fa5368` (CI/security), `1330832` (backup recovery and
-portability foundations) and `780fb4d` (tracking/fixture closeout) are committed;
+portability foundations), `780fb4d` (tracking/fixture closeout) and `0bf9c92`
+(Ubuntu prerequisite evidence and cache tooling reviews) are committed;
 no push has been performed.
 Preserve the user's preexisting dirty
 `.superpowers/sdd/` files and other unrelated changes. Only synthetic fixture
@@ -12,25 +13,155 @@ independent review.
 
 ## Active goal and current checkpoint
 
-Previous goal turn: **progress** — three local checkpoints preserved completed
-code/tracking and closed the firstboot guest. This goal turn: **progress** — an
-actual Ubuntu normal/root prerequisite inventory is accepted, its fresh guest
-shut down gracefully with exit0, and both offline transport/acquisition candidates
-passed scoped review. The full milestone remains active; native Git installation
-and policy/lifecycle qualification are still open.
+**Completed checkpoint: whole-code Ponytail review/audit; fixes remain open.** The user explicitly
+invoked both skills and clarified that all code must go through this workflow.
+Root read both full skills and assigned independent read-only audit slices:
+`/root/git_native_policy_scope` engine/bootstrap/CLI/core Git+SSH;
+`/root/git_vm_readiness` development/apps;
+`/root/checkpoint_review` desktop shell/QML/Plymouth/configuration.
+Root reviewed CI, test infrastructure, current task-owned changes and active
+qualification tooling, then checked source sites, reproductions and coverage.
+The accepted tracked deliverables are:
 
-**Resume checkpoint:** no live VM, supervisor, observer or assigned test handle
-remains. Baseline launch50781 and cleanup91532 completed0; exact PIDs543047,
-543036 and546655 are absent. Root accepted final results report SHA
-`c47aff4f7ee02d2470be2f7d48feba87696c6e5c86df58b70b5b864faa99866b`
-and60-file checkpoint SHA
-`7debf8d6e91b8932d8c8f22cf2bd4c55c178bbc796b5c5e3d8c9e8bbdbb659ab`.
-Independent final review SHA
-`24fce454c1c3ae30e20d698cc18c07824a7c71f209a226e4e38972a04891a774`.
-Earlier live handles below are historical, not permission to restart anything.
-Next implement/review native request capture and the concrete guest cache-media
-integration, reusing accepted source/image/baseline and helper candidates. No
-download, native update, cache acquisition/use or installation has yet occurred.
+- `docs/reports/2026-11-02-ponytail-whole-code-audit.md` — 20 consolidated
+  production findings, concrete cases, minimal fixes and final recommendation.
+- `docs/reports/2026-11-02-ponytail-whole-code-audit-details.md` — full slice
+  explanations, including three additional validation/tooling findings.
+- `docs/reports/2026-11-02-ponytail-whole-code-audit-coverage.json` — exact source
+  hashes, full/targeted/binary coverage and independent reconciliation.
+
+Private raw reproductions remain ignored under
+`.local/state/atlas/ponytail-audit-20261102/`. No production/test implementation,
+network retry, VM or broad suite ran during this audit. Preserve unrelated
+`.superpowers/sdd/` changes. Neither release readiness nor a new support tuple
+was established.
+
+All three production slices have now delivered reports: seven core finding
+groups, six development/apps groups, and ten desktop groups. Root checked the
+concrete source sites and synthetic evidence; overlapping findings are now
+consolidated. Two additional validation-check defects and one private inventory
+completeness defect are recorded separately. No production code has been fixed
+in this report-only pass. The retained 2,030/0 suite result predates these new
+regressions and does not disprove the demonstrated bugs.
+
+Independent coverage reconciliation found all 200 nonbinary tracked files in
+the selected production/config/README/test inventory have full-read attestations;
+nine PNG assets were inventoried without rendering. The 266 existing coverage
+entries rehashed with zero mismatches. Historical design diffs, inactive private
+harness versions and unselected historical documents are excluded explicitly.
+Consolidation/final review is complete; next implementation is focused
+credential-trace and SSH ownership/path repair, one module at a time. All runtime
+and acquisition work remains unassigned, with no live VM/fetch handles.
+
+The first four-anchor fetch actually ended65 (PID30138), with no payload files
+or completed batch; there is no live acquisition handle. A later DNS-only lookup
+returned18 public addresses for security.ubuntu.com, exceeding the helper's16
+bound. That reproduces a refusal condition; the original generic ValueError did
+not record its exact stage/count, so the cause is inferred, not proved by that
+original receipt. Failure checkpoint SHA
+`8902edda9059a0595b8dbced3da96065ed32d31bbcfa75feee3b94467dfb60de`.
+A one-line versioned16→32 correction passed three focused tests and independent
+review: `acquire_batch-v3.py` SHA
+`ef63543a6582ff57b71d8bc3a76d70816df805eff1e4fdd4e84862d0456059ab`,
+freeze `2a292add85da3f5aa13ee6743d4d1b5729dc07ba280517c2c0fbae8e0f23398b`.
+Every-address public validation, pinned peer, TLS and no-retry behavior remain
+unchanged. No corrected fetch is assigned until the current audit is reviewed.
+
+An earlier five-file local documentation checkpoint was not staged: automatic
+approval review timed out before git-add process creation; the index was checked
+and was empty at that time. This was not a safety finding. The now-reviewed
+audit and native-discovery documents form the next meaningful local checkpoint
+after `0bf9c92`; inspect Git history for its commit identifier. Publication remains
+pending the user's milestone review. No push is assigned.
+
+Previous goal turn: **progress** — the request-capture helper/controller and
+focused review were completed. This continuation: **progress** — actual native
+request discovery and graceful closure passed, two harness defects were repaired
+with regressions, and the next bounded metadata-selection helper passed review.
+The full cross-distro milestone remains active; no complete module/platform tuple
+is enabled. Git implementation and headless qualification are complete within
+reported scope; native installation/policy/lifecycle qualification remains open.
+
+**Resume checkpoint: no live VM or observation handle remains.** Original
+supervisor session43225 and cleanup session22434 returned0. QEMU20845 and
+supervisor20824 are confirmed absent in the actual host namespace. The closed
+fixture is `.local/state/atlas/git-native-policy-20261031/ubuntu2404-cache-v1`,
+UUID `a3f3273c-72c9-487f-8984-982a85e7119a`. Preserve its image, terminal receipts,
+all prior failures and the archived baseline claim; do not restart it implicitly.
+
+The actual Ubuntu24.04.5/6.8.0-147 guest ran native
+`apt-get --print-uris update` once: exit0,52 unique URLs,8376 stdout bytes,empty
+stderr/no holds,284 packages with Git absent, and identical before/after package,
+source, trust, configuration, history and cache fingerprints. Every advertised
+size was0 and no digest was supplied: these are unknown unauthenticated metadata
+observations. No download, authenticated update or Git installation has occurred.
+
+Root and independent reviewer read the actual matching native frame, true
+supervisor exit and host process-absence evidence, then rehashed all27 entries
+in `request-discovery-checkpoint.json`, SHA
+`ab346c4c7c25c6009d7b607ce370bd041d09ef6bc16671c6766b67612ce8107d`.
+Actual request receipt SHA
+`671694cdd98cf0b3b68d94fa6b7c31178b7d0606b6988bd1615acda1b3ca7466`.
+The engineering report records the complete isolation boundary, source freezes,
+failed attempts, stdin diagnosis, focused regressions and closure evidence:
+`docs/reports/2026-11-02-git-ubuntu2404-native-request-discovery.md`.
+Independent scoped gstack/Ponytail/Karpathy findings and acceptances are maintained
+in `docs/reports/2026-11-02-git-native-request-review.md`. Full gstack release
+review and final Cloudflare audit are still open. Private review telemetry,
+artifact sync and outside-provider review stayed off.
+
+Both harness defects were repaired without altering native configuration: encode
+the complete Python wrapper across the login-shell boundary; reuse the original
+read-only apt-config observer so its terminal-dependent default matches the
+baseline. Full configuration hashes remain compared; the actual native request
+still uses DEVNULL stdin. Both earlier attempts stopped before native APT.
+An approval-review timeout also prevented one process creation; the tool-permitted
+single resubmission ran only after absence of its launch/output files was checked.
+No host service, notification or crash-reporting setting was changed.
+
+**Completed metadata-plan checkpoint (retry held for audit):**
+The52 observed requests contain4 InRelease anchors and48 index requests. Fetch
+only the four anchors first, preserving all52 observations and explicitly
+recording the48 deferred requests. Native APT must then determine the needed
+index/by-hash requests; no custom Release parser or unsupported404 claim.
+The initial-anchor converter passed root/independent review and4 focused tests:
+`cache-draft/convert_initial_anchors.py` SHA
+`5ff07925949442f0f8c929179a45897d459e6ff56883d2300b1e2996b2c6799a`,
+14-file freeze SHA
+`52145c4f709edad1421fc9ffc7ee580c87b8ddbc50fab2740909cecbf0b51c40`.
+Expected size/digest fields stay null. Root accepted concrete caps of4MiB per
+anchor,16MiB aggregate, within the existing512MiB metadata budget. Local conversion
+completed0; the actual plan has exactly those4 entries and48 explicit deferrals.
+Plan SHA `94cfc1a2bb613f36a554c1a80899c0fef6f13719d1b512ee24428e0a06b78641`,
+selection SHA `38bd89925a500c76264f90a66ece17d5894aec2e7b7159c6a16720920d0b839e`.
+Root and independent reviewer read both, verified all3 evidence bindings and
+reconciled the52 observations. The concrete plan and caps passed review.
+
+`/root/git_vm_readiness` is the sole runtime operator. Actual output is under
+`host-draft/cache-runtime-v1/ubuntu2404-inrelease-plan-v1/` within the private
+evidence root. The initial output-parent guard refused0755 before writes; the
+successful attempt used an existing0700 parent and fresh child, with identical
+code/inputs and no chmod. Preserve that refusal. Root assigned one acquisition
+using accepted `acquire_batch.py` source d22c7780... and a fresh source/plan/
+destination-bound gate. Destination is a fresh
+`host-draft/cache-runtime-v1/ubuntu2404-inrelease-fetch-v1/`. Preserve partial
+failures. This attempt subsequently ended65 as recorded above; no live process
+remains and no retry is assigned. Only the four
+official HTTPS requests are included, with existing public-address, TLS, no-redirect
+and private-environment checks. No VM restart or native package action belongs
+to this host acquisition stage.
+`/root/git_native_policy_scope` independently reviews results and plans;
+`/root/checkpoint_review` completed the converter. Root owns final acceptance and
+trackers. Reuse the accepted2,030/0 full-suite snapshot because no production code
+changed in this stage; run only checks justified by a changed boundary.
+
+User preferences remain durable in AGENTS.md: meaningful reviewed local commits
+as verified `thiva2k`, no activity-only commits, regular relevant gstack use,
+Ponytail and explicitly requested `karpathy-guidelines`. Publication remains
+pending milestone review. Claude Code/Codex work means integrating their existing
+Linux distributions with Atlas, not porting the upstream applications.
+
+## Historical prerequisite-stage record (2026-10-31)
 
 Known next-stage native behavior: effective APT Update Pre-Invoke starts
 `apt-news.service` and `esm-cache.service` with `--no-block`. Preserve those
@@ -1634,8 +1765,9 @@ They are adapter research evidence, not module qualification.
 
 ## Final validation, CI and security
 
-Latest completed full suite: isolated post-repair snapshot passed **1,942/0**,
-with targeted188/0 and independent closeout PASS; see the current checkpoint.
+Latest completed full suite: the reviewed Git candidate and GitHub CLI dependency
+fixture correction passed **2,030/0**. The earlier isolated post-repair bootstrap
+snapshot passed **1,942/0**, with targeted188/0 and independent closeout PASS.
 Historical pre-promotion bootstrap validation passed1,931/0, focused378/0 and
 34 independent credential/control probes. Exact promotion is complete.
 Earlier native package implementation passed **1,620/0** full-suite
@@ -1666,4 +1798,5 @@ results are recorded here.
 
 Continue one module at a time under the repository's required test-first,
 review and validation workflow. No additional approval is needed absent a
-material scope change; no commit or push is authorized.
+material scope change. Meaningful local commits are authorized; publication
+remains pending the user's milestone review.

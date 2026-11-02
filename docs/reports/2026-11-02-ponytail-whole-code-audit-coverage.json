@@ -1,0 +1,2036 @@
+{
+  "schema": 1,
+  "audit_date": "2026-11-02",
+  "git_head_at_consolidation": "0bf9c924552ce33001d06a20e5d0c682a20ef166",
+  "scope": "Read-only whole-code audit; exact text/targeted/binary scope below; no runtime qualification",
+  "module_entrypoints": [
+    "modules/apps/brave/module.sh",
+    "modules/core/git/module.sh",
+    "modules/core/ssh/module.sh",
+    "modules/desktop/cursor/module.sh",
+    "modules/desktop/fastfetch/module.sh",
+    "modules/desktop/fonts/module.sh",
+    "modules/desktop/hyprland/module.sh",
+    "modules/desktop/icons/module.sh",
+    "modules/desktop/kde-profile/module.sh",
+    "modules/desktop/kde/module.sh",
+    "modules/desktop/ksplash/module.sh",
+    "modules/desktop/lockscreen/module.sh",
+    "modules/desktop/login-canvas/module.sh",
+    "modules/desktop/notifications/module.sh",
+    "modules/desktop/plymouth/module.sh",
+    "modules/desktop/power/module.sh",
+    "modules/desktop/sddm/module.sh",
+    "modules/desktop/theme/module.sh",
+    "modules/desktop/utilities/module.sh",
+    "modules/desktop/wallpapers/module.sh",
+    "modules/development/claude/module.sh",
+    "modules/development/codex/module.sh",
+    "modules/development/docker/module.sh",
+    "modules/development/fish/module.sh",
+    "modules/development/ghostty/module.sh",
+    "modules/development/github-cli/module.sh",
+    "modules/development/node/module.sh",
+    "modules/development/pnpm/module.sh",
+    "modules/development/python/module.sh",
+    "modules/development/starship/module.sh",
+    "modules/development/uv/module.sh"
+  ],
+  "missing_module_entrypoints": [],
+  "source_reports": [
+    {
+      "slice": "core",
+      "private_source_report": ".local/state/atlas/ponytail-audit-20261102/core-review.md",
+      "sha256": "181080b6861f02e2cc59d654bd0417b8d43b96407abb13e28112a9aea9426287",
+      "durable_explanation": "2026-11-02-ponytail-whole-code-audit-details.md"
+    },
+    {
+      "slice": "development",
+      "private_source_report": ".local/state/atlas/ponytail-audit-20261102/development-review.md",
+      "sha256": "8e676eee4ca199e51d7caac6233567ce946437e8b9a00e763801e4c54b165132",
+      "durable_explanation": "2026-11-02-ponytail-whole-code-audit-details.md"
+    },
+    {
+      "slice": "desktop",
+      "private_source_report": ".local/state/atlas/ponytail-audit-20261102/desktop-review.md",
+      "sha256": "8f3582ae8d0279172d27f9653f4b829ce9bb2e328db7684f060a4aa57cdf25c2",
+      "durable_explanation": "2026-11-02-ponytail-whole-code-audit-details.md"
+    },
+    {
+      "slice": "infrastructure",
+      "private_source_report": ".local/state/atlas/ponytail-audit-20261102/infrastructure-review.md",
+      "sha256": "c41032df534caf0d2cf8c748c7b6c7f41745880cca01bf0bc2d4754cd789c303",
+      "durable_explanation": "2026-11-02-ponytail-whole-code-audit-details.md"
+    },
+    {
+      "slice": "active-tooling",
+      "private_source_report": ".local/state/atlas/ponytail-audit-20261102/active-tooling-review.md",
+      "sha256": "b23dfd7cd690377a2db36c657b0418e7f994d0886a1eb23927f33776da9abab5",
+      "durable_explanation": "2026-11-02-ponytail-whole-code-audit-details.md"
+    }
+  ],
+  "files": [
+    {
+      "path": ".gitattributes",
+      "sha256": "18f9e217431ac0a8b7b53692e93a6ed50045b1652be77e48d062b47dd9ad8a17",
+      "reviewer_slice": "infrastructure",
+      "read_scope": "read; see detailed report for connected boundaries"
+    },
+    {
+      "path": ".github/dependabot.yml",
+      "sha256": "883b95e3be554fbadd92b315e4a8c6ea6ca688b64924e22dd61222b07f683507",
+      "reviewer_slice": "infrastructure",
+      "read_scope": "read; see detailed report for connected boundaries"
+    },
+    {
+      "path": ".github/workflows/test.yml",
+      "sha256": "f00714434204659b5bbc155e90ec34399b683b2847b327811809c893b4e541d6",
+      "reviewer_slice": "infrastructure",
+      "read_scope": "read; see detailed report for connected boundaries"
+    },
+    {
+      "path": ".gitignore",
+      "sha256": "1ff1fff2886cd5fe9cd04bf8dfb08cbe759385e56b765282a2be3da95681e018",
+      "reviewer_slice": "infrastructure",
+      "read_scope": "read; see detailed report for connected boundaries"
+    },
+    {
+      "path": ".local/state/atlas/git-native-policy-20261031/cache-draft/acquire_batch-v3.py",
+      "sha256": "ef63543a6582ff57b71d8bc3a76d70816df805eff1e4fdd4e84862d0456059ab",
+      "reviewer_slice": "infrastructure",
+      "read_scope": "full; pinned original acquisition semantics and sole v3 count-bound delta"
+    },
+    {
+      "path": ".local/state/atlas/git-native-policy-20261031/cache-draft/acquire_batch.py",
+      "sha256": "d22c77800cd6db29e5cb84d7ff38565fcd762c9e2aaadb203d3be23e9eaf60d7",
+      "reviewer_slice": "infrastructure",
+      "read_scope": "full; pinned original acquisition semantics and sole v3 count-bound delta"
+    },
+    {
+      "path": ".local/state/atlas/git-native-policy-20261031/cache-draft/cache_prep-v2.py",
+      "sha256": "c4da1fb2d83766e4a7a73f2a2fa8860d3d2e52aaa67ba5d69ed795d4d0352756",
+      "reviewer_slice": "active-tooling",
+      "read_scope": "lines 1-155 plus targeted inventory/snapshot call search; complete helper audit assigned root"
+    },
+    {
+      "path": ".local/state/atlas/git-native-policy-20261031/cache-draft/cache_prep-v2.py",
+      "sha256": "c4da1fb2d83766e4a7a73f2a2fa8860d3d2e52aaa67ba5d69ed795d4d0352756",
+      "reviewer_slice": "infrastructure",
+      "read_scope": "full; pinned original acquisition semantics and sole v3 count-bound delta"
+    },
+    {
+      "path": ".local/state/atlas/git-native-policy-20261031/cache-draft/convert_initial_anchors.py",
+      "sha256": "5ff07925949442f0f8c929179a45897d459e6ff56883d2300b1e2996b2c6799a",
+      "reviewer_slice": "infrastructure",
+      "read_scope": "full; pinned original acquisition semantics and sole v3 count-bound delta"
+    },
+    {
+      "path": ".local/state/atlas/git-native-policy-20261031/cache-draft/convert_requests-v3.py",
+      "sha256": "97c58764ae6415d2cb3d91193bd808c8b9e8e8fc32398aa6fdab55ce403e160e",
+      "reviewer_slice": "infrastructure",
+      "read_scope": "full; pinned original acquisition semantics and sole v3 count-bound delta"
+    },
+    {
+      "path": ".local/state/atlas/git-native-policy-20261031/cache-draft/static_cache.py",
+      "sha256": "c01bef581b20d96998e97b692793eef80fd5ce8adf96248a97e412af6a756083",
+      "reviewer_slice": "infrastructure",
+      "read_scope": "full; pinned original acquisition semantics and sole v3 count-bound delta"
+    },
+    {
+      "path": ".local/state/atlas/git-native-policy-20261031/guest-draft/TEST-DESIGN.md",
+      "sha256": "207f1b5ef55e9f64e461b34b90d5688114381ec7002b6140e15c119c713f0265",
+      "reviewer_slice": "active-tooling",
+      "read_scope": "full"
+    },
+    {
+      "path": ".local/state/atlas/git-native-policy-20261031/guest-draft/payload/worker.py",
+      "sha256": "1791d9c4972728a5e2b25f35c63f17a6299e61511f83621917cbba2983488978",
+      "reviewer_slice": "active-tooling",
+      "read_scope": "full"
+    },
+    {
+      "path": ".local/state/atlas/git-native-policy-20261031/guest-draft/test_model.py",
+      "sha256": "46c2391c6a34bd6685918f3c7270d8a4bd3c203fe89677a1faac2f3c420fbeab",
+      "reviewer_slice": "active-tooling",
+      "read_scope": "full"
+    },
+    {
+      "path": ".local/state/atlas/git-native-policy-20261031/host-draft/BASELINE-TEST-DESIGN.md",
+      "sha256": "db22fa73ecb3d663e7ac5e497486039bf097f4798bb6d37b8d6b6fe6c6607fb1",
+      "reviewer_slice": "active-tooling",
+      "read_scope": "full"
+    },
+    {
+      "path": ".local/state/atlas/git-native-policy-20261031/host-draft/CACHE-REQUESTS-TEST-DESIGN.md",
+      "sha256": "281f8512c2a7c96932354d1bb17b9107d7c8a0bbf7c449ec87ec0d4a340ce0ab",
+      "reviewer_slice": "active-tooling",
+      "read_scope": "full"
+    },
+    {
+      "path": ".local/state/atlas/git-native-policy-20261031/host-draft/CACHE-REQUESTS-V3.md",
+      "sha256": "9d446f09c6c497ec4f09af914dce5286d09244d954190cbb228bc3efed517b80",
+      "reviewer_slice": "active-tooling",
+      "read_scope": "full"
+    },
+    {
+      "path": ".local/state/atlas/git-native-policy-20261031/host-draft/baseline_collect-v2.py",
+      "sha256": "a9fc1aee4ce4e93f56955e5e5d80404c4ab5c8b317f60b1c98fdffd513c32144",
+      "reviewer_slice": "active-tooling",
+      "read_scope": "full"
+    },
+    {
+      "path": ".local/state/atlas/git-native-policy-20261031/host-draft/cache-request-pins-v3.json",
+      "sha256": "c01a72c5d58971030791a9443596a6a0dda3df0d7a8d10e02cb7a99c2477d2b4",
+      "reviewer_slice": "active-tooling",
+      "read_scope": "full"
+    },
+    {
+      "path": ".local/state/atlas/git-native-policy-20261031/host-draft/cache_requests-v3.py",
+      "sha256": "a6375841e7ab0801d341a554c51edfa10711bc626c9db60269ac2e278a237db8",
+      "reviewer_slice": "active-tooling",
+      "read_scope": "full"
+    },
+    {
+      "path": ".local/state/atlas/git-native-policy-20261031/host-draft/control-cache.py",
+      "sha256": "48340f86a5cec6053688362faaa285f2abdc77012480a0218b8fcea15b091a2b",
+      "reviewer_slice": "active-tooling",
+      "read_scope": "full"
+    },
+    {
+      "path": ".local/state/atlas/git-native-policy-20261031/host-draft/host.py",
+      "sha256": "dce4ebacbfae46f158717e38e797696679f2c52c26d54a134124f7eb573b23cf",
+      "reviewer_slice": "active-tooling",
+      "read_scope": "full"
+    },
+    {
+      "path": ".local/state/atlas/git-native-policy-20261031/host-draft/setup_guest.py",
+      "sha256": "7b8020cf43adfbed784080571e4a3d92981bb60849634b886ca31e2d2f7c1793",
+      "reviewer_slice": "active-tooling",
+      "read_scope": "full"
+    },
+    {
+      "path": ".local/state/atlas/git-native-policy-20261031/host-draft/test_baseline.py",
+      "sha256": "e325e8e9bafaf91fdd47d2d82471e3df88e83235d83451c23cc2049eba295311",
+      "reviewer_slice": "active-tooling",
+      "read_scope": "full"
+    },
+    {
+      "path": ".local/state/atlas/git-native-policy-20261031/host-draft/test_baseline_v2.py",
+      "sha256": "58d84734e56ec188628dfe30570f52615ea40a91fbdb7563082b9083f12fe510",
+      "reviewer_slice": "active-tooling",
+      "read_scope": "full"
+    },
+    {
+      "path": ".local/state/atlas/git-native-policy-20261031/host-draft/test_cache_requests.py",
+      "sha256": "5ecc858b705189b7e60336c9c332a7e6df5ac3f8ca2283c95011285b1746d6a5",
+      "reviewer_slice": "active-tooling",
+      "read_scope": "full"
+    },
+    {
+      "path": ".local/state/atlas/git-native-policy-20261031/host-draft/test_cache_requests_v2.py",
+      "sha256": "3ed11c8ddfd70d325dbfacdc30385d27173d0e8b3371415fa6d4828a62ebee07",
+      "reviewer_slice": "active-tooling",
+      "read_scope": "full"
+    },
+    {
+      "path": ".local/state/atlas/git-native-policy-20261031/host-draft/test_cache_requests_v3.py",
+      "sha256": "848615a77558b69159373c662a711f9cb96a8fb1c919ab7c29e37d10db948de7",
+      "reviewer_slice": "active-tooling",
+      "read_scope": "full"
+    },
+    {
+      "path": ".local/state/atlas/git-native-policy-20261031/host-draft/test_control.py",
+      "sha256": "5b6ea4e9a79b915d4e21ccb38f18fe98fdedd0c84f1dfff043fa9874625e5aaf",
+      "reviewer_slice": "active-tooling",
+      "read_scope": "full"
+    },
+    {
+      "path": ".local/state/atlas/git-native-policy-20261031/host-draft/test_control_baseline.py",
+      "sha256": "e36cb81e760c704f7ffb2ae8a4d332c66a36038d1d322d7ace58b90f273ca50c",
+      "reviewer_slice": "active-tooling",
+      "read_scope": "full"
+    },
+    {
+      "path": ".local/state/atlas/git-native-policy-20261031/host-draft/test_host.py",
+      "sha256": "728163b5a7976dbc3c81974cff1d40888463aa0bf1a848155b03ece9a16f13cc",
+      "reviewer_slice": "active-tooling",
+      "read_scope": "full"
+    },
+    {
+      "path": ".local/state/atlas/git-native-policy-20261031/host-draft/test_setup.py",
+      "sha256": "cca4b847611a682a1c833282f2f7546caec203f7431bc3026b1b3989c8b5637e",
+      "reviewer_slice": "active-tooling",
+      "read_scope": "full"
+    },
+    {
+      "path": "AGENTS.md",
+      "sha256": "214fcfe82bc613b164ad9325c88c086f33a3cab392834dc8a44d0bf5fd527e7f",
+      "reviewer_slice": "core",
+      "read_scope": "full"
+    },
+    {
+      "path": "CONTRIBUTING.md",
+      "sha256": "d15b47a21c972ccc44ddbacb33adf461cf5622b470ed90475b51097061d72cd9",
+      "reviewer_slice": "core",
+      "read_scope": "full"
+    },
+    {
+      "path": "CONTRIBUTING.md",
+      "sha256": "d15b47a21c972ccc44ddbacb33adf461cf5622b470ed90475b51097061d72cd9",
+      "reviewer_slice": "development",
+      "read_scope": "full"
+    },
+    {
+      "path": "README.md",
+      "sha256": "c8ff08cecf8b40eac6e26fc6f7c479991a2dd3e79bf7c0150f182f513cd9c930",
+      "reviewer_slice": "core",
+      "read_scope": "full"
+    },
+    {
+      "path": "atlasctl",
+      "sha256": "75039171fcd289de5ea974c1c8a12e627cb516ef02117e51c5002696ec88ddd9",
+      "reviewer_slice": "core",
+      "read_scope": "full"
+    },
+    {
+      "path": "bootstrap.sh",
+      "sha256": "ed28f135bfa4f5bc896eca0dece4f5ccf56266cea9c213f120d77b07ddb7422c",
+      "reviewer_slice": "core",
+      "read_scope": "full"
+    },
+    {
+      "path": "docs/architecture.md",
+      "sha256": "31fbc98512afcb0fb89678567af49233db4282f107509e5db11903216240bc5e",
+      "reviewer_slice": "core",
+      "read_scope": "full"
+    },
+    {
+      "path": "docs/architecture.md",
+      "sha256": "31fbc98512afcb0fb89678567af49233db4282f107509e5db11903216240bc5e",
+      "reviewer_slice": "development",
+      "read_scope": "full"
+    },
+    {
+      "path": "docs/conventions.md",
+      "sha256": "ccab27725c25530e4f3abfb0d8657c97a84c1598580dba6c6c9d241f3be2ac97",
+      "reviewer_slice": "core",
+      "read_scope": "full"
+    },
+    {
+      "path": "docs/conventions.md",
+      "sha256": "ccab27725c25530e4f3abfb0d8657c97a84c1598580dba6c6c9d241f3be2ac97",
+      "reviewer_slice": "development",
+      "read_scope": "full"
+    },
+    {
+      "path": "docs/installation.md",
+      "sha256": "3b358d06b43c910b7fe86ef4d477cdc5338965261f3328b7e7427f924ad89efc",
+      "reviewer_slice": "core",
+      "read_scope": "full"
+    },
+    {
+      "path": "docs/module-authoring.md",
+      "sha256": "9687ac2ced5c1f8e35f12e2c3c3e12483c59175ebb5b567dfa4d2ec8f8aa0e17",
+      "reviewer_slice": "core",
+      "read_scope": "full"
+    },
+    {
+      "path": "docs/module-authoring.md",
+      "sha256": "9687ac2ced5c1f8e35f12e2c3c3e12483c59175ebb5b567dfa4d2ec8f8aa0e17",
+      "reviewer_slice": "development",
+      "read_scope": "full"
+    },
+    {
+      "path": "docs/native-package-api.md",
+      "sha256": "79d65d2766339666f852ad8acb1f5de9cc7e45e54c960a7d638e64b653840ed9",
+      "reviewer_slice": "core",
+      "read_scope": "full"
+    },
+    {
+      "path": "docs/quick-start.md",
+      "sha256": "7414c8a38fb301e9be2fe92ddb76a684d4d00661ce7e13ee92b006ec8f0ad91c",
+      "reviewer_slice": "core",
+      "read_scope": "full"
+    },
+    {
+      "path": "docs/rfcs/RFC-0001-git-module.md",
+      "sha256": "94f9abe3e325907d8b6cabda2a0339fa8d7197fe911b4fbdae64a938897bb324",
+      "reviewer_slice": "core",
+      "read_scope": "full"
+    },
+    {
+      "path": "docs/rfcs/RFC-0002-remove-verb.md",
+      "sha256": "520fb40360c13d96dafdf42bb6ec15c9079d33ca67710b566cdc010c4791afe2",
+      "reviewer_slice": "core",
+      "read_scope": "full"
+    },
+    {
+      "path": "docs/rfcs/RFC-0003-github-cli-module.md",
+      "sha256": "25dfecfa2ed66513d33efe450f697f130b5bec75f7273d6cbff6dfbfe5f1e66f",
+      "reviewer_slice": "development",
+      "read_scope": "120-220,284-380"
+    },
+    {
+      "path": "docs/rfcs/RFC-0004-ssh-module.md",
+      "sha256": "75c78c511d03446f10609f6518ed108b2fc82db2c554110ad54c49c231eefb4e",
+      "reviewer_slice": "core",
+      "read_scope": "full"
+    },
+    {
+      "path": "docs/rfcs/RFC-0005-docker-module.md",
+      "sha256": "792248a80c2c156518cfb862759cb5c5fb10eae6ca98eadfa20568a571e65931",
+      "reviewer_slice": "development",
+      "read_scope": "120-350"
+    },
+    {
+      "path": "docs/rfcs/RFC-0006-python-module.md",
+      "sha256": "bc87e06dc4fc3820bd3ee6c57f9e5c9c6bc1dfca17cc00b02dc822ac90707775",
+      "reviewer_slice": "development",
+      "read_scope": "98-252"
+    },
+    {
+      "path": "docs/rfcs/RFC-0007-ghostty-module.md",
+      "sha256": "99d965c209e545c90a1a4f119419a7855d1084ac9794b24c04192efb18af98c6",
+      "reviewer_slice": "development",
+      "read_scope": "93-238"
+    },
+    {
+      "path": "docs/rfcs/RFC-0008-fonts-module.md",
+      "sha256": "ea12214beef57d1b9327febc51ab6f8b11c338c8818838108a54024433579fa9",
+      "reviewer_slice": "desktop",
+      "read_scope": "text read"
+    },
+    {
+      "path": "docs/rfcs/RFC-0009-uv-module.md",
+      "sha256": "112e7630705b5ff4f2bf0cc672cdf46389bf7508310791fa9e5f2329f475b2c7",
+      "reviewer_slice": "development",
+      "read_scope": "91-242"
+    },
+    {
+      "path": "docs/rfcs/RFC-0010-fastfetch-module.md",
+      "sha256": "2b1872657ef69f53bf9a1522e8168178a644e93114693d6b57f04a325c758697",
+      "reviewer_slice": "desktop",
+      "read_scope": "text read"
+    },
+    {
+      "path": "docs/rfcs/RFC-0011-starship-module.md",
+      "sha256": "46114f3eae048b592ca88cb3be84b0ac1bae63ce1af97ded239d7ba1c65cd70c",
+      "reviewer_slice": "development",
+      "read_scope": "full"
+    },
+    {
+      "path": "docs/rfcs/RFC-0012-kde-profile-module.md",
+      "sha256": "2a1d819ebbdfc60fe71703403ec44574182d3071cf8e03f1a6fbc3a53f72d32b",
+      "reviewer_slice": "desktop",
+      "read_scope": "text read"
+    },
+    {
+      "path": "docs/rfcs/RFC-0013-node-module.md",
+      "sha256": "fd6f15a7cf60eb8e4c3e283ef16a57878b73bed2adc16341873b34d75f79bf58",
+      "reviewer_slice": "development",
+      "read_scope": "99-247"
+    },
+    {
+      "path": "docs/rfcs/RFC-0014-fish-module.md",
+      "sha256": "6bf0d31f33012be2bb15eae16206c5d8a9467c28a6a7b34009832b554e0da2d8",
+      "reviewer_slice": "development",
+      "read_scope": "84-221"
+    },
+    {
+      "path": "docs/rfcs/RFC-0015-pnpm-module.md",
+      "sha256": "57695a7ee9cc720cf799d6f117336fa39387cb02d1d2cbd2004830dd84bd3976",
+      "reviewer_slice": "development",
+      "read_scope": "92-245"
+    },
+    {
+      "path": "docs/rfcs/RFC-0016-claude-module.md",
+      "sha256": "404feb5545809fbc8c661322bde2f12c4fa36ead116dc9174389a650460cedad",
+      "reviewer_slice": "development",
+      "read_scope": "132-238"
+    },
+    {
+      "path": "docs/rfcs/RFC-0017-theme-module.md",
+      "sha256": "ec499740005e6a07860f994f82de19704aee0580a2e4c1ed0a03b8548aa5b89d",
+      "reviewer_slice": "desktop",
+      "read_scope": "text read"
+    },
+    {
+      "path": "docs/rfcs/RFC-0018-icons-module.md",
+      "sha256": "bfb818f3fb83b312cd6b9d35be1a94150107470dea132ef3663a01ebfd082848",
+      "reviewer_slice": "desktop",
+      "read_scope": "text read"
+    },
+    {
+      "path": "docs/rfcs/RFC-0019-cursor-module.md",
+      "sha256": "e699d89ca686c0d37462faab727a7ada4a084f963ff42eff2af130eecc3a150f",
+      "reviewer_slice": "desktop",
+      "read_scope": "text read"
+    },
+    {
+      "path": "docs/rfcs/RFC-0020-utilities-module.md",
+      "sha256": "76792640a3080952c3c6e64c94c97b61b6df86afed2d0f412dc385a5d23b12bb",
+      "reviewer_slice": "desktop",
+      "read_scope": "text read"
+    },
+    {
+      "path": "docs/rfcs/RFC-0021-wallpapers-module.md",
+      "sha256": "2a4d372aff4c39b8bee49bf2aa6ab6a2be68a3fb33c38628582c96f7d6421560",
+      "reviewer_slice": "desktop",
+      "read_scope": "text read"
+    },
+    {
+      "path": "docs/rfcs/RFC-0022-power-module.md",
+      "sha256": "d1a865c086eed3cd20be34eb33993fd9b8386d4de8b20108586d1ab094743f35",
+      "reviewer_slice": "desktop",
+      "read_scope": "text read"
+    },
+    {
+      "path": "docs/rfcs/RFC-0023-notifications-module.md",
+      "sha256": "bfc003378e298420965f9d794fb967c0976df25cf94540766a7b9241008751b4",
+      "reviewer_slice": "desktop",
+      "read_scope": "text read"
+    },
+    {
+      "path": "docs/rfcs/RFC-0024-plymouth-module.md",
+      "sha256": "8919a3aad35475c8430aea7414f70c673f034a4023086e1c53fc01f9fca1e051",
+      "reviewer_slice": "desktop",
+      "read_scope": "text read"
+    },
+    {
+      "path": "docs/rfcs/RFC-0024a-plymouth-plugin-dependency.md",
+      "sha256": "167c4eec52068021c2efd322f94593ce16872a0a8a77f99702be103bafa61859",
+      "reviewer_slice": "desktop",
+      "read_scope": "text read"
+    },
+    {
+      "path": "docs/rfcs/RFC-0024b-plymouth-passphrase-prompt.md",
+      "sha256": "6d6da10380d0ecfe2cd1ecd3875acc04256e763cf16b2e87beadaec97325014a",
+      "reviewer_slice": "desktop",
+      "read_scope": "text read"
+    },
+    {
+      "path": "docs/rfcs/RFC-0024c-plymouth-visual-redesign.md",
+      "sha256": "4220821d21e3529c6b742c7aa7630d477336dd6d8c3f7827956b5f3d39255436",
+      "reviewer_slice": "desktop",
+      "read_scope": "text read"
+    },
+    {
+      "path": "docs/rfcs/RFC-0025-sddm-module.md",
+      "sha256": "78cd4f910ca6be6d29d25822b87f6ef22f8f499a1ab51550266d9bb91a015e54",
+      "reviewer_slice": "desktop",
+      "read_scope": "text read"
+    },
+    {
+      "path": "docs/rfcs/RFC-0026-codex-module.md",
+      "sha256": "bb81cfffe10766d6867ac9ec35078977ba2a78b2c54674b637c119a24f4db741",
+      "reviewer_slice": "development",
+      "read_scope": "61-240"
+    },
+    {
+      "path": "docs/rfcs/RFC-0027-atlas-self-management.md",
+      "sha256": "fb7a953aac5402d658c398faf95b31cd284e2c152962d93a69d5f1cff89bb6a8",
+      "reviewer_slice": "core",
+      "read_scope": "full"
+    },
+    {
+      "path": "docs/rfcs/RFC-0028-rpm-query-cache.md",
+      "sha256": "8ea93b41ea89711083a16e48920c5b28d5db92ae778be96a0e55eefd0cb76c1b",
+      "reviewer_slice": "core",
+      "read_scope": "full"
+    },
+    {
+      "path": "docs/rfcs/RFC-0029-activation-framework.md",
+      "sha256": "8eb8b43889f519f5b75df93db9beb8241d7dbd560d2d2a749e9da8a96fad5119",
+      "reviewer_slice": "desktop",
+      "read_scope": "text read"
+    },
+    {
+      "path": "docs/rfcs/RFC-0030-kde-look-activation.md",
+      "sha256": "8c4ba0e8300f04ee9ba71b2083dd2b56d8af74534438f589cd53d851d80f2753",
+      "reviewer_slice": "desktop",
+      "read_scope": "text read"
+    },
+    {
+      "path": "docs/rfcs/RFC-0031-starship-prompt-activation.md",
+      "sha256": "316612c9122ba4856aa1f587ecf6d386182835ef78abb3a61e82678338b04c68",
+      "reviewer_slice": "development",
+      "read_scope": "204-607"
+    },
+    {
+      "path": "docs/rfcs/RFC-0032-plymouth-boot-activation.md",
+      "sha256": "f9d097ef5e587d125d1a9d5185a3836c712d942f4ace585d2022a7399282fa49",
+      "reviewer_slice": "desktop",
+      "read_scope": "text read"
+    },
+    {
+      "path": "docs/rfcs/RFC-0033-wallpaper-activation.md",
+      "sha256": "8199c7c2e35e1b80f82f01f69b3e22f3c9f58f8f689571a3b205423efdfc2bce",
+      "reviewer_slice": "desktop",
+      "read_scope": "text read"
+    },
+    {
+      "path": "docs/rfcs/RFC-0034-atlas-hud-identity-terminal.md",
+      "sha256": "e83d3d966ab73a57177386027ef111c9fedb7edcd5d4c775797322462e2483ab",
+      "reviewer_slice": "desktop",
+      "read_scope": "text read"
+    },
+    {
+      "path": "docs/rfcs/RFC-0034-atlas-hud-identity-terminal.md",
+      "sha256": "e83d3d966ab73a57177386027ef111c9fedb7edcd5d4c775797322462e2483ab",
+      "reviewer_slice": "development",
+      "read_scope": "full"
+    },
+    {
+      "path": "docs/rfcs/RFC-0035-lockscreen-hud.md",
+      "sha256": "a8b6e0c1475b590bad05034f8027ab5f62a6cf5b668694ead2db5f764abf6e67",
+      "reviewer_slice": "desktop",
+      "read_scope": "text read"
+    },
+    {
+      "path": "docs/rfcs/RFC-0036-login-canvas.md",
+      "sha256": "00ade0ae929c24581028b8b6c61238dafcd62694ecc6bdd61e2b9f7888d6a4d9",
+      "reviewer_slice": "desktop",
+      "read_scope": "text read"
+    },
+    {
+      "path": "docs/rfcs/RFC-0037-ksplash.md",
+      "sha256": "276d6f1ab2dc12cf9df5ef83e19e9066169d7e6f6e71332900932a2a53d3f401",
+      "reviewer_slice": "desktop",
+      "read_scope": "text read"
+    },
+    {
+      "path": "docs/rfcs/RFC-0038-backup-verification.md",
+      "sha256": "6caba8990177bc7e742bb0983570b13a3de4f4a5569da5e49fd582e7039b438d",
+      "reviewer_slice": "core",
+      "read_scope": "full"
+    },
+    {
+      "path": "docs/rfcs/RFC-0039-linux-portability.md",
+      "sha256": "5a05388aa5f419778bb0b07b20c12891f9766683ccad852786195608b0dee606",
+      "reviewer_slice": "core",
+      "read_scope": "full"
+    },
+    {
+      "path": "docs/rfcs/RFC-0039-linux-portability.md",
+      "sha256": "5a05388aa5f419778bb0b07b20c12891f9766683ccad852786195608b0dee606",
+      "reviewer_slice": "development",
+      "read_scope": "full"
+    },
+    {
+      "path": "internal/env.sh",
+      "sha256": "7309686a9da992a47c6103e317b33315c085a9dbcacd33cd9f7499ac2a264aa0",
+      "reviewer_slice": "core",
+      "read_scope": "full"
+    },
+    {
+      "path": "internal/env.sh",
+      "sha256": "7309686a9da992a47c6103e317b33315c085a9dbcacd33cd9f7499ac2a264aa0",
+      "reviewer_slice": "development",
+      "read_scope": "full"
+    },
+    {
+      "path": "internal/error.sh",
+      "sha256": "ac9b646413ec88c9a9274969449b0825f1b5f75689248386a5391a45b45a5c55",
+      "reviewer_slice": "core",
+      "read_scope": "full"
+    },
+    {
+      "path": "internal/log.sh",
+      "sha256": "46d4d28e2a6aca680db707c62d356a63bd56aa8c2015a3dd3cc79987f6caed81",
+      "reviewer_slice": "core",
+      "read_scope": "full"
+    },
+    {
+      "path": "internal/module.sh",
+      "sha256": "cc94e36c3983170652ab2a156922d86499dd31b1334be6e612b34dd0655df3c8",
+      "reviewer_slice": "core",
+      "read_scope": "full"
+    },
+    {
+      "path": "internal/os.sh",
+      "sha256": "ac01eab7a6c8b2b81c11e1d12ebbeade9420441e34cf4cee99e32073e7fe0c18",
+      "reviewer_slice": "core",
+      "read_scope": "full"
+    },
+    {
+      "path": "internal/os.sh",
+      "sha256": "ac01eab7a6c8b2b81c11e1d12ebbeade9420441e34cf4cee99e32073e7fe0c18",
+      "reviewer_slice": "development",
+      "read_scope": "lines 1-85 (package/owner/privilege helpers)"
+    },
+    {
+      "path": "internal/runner.sh",
+      "sha256": "4fe30e6c12aebb1b42e5d8b0209533909b9b3c04517e4f70bc215cd757403a90",
+      "reviewer_slice": "core",
+      "read_scope": "full"
+    },
+    {
+      "path": "internal/runner.sh",
+      "sha256": "4fe30e6c12aebb1b42e5d8b0209533909b9b3c04517e4f70bc215cd757403a90",
+      "reviewer_slice": "development",
+      "read_scope": "full"
+    },
+    {
+      "path": "internal/self.sh",
+      "sha256": "2ef51b0dca5372ee62fb5fda441e23af2630562b86a669671387408c87a9eddf",
+      "reviewer_slice": "core",
+      "read_scope": "full"
+    },
+    {
+      "path": "modules/apps/brave/README.md",
+      "sha256": "46c413db9c194a94fac3b60fb13b399ecd13a4c17abc702bdf488d22a2e7ced9",
+      "reviewer_slice": "development",
+      "read_scope": "full"
+    },
+    {
+      "path": "modules/apps/brave/module.sh",
+      "sha256": "a8f7459bef0f8130bb93a099a56542084b5c62ba20899bcc7d09c71da7dad4bd",
+      "reviewer_slice": "development",
+      "read_scope": "full"
+    },
+    {
+      "path": "modules/core/git/README.md",
+      "sha256": "fb8374d4998ef20191dda8103627b99ed603c926684a511e530297b8c4f525b0",
+      "reviewer_slice": "core",
+      "read_scope": "full"
+    },
+    {
+      "path": "modules/core/git/config/gitconfig",
+      "sha256": "bae1502f863780958abed54a6004c0f55f73018cc6bed9f02e4540aa5dfcb3e4",
+      "reviewer_slice": "core",
+      "read_scope": "full"
+    },
+    {
+      "path": "modules/core/git/module.sh",
+      "sha256": "745d651f4e7886515f77b7d6fbd4640e8eab85a043f976f124ded24cd4c92b60",
+      "reviewer_slice": "core",
+      "read_scope": "full"
+    },
+    {
+      "path": "modules/core/git/state.sh",
+      "sha256": "0c4856b2e8c53417ac4f99995a5ec9247786ba495876403fb2e98714eead1ee1",
+      "reviewer_slice": "core",
+      "read_scope": "full"
+    },
+    {
+      "path": "modules/core/ssh/README.md",
+      "sha256": "0de4a68bfb74c16e7f27794f1af6be1f18637d4dbd4f17ed8ba7f5a88977bb55",
+      "reviewer_slice": "core",
+      "read_scope": "full"
+    },
+    {
+      "path": "modules/core/ssh/backup-verify.sh",
+      "sha256": "fcc5d602b090fa02cea0fe98dc5a2cc39bad159be7fba0c6d9a526e660252858",
+      "reviewer_slice": "core",
+      "read_scope": "full"
+    },
+    {
+      "path": "modules/core/ssh/config/known_hosts",
+      "sha256": "867c74f50114a473cb1c11b5e6aeb1aa52003ee84525553bcd3cf307b304222a",
+      "reviewer_slice": "core",
+      "read_scope": "full"
+    },
+    {
+      "path": "modules/core/ssh/module.sh",
+      "sha256": "b724ed867fd648ac43d30972a37366859a0654744e3bedb29743a34aa1ea5352",
+      "reviewer_slice": "core",
+      "read_scope": "full"
+    },
+    {
+      "path": "modules/core/ssh/recovery.sh",
+      "sha256": "92529a51d7415ee9a70dc34a38c891800c76c400effb0437b1629a2561a01d33",
+      "reviewer_slice": "core",
+      "read_scope": "full"
+    },
+    {
+      "path": "modules/desktop/cursor/README.md",
+      "sha256": "c48250ce95e27bbf8be484692d73458cff18303ecded5f1d879fa5fd5a949f22",
+      "reviewer_slice": "desktop",
+      "read_scope": "text read"
+    },
+    {
+      "path": "modules/desktop/cursor/module.sh",
+      "sha256": "8a2d0b48aae2519a85ef42dc9751cd070dd30ab1344adb1c4fe9f1e5ff4f01bd",
+      "reviewer_slice": "desktop",
+      "read_scope": "text read"
+    },
+    {
+      "path": "modules/desktop/fastfetch/README.md",
+      "sha256": "d537f7e54ba94fdaf682dc7d667aaef634204a1e0c5e3a086df2f8948334bbd6",
+      "reviewer_slice": "desktop",
+      "read_scope": "text read"
+    },
+    {
+      "path": "modules/desktop/fastfetch/config/config.jsonc",
+      "sha256": "81f65ec760ad1a2d3169af6789870f8a0f4a5168c69f5efba2933c1300860a9b",
+      "reviewer_slice": "desktop",
+      "read_scope": "text read"
+    },
+    {
+      "path": "modules/desktop/fastfetch/module.sh",
+      "sha256": "9063c6597b6a90234e1691a23e2cc06ae1f2089a3fda12de01c499e1e41db217",
+      "reviewer_slice": "desktop",
+      "read_scope": "text read"
+    },
+    {
+      "path": "modules/desktop/fonts/README.md",
+      "sha256": "60b468a796f8c6439ee1a0dcb467011247e56d2901119881151ce99b46c611d4",
+      "reviewer_slice": "desktop",
+      "read_scope": "text read"
+    },
+    {
+      "path": "modules/desktop/fonts/module.sh",
+      "sha256": "1d2a702feb9c939af7195ca00123dfa37b0ffbebf3ec9e99b01e5903a20a8d65",
+      "reviewer_slice": "desktop",
+      "read_scope": "text read"
+    },
+    {
+      "path": "modules/desktop/hyprland/README.md",
+      "sha256": "23e9a642034cf845417fd9891271310675d80fad499ba65865a66d86bc839699",
+      "reviewer_slice": "desktop",
+      "read_scope": "text read"
+    },
+    {
+      "path": "modules/desktop/hyprland/assets/atlas-hypr-check.service",
+      "sha256": "ce1f76c73614ff09c1c52275f779b5eda4ab94314b5bca0fa37d59a4f579ffe5",
+      "reviewer_slice": "desktop",
+      "read_scope": "text read"
+    },
+    {
+      "path": "modules/desktop/hyprland/assets/atlas-hypr-check.timer",
+      "sha256": "db8193a15a2c9d7554b54048d167d06e44430ebd7d7b31bf9dacc796a1d9ecd2",
+      "reviewer_slice": "desktop",
+      "read_scope": "text read"
+    },
+    {
+      "path": "modules/desktop/hyprland/assets/generate.sh",
+      "sha256": "4a44a113f5e0a7fb667d3410bbf038bb944db85cf223f02fd1168cc41374e336",
+      "reviewer_slice": "desktop",
+      "read_scope": "text read"
+    },
+    {
+      "path": "modules/desktop/hyprland/assets/watch-availability.sh",
+      "sha256": "bc66a5320475696e334bbb87fed73cb48e18700e08b93db428e223898fb829ab",
+      "reviewer_slice": "desktop",
+      "read_scope": "text read"
+    },
+    {
+      "path": "modules/desktop/hyprland/build/build-aquamarine.sh",
+      "sha256": "82e3d7cb498c0cd5c236625f6b4d9f0005348e7c4680e78c66e7ef134428fc6e",
+      "reviewer_slice": "desktop",
+      "read_scope": "text read"
+    },
+    {
+      "path": "modules/desktop/hyprland/config/hypr/hypridle.conf",
+      "sha256": "8333dc029ad8d9ccac79ad33cfdf3ede4136ac4c1da57eccb816f952918c7647",
+      "reviewer_slice": "desktop",
+      "read_scope": "text read"
+    },
+    {
+      "path": "modules/desktop/hyprland/config/hypr/hyprland.conf",
+      "sha256": "da6a6ead54bbc304313dfde81971acc9b21ef35e8de62e837198629b0631d50a",
+      "reviewer_slice": "desktop",
+      "read_scope": "text read"
+    },
+    {
+      "path": "modules/desktop/hyprland/config/hypr/hyprlock.conf",
+      "sha256": "26895a1d1f66c1c1311f53ee2c038abe171eef85959bf7b5938647b8ddda0f49",
+      "reviewer_slice": "desktop",
+      "read_scope": "text read"
+    },
+    {
+      "path": "modules/desktop/hyprland/config/hypr/hyprpaper.conf",
+      "sha256": "795c3b76721c920e0c39d02d349660a8aba7afefa8d391d11939818236385719",
+      "reviewer_slice": "desktop",
+      "read_scope": "text read"
+    },
+    {
+      "path": "modules/desktop/hyprland/config/kitty/kitty.conf",
+      "sha256": "a72e9ecc035f1c112269ea8a266c409c259dba2ebf21301fd13a8a984bfe6aa0",
+      "reviewer_slice": "desktop",
+      "read_scope": "text read"
+    },
+    {
+      "path": "modules/desktop/hyprland/config/mako/config",
+      "sha256": "2e2e0503013d8d956a989e28735e8c5098bdbe2ee6788e06b20d1713b2f22951",
+      "reviewer_slice": "desktop",
+      "read_scope": "text read"
+    },
+    {
+      "path": "modules/desktop/hyprland/config/waybar/config.jsonc",
+      "sha256": "783e59a879d558046d882875efd2b619fdee67aff271c4ff03b2f22bd5652f55",
+      "reviewer_slice": "desktop",
+      "read_scope": "text read"
+    },
+    {
+      "path": "modules/desktop/hyprland/config/waybar/style.css",
+      "sha256": "205eebc4f5a59147c430e190622f30727bda2ec214e1566612c87359c4e24ed7",
+      "reviewer_slice": "desktop",
+      "read_scope": "text read"
+    },
+    {
+      "path": "modules/desktop/hyprland/config/wofi/config",
+      "sha256": "4ff5d9bb3e04fba4fed33603c231d46ade462b69ec9fcfe25d0b91a09b25ce88",
+      "reviewer_slice": "desktop",
+      "read_scope": "text read"
+    },
+    {
+      "path": "modules/desktop/hyprland/config/wofi/style.css",
+      "sha256": "015d6244c016ff51a23cfb4b68756d4d04f2940e0bcbf1e3ac665ad345421f09",
+      "reviewer_slice": "desktop",
+      "read_scope": "text read"
+    },
+    {
+      "path": "modules/desktop/hyprland/module.sh",
+      "sha256": "8cc877572c881fa24faddd21c0db22cb87f71b3c8660ad22932ad47c4dc3d761",
+      "reviewer_slice": "desktop",
+      "read_scope": "text read"
+    },
+    {
+      "path": "modules/desktop/icons/README.md",
+      "sha256": "202f22e339c97dcfd60c0ba0fcf88b1edeeae158ddc157af9bb39885090b7d91",
+      "reviewer_slice": "desktop",
+      "read_scope": "text read"
+    },
+    {
+      "path": "modules/desktop/icons/module.sh",
+      "sha256": "ba838c9da2640fa875d96d62b3ff3cfb259abab7761bd68fa22524e981900774",
+      "reviewer_slice": "desktop",
+      "read_scope": "text read"
+    },
+    {
+      "path": "modules/desktop/identity/assets/atlas-mark-16.svg",
+      "sha256": "3cc4368865c3c0e8960844e7f83a5f4b7b7fe4fa8b9f2894506fc0088956136f",
+      "reviewer_slice": "desktop",
+      "read_scope": "text read"
+    },
+    {
+      "path": "modules/desktop/identity/assets/atlas-mark.svg",
+      "sha256": "f199043404be5b0aed4d2dc71ced48b4c981112493e5714d01340f5a58d3ccf0",
+      "reviewer_slice": "desktop",
+      "read_scope": "text read"
+    },
+    {
+      "path": "modules/desktop/identity/tokens.env",
+      "sha256": "8afa9e56eb2e91f5b7c0e14d46809f4a1d2c57e7b119dfa2ffb5a78aa62330c4",
+      "reviewer_slice": "desktop",
+      "read_scope": "text read"
+    },
+    {
+      "path": "modules/desktop/kde-profile/README.md",
+      "sha256": "732309bda414994a76801fd845b2f3bca62b40e903835473fea584fd30c66a9a",
+      "reviewer_slice": "desktop",
+      "read_scope": "text read"
+    },
+    {
+      "path": "modules/desktop/kde-profile/module.sh",
+      "sha256": "cb3d14b35e974391e0f877da8d917378856f4f752d158fe84739fca43cb38d5b",
+      "reviewer_slice": "desktop",
+      "read_scope": "text read"
+    },
+    {
+      "path": "modules/desktop/kde-profile/profile.tsv",
+      "sha256": "8b9bd26f35fa9e3555f73c4025571dbdd07b1602f324ab525a68e0c6bd64fb4b",
+      "reviewer_slice": "desktop",
+      "read_scope": "text read"
+    },
+    {
+      "path": "modules/desktop/kde/README.md",
+      "sha256": "4c0564625ecf1c9425dc2b6f694cd6bab6c6d030ad5ddefa0174e2e6a8ab422e",
+      "reviewer_slice": "desktop",
+      "read_scope": "text read"
+    },
+    {
+      "path": "modules/desktop/kde/module.sh",
+      "sha256": "5e32a099e8954656df7330cc963dd858675104f1051b3f268c19d224010dc00c",
+      "reviewer_slice": "desktop",
+      "read_scope": "text read"
+    },
+    {
+      "path": "modules/desktop/ksplash/README.md",
+      "sha256": "b928f47543bac2d8801613c1019a9e312320b23fd9a85ad717b0bd6c5882b211",
+      "reviewer_slice": "desktop",
+      "read_scope": "text read"
+    },
+    {
+      "path": "modules/desktop/ksplash/module.sh",
+      "sha256": "a84aef1c3a0a9a32afe1528fb9083472ae6dd3f667f30488946f7dac45ece541",
+      "reviewer_slice": "desktop",
+      "read_scope": "text read"
+    },
+    {
+      "path": "modules/desktop/lockscreen/README.md",
+      "sha256": "440b198d4ed3e305d817968fe27e70af44cbb490a8978e103e8270314846dc40",
+      "reviewer_slice": "desktop",
+      "read_scope": "text read"
+    },
+    {
+      "path": "modules/desktop/lockscreen/assets/org.atlas.hud/contents/lockscreen/LockScreen.qml",
+      "sha256": "f514ef7f2889bfa069df856b89d85ca79ad6ec297bcefd54f14a6436eb5ecffd",
+      "reviewer_slice": "desktop",
+      "read_scope": "text read"
+    },
+    {
+      "path": "modules/desktop/lockscreen/assets/org.atlas.hud/contents/lockscreen/LockScreenUi.qml",
+      "sha256": "ace76d391750e4a3430f93a35c5e91555b991c9f96aaa44e5ba2f69cb91972ed",
+      "reviewer_slice": "desktop",
+      "read_scope": "text read"
+    },
+    {
+      "path": "modules/desktop/lockscreen/assets/org.atlas.hud/contents/splash/Splash.qml",
+      "sha256": "9dd066a1f119af190b4e9869aac95627a3fca0072ae3b1d771188e28782956bd",
+      "reviewer_slice": "desktop",
+      "read_scope": "text read"
+    },
+    {
+      "path": "modules/desktop/lockscreen/assets/org.atlas.hud/metadata.json",
+      "sha256": "2860c598c642dab69506e615f921aacdff43736fe04d5bfbb732abe2703e3d48",
+      "reviewer_slice": "desktop",
+      "read_scope": "text read"
+    },
+    {
+      "path": "modules/desktop/lockscreen/module.sh",
+      "sha256": "0370439d525ee2ff4a86c6efe46513f90a2fdafe1a61286230ad43f1c5521be3",
+      "reviewer_slice": "desktop",
+      "read_scope": "text read"
+    },
+    {
+      "path": "modules/desktop/login-canvas/README.md",
+      "sha256": "9de2a286f328639aa6dcb0e06b8f4fcaf7bb0e5415d4e489ac9765f0bc39c93e",
+      "reviewer_slice": "desktop",
+      "read_scope": "text read"
+    },
+    {
+      "path": "modules/desktop/login-canvas/assets/atlas-login-canvas.png",
+      "sha256": "762107a60c6bc06512b916d566175b3ff70d17cc22ec081651516e7b0c265cb5",
+      "reviewer_slice": "desktop",
+      "read_scope": "binary inventoried, not rendered"
+    },
+    {
+      "path": "modules/desktop/login-canvas/assets/atlas-login-canvas.svg",
+      "sha256": "7e8a7809e8da135130b80ec25397dbed1469dcb4d80e6631b52fc7c129d7b8d9",
+      "reviewer_slice": "desktop",
+      "read_scope": "text read"
+    },
+    {
+      "path": "modules/desktop/login-canvas/module.sh",
+      "sha256": "1128779ee936696d64befe590d00187612ea44f605b95c26792eaf149bbce2ea",
+      "reviewer_slice": "desktop",
+      "read_scope": "text read"
+    },
+    {
+      "path": "modules/desktop/notifications/README.md",
+      "sha256": "3d3b5f279e408ab5deb4dd171fcfb7dd7ae234076a166263b82b1f4d36aebcb8",
+      "reviewer_slice": "desktop",
+      "read_scope": "text read"
+    },
+    {
+      "path": "modules/desktop/notifications/module.sh",
+      "sha256": "8a88bbfb6c810e2848eec6c9c15a5d824bc0cc9409433d8838018fb86c97857f",
+      "reviewer_slice": "desktop",
+      "read_scope": "text read"
+    },
+    {
+      "path": "modules/desktop/notifications/profile.tsv",
+      "sha256": "f638cb323d92cb880dd06e8a19f9b4736a4303b6e60d53dc98742fffac3d3275",
+      "reviewer_slice": "desktop",
+      "read_scope": "text read"
+    },
+    {
+      "path": "modules/desktop/plymouth/README.md",
+      "sha256": "074aaed59fddbf5fbd6cd745ed510feb42b565f6cfe7d09044a57ef34c1d1dad",
+      "reviewer_slice": "desktop",
+      "read_scope": "text read"
+    },
+    {
+      "path": "modules/desktop/plymouth/assets/atlas.plymouth",
+      "sha256": "48bdd146962faafdd62f3b17bc94ae3487c5bf6a6346e81be18b9de18593cfc9",
+      "reviewer_slice": "desktop",
+      "read_scope": "text read"
+    },
+    {
+      "path": "modules/desktop/plymouth/assets/atlas.script",
+      "sha256": "227d9a04197a3c3c11faf7384605d3562fbe78942219d3da6ba243a9c6973b20",
+      "reviewer_slice": "desktop",
+      "read_scope": "text read"
+    },
+    {
+      "path": "modules/desktop/plymouth/assets/cursor.png",
+      "sha256": "e9e36cdb726f4b037816830d983af2bcad7cd3c4ca2bac5f00065a58ff5740a4",
+      "reviewer_slice": "desktop",
+      "read_scope": "binary inventoried, not rendered"
+    },
+    {
+      "path": "modules/desktop/plymouth/assets/letter-A1.png",
+      "sha256": "5716c46ff51e7c0e0699caebc9061b58acf66c775f682d0cf82b08785e8d5c32",
+      "reviewer_slice": "desktop",
+      "read_scope": "binary inventoried, not rendered"
+    },
+    {
+      "path": "modules/desktop/plymouth/assets/letter-A2.png",
+      "sha256": "5716c46ff51e7c0e0699caebc9061b58acf66c775f682d0cf82b08785e8d5c32",
+      "reviewer_slice": "desktop",
+      "read_scope": "binary inventoried, not rendered"
+    },
+    {
+      "path": "modules/desktop/plymouth/assets/letter-L.png",
+      "sha256": "ea8a3e7e8be17206fab1df03ecd007c566f325933e2258774d03242bc8d64321",
+      "reviewer_slice": "desktop",
+      "read_scope": "binary inventoried, not rendered"
+    },
+    {
+      "path": "modules/desktop/plymouth/assets/letter-S.png",
+      "sha256": "86d27a970133427883f919f6a3b0636470f5ee699494be02150b33798cd0e3e5",
+      "reviewer_slice": "desktop",
+      "read_scope": "binary inventoried, not rendered"
+    },
+    {
+      "path": "modules/desktop/plymouth/assets/letter-T.png",
+      "sha256": "343192e60470ce891e31bc15701a2c887045507dea77bb38c936c974981f472d",
+      "reviewer_slice": "desktop",
+      "read_scope": "binary inventoried, not rendered"
+    },
+    {
+      "path": "modules/desktop/plymouth/assets/progress-fill.png",
+      "sha256": "5f11810f3f50b8c2228a3da2189f8dce62ee6f41caf4e07ce4ac64a16f37784c",
+      "reviewer_slice": "desktop",
+      "read_scope": "binary inventoried, not rendered"
+    },
+    {
+      "path": "modules/desktop/plymouth/assets/progress-track.png",
+      "sha256": "35cbc538775e38ea17ff122249d1e0daf5a4f9254c6c45795e9289fc6e9aa4ce",
+      "reviewer_slice": "desktop",
+      "read_scope": "binary inventoried, not rendered"
+    },
+    {
+      "path": "modules/desktop/plymouth/generate.sh",
+      "sha256": "75436a0a90b45440352bc0479e4003dda524daee7b42aa7ed4f4cde3cf8b9f32",
+      "reviewer_slice": "desktop",
+      "read_scope": "text read"
+    },
+    {
+      "path": "modules/desktop/plymouth/module.sh",
+      "sha256": "e752f32e4246302c8f82e3a66d355746925c1bf784d44f24351e0de6380eccce",
+      "reviewer_slice": "desktop",
+      "read_scope": "text read"
+    },
+    {
+      "path": "modules/desktop/power/README.md",
+      "sha256": "a0d9c6422289c2dde9203c8911d394ceef05d8c7e830648c27fd949df0f3fa73",
+      "reviewer_slice": "desktop",
+      "read_scope": "text read"
+    },
+    {
+      "path": "modules/desktop/power/module.sh",
+      "sha256": "3e9782091e3e9c09b265c875b3decb58077d267ae77ec04c2db51186fcf78d02",
+      "reviewer_slice": "desktop",
+      "read_scope": "text read"
+    },
+    {
+      "path": "modules/desktop/power/profile.tsv",
+      "sha256": "06c24e5da32721d40dc376f511838f4be75a210fa14015ba9fbdb9e9a0d0a296",
+      "reviewer_slice": "desktop",
+      "read_scope": "text read"
+    },
+    {
+      "path": "modules/desktop/sddm/README.md",
+      "sha256": "69d649ab060e1b192e1b4a858d27857b8099ca32a4dca04fad379f3424cf667c",
+      "reviewer_slice": "desktop",
+      "read_scope": "text read"
+    },
+    {
+      "path": "modules/desktop/sddm/assets/Main.qml",
+      "sha256": "f8528b8e1a08e4cde87ee8abd9ff7cbe1b1ef640cf4959c87e1a7145ff4e260b",
+      "reviewer_slice": "desktop",
+      "read_scope": "text read"
+    },
+    {
+      "path": "modules/desktop/sddm/assets/metadata.desktop",
+      "sha256": "fe32ab6bbb89beb4848a6fe58bffed98013ca382954c6903dcb4d2d3aed235a8",
+      "reviewer_slice": "desktop",
+      "read_scope": "text read"
+    },
+    {
+      "path": "modules/desktop/sddm/assets/theme.conf",
+      "sha256": "90bb8b035bb2380e37650344f6d4e24ab7a2ceb40b20e2357aed57923c5b866d",
+      "reviewer_slice": "desktop",
+      "read_scope": "text read"
+    },
+    {
+      "path": "modules/desktop/sddm/config/90-atlas-theme.conf",
+      "sha256": "00557b2322483ed2b79d703acb7f92f5e92b5c2e1ad3941d53cf72dbe1441755",
+      "reviewer_slice": "desktop",
+      "read_scope": "text read"
+    },
+    {
+      "path": "modules/desktop/sddm/module.sh",
+      "sha256": "ec718a7d1ed37ed20e0919dcacdf36cd70c5ed2fea6ad835549093789826115b",
+      "reviewer_slice": "desktop",
+      "read_scope": "text read"
+    },
+    {
+      "path": "modules/desktop/theme/README.md",
+      "sha256": "cd0fc8323720e18ead0fc79c1c69719b67decd643f1bd7c5ea64acab0a1f4c56",
+      "reviewer_slice": "desktop",
+      "read_scope": "text read"
+    },
+    {
+      "path": "modules/desktop/theme/assets/Atlas.colors",
+      "sha256": "746e14f2a91af5a4a05c6d015690f9aaa05c7abbf56363f70111812b336d781e",
+      "reviewer_slice": "desktop",
+      "read_scope": "text read"
+    },
+    {
+      "path": "modules/desktop/theme/module.sh",
+      "sha256": "96c493876b87f611ccb2aef27bd04897dc18db34b5fbe2a4751d06212b96e870",
+      "reviewer_slice": "desktop",
+      "read_scope": "text read"
+    },
+    {
+      "path": "modules/desktop/utilities/README.md",
+      "sha256": "3c5b3b6d1acc0a61d82cc7c3b5afe252160a4adcf39c7fa13bc069c070845799",
+      "reviewer_slice": "desktop",
+      "read_scope": "text read"
+    },
+    {
+      "path": "modules/desktop/utilities/module.sh",
+      "sha256": "017671b5c39fe11d9bad0e3cedbd154ef3d8dcc37d0b5d09b412470782e10012",
+      "reviewer_slice": "desktop",
+      "read_scope": "text read"
+    },
+    {
+      "path": "modules/desktop/wallpapers/README.md",
+      "sha256": "b6a13909bf06c2a2af50cc726b40b482b07f9a6a811d49b2d31b276fc0f33dc6",
+      "reviewer_slice": "desktop",
+      "read_scope": "text read"
+    },
+    {
+      "path": "modules/desktop/wallpapers/assets/atlas-gradient.svg",
+      "sha256": "759654538b3ca84838c0e8638aded852d3b4a88dc7b9dd390b4faaeb16bcfece",
+      "reviewer_slice": "desktop",
+      "read_scope": "text read"
+    },
+    {
+      "path": "modules/desktop/wallpapers/assets/atlas-grid.svg",
+      "sha256": "1a3ec4c15d116479018cc2006311a7f99da40bf23520d0c3440c4556596d5a88",
+      "reviewer_slice": "desktop",
+      "read_scope": "text read"
+    },
+    {
+      "path": "modules/desktop/wallpapers/assets/atlas-orbit.svg",
+      "sha256": "afb462de4fd64e0909d1913b93f48dedb222d649c37e20dc07d3f5f0ca28866c",
+      "reviewer_slice": "desktop",
+      "read_scope": "text read"
+    },
+    {
+      "path": "modules/desktop/wallpapers/module.sh",
+      "sha256": "fbdc47ea78b376d8acd44c8e734e41579173f6e4156048b3196cd914c82fb6bb",
+      "reviewer_slice": "desktop",
+      "read_scope": "text read"
+    },
+    {
+      "path": "modules/development/claude/README.md",
+      "sha256": "f8e95bcb0a77ffc55cb7ca793df144ad45cdf1b5ca3daffdad061ef273780240",
+      "reviewer_slice": "development",
+      "read_scope": "full"
+    },
+    {
+      "path": "modules/development/claude/config/00-atlas.json",
+      "sha256": "139927130180d5c266677400b472e7c948def3d238140be1f752bc4a870ac8cc",
+      "reviewer_slice": "development",
+      "read_scope": "full"
+    },
+    {
+      "path": "modules/development/claude/config/claude-code.asc",
+      "sha256": "bd70a5e4a268002704024ceba7f8446024114e94f3f0bdd11c23a9e592be81c6",
+      "reviewer_slice": "development",
+      "read_scope": "full"
+    },
+    {
+      "path": "modules/development/claude/config/claude-code.repo",
+      "sha256": "07e61a65ef545f47ea3d5e2acbf6c15bd8be0a596e0d6b6ad6320a2c1c56b49b",
+      "reviewer_slice": "development",
+      "read_scope": "full"
+    },
+    {
+      "path": "modules/development/claude/module.sh",
+      "sha256": "b85bf52fa568887849f418370d8bfa9e25f9dd79e95f3e21a6553249f9ca823a",
+      "reviewer_slice": "development",
+      "read_scope": "full"
+    },
+    {
+      "path": "modules/development/codex/README.md",
+      "sha256": "1d02524506c41b1c43a01e2044b204791d809527123dfa7b4726fa365ed94bd0",
+      "reviewer_slice": "development",
+      "read_scope": "full"
+    },
+    {
+      "path": "modules/development/codex/module.sh",
+      "sha256": "42ceced5789bfc3bc75770219d3ec61c714108cb4f86edb92862dc2dd88c8a49",
+      "reviewer_slice": "development",
+      "read_scope": "full"
+    },
+    {
+      "path": "modules/development/docker/README.md",
+      "sha256": "1eafa1da5ef52a5d4606ee63e7992e0a1be56a20ff50af46f86a1bab5d8b8a41",
+      "reviewer_slice": "development",
+      "read_scope": "full"
+    },
+    {
+      "path": "modules/development/docker/config/docker-ce.repo",
+      "sha256": "d5d8130aa74d9198b2a7049b83c411d57853f0f3e78ca5d12d26d009dde6e5c6",
+      "reviewer_slice": "development",
+      "read_scope": "full"
+    },
+    {
+      "path": "modules/development/docker/config/docker.asc",
+      "sha256": "e6c650e0700b1bf4868b693b30761b926844befc8a0acb7ac0dd9b1faf1b7423",
+      "reviewer_slice": "development",
+      "read_scope": "full"
+    },
+    {
+      "path": "modules/development/docker/module.sh",
+      "sha256": "11dd0ddcb7519ba12c743dd7c368c5e6139f7c46da8a8bce9713156538f6cb88",
+      "reviewer_slice": "development",
+      "read_scope": "full"
+    },
+    {
+      "path": "modules/development/fish/README.md",
+      "sha256": "c235669df4df359ac89f15e6a250646e4d5b090866712097d55ef029f86a89a8",
+      "reviewer_slice": "development",
+      "read_scope": "full"
+    },
+    {
+      "path": "modules/development/fish/module.sh",
+      "sha256": "8f48ab7de5cd51e77666ad288d2cd137b48809c9ffe93953e6b269e830beceaf",
+      "reviewer_slice": "development",
+      "read_scope": "full"
+    },
+    {
+      "path": "modules/development/ghostty/README.md",
+      "sha256": "365c2af2fb8409bc4b7f5eee0083b7b8bb9b0003901547870130f30ee6dd8adc",
+      "reviewer_slice": "development",
+      "read_scope": "full"
+    },
+    {
+      "path": "modules/development/ghostty/config/atlas-reference.theme",
+      "sha256": "e789ad039f7bef43a2e10012698b7ee508fab95c32c683a7a6ff9f9712c91fc9",
+      "reviewer_slice": "development",
+      "read_scope": "full"
+    },
+    {
+      "path": "modules/development/ghostty/config/config.ghostty",
+      "sha256": "e1d7f02b4a33b23f4903949a0c75b159b6174e7ea8b6f6fb8843bc4d986dfe81",
+      "reviewer_slice": "development",
+      "read_scope": "full"
+    },
+    {
+      "path": "modules/development/ghostty/module.sh",
+      "sha256": "7791669ab651fb81ada7794a50f5950f82630a1058a9dc65aaa7dd1acce0c402",
+      "reviewer_slice": "development",
+      "read_scope": "full"
+    },
+    {
+      "path": "modules/development/github-cli/README.md",
+      "sha256": "6015819b92c53345a28c5d8064091667b9fb7d1cbc1075b705ec3986e3b37334",
+      "reviewer_slice": "development",
+      "read_scope": "full"
+    },
+    {
+      "path": "modules/development/github-cli/module.sh",
+      "sha256": "dfe01c6dab6bda8f0e6aed5e9fc4c7dc8b19cdbdb6501cd160f79d333d8fc4f6",
+      "reviewer_slice": "development",
+      "read_scope": "full"
+    },
+    {
+      "path": "modules/development/node/README.md",
+      "sha256": "ed378da0bf32ee308ca693da960f589b77943874690d5e244b8604091244dd51",
+      "reviewer_slice": "development",
+      "read_scope": "full"
+    },
+    {
+      "path": "modules/development/node/module.sh",
+      "sha256": "1f2f104a710b3868d81d96b899e6494b4ce0cbd9e24585d53a2aa85a55978c75",
+      "reviewer_slice": "development",
+      "read_scope": "full"
+    },
+    {
+      "path": "modules/development/pnpm/README.md",
+      "sha256": "530221fcaf473e6c0bdbe4e13b7f3b7a700ee32c5fbf1fa186fafa02a34de1a7",
+      "reviewer_slice": "development",
+      "read_scope": "full"
+    },
+    {
+      "path": "modules/development/pnpm/module.sh",
+      "sha256": "162108f255c7c3c29a44a4a650ff7d9ed410606a8582c232746d044ef33c6beb",
+      "reviewer_slice": "development",
+      "read_scope": "full"
+    },
+    {
+      "path": "modules/development/python/README.md",
+      "sha256": "95fa8ac6e6dfa87a51eed3a28ac8d29f7f073e126b5530aeb6fd613b4e0d3da7",
+      "reviewer_slice": "development",
+      "read_scope": "full"
+    },
+    {
+      "path": "modules/development/python/module.sh",
+      "sha256": "39df5d6dc426f0eec86b398201180c8fae7e7842952d65414400cb008e7f44bc",
+      "reviewer_slice": "development",
+      "read_scope": "full"
+    },
+    {
+      "path": "modules/development/starship/README.md",
+      "sha256": "6acfb0058c52251a193e69de13b40a7b9500b9e52d0ffb118e0892da86109c80",
+      "reviewer_slice": "development",
+      "read_scope": "full"
+    },
+    {
+      "path": "modules/development/starship/config/starship.toml",
+      "sha256": "89b983ab7a418a87e2b67f04dde156d8338047b98a484170c3f5b8544ea843f7",
+      "reviewer_slice": "development",
+      "read_scope": "full"
+    },
+    {
+      "path": "modules/development/starship/module.sh",
+      "sha256": "5bd8a440b6f13906e9b7ce4132bd8c5401f9aea790e3eb6a89f59a262d6cce98",
+      "reviewer_slice": "development",
+      "read_scope": "full"
+    },
+    {
+      "path": "modules/development/uv/README.md",
+      "sha256": "0b596fb5b06eb1a6050c3e256f7340eb97d83a94fd5964d8ab0c390cb436a4a2",
+      "reviewer_slice": "development",
+      "read_scope": "full"
+    },
+    {
+      "path": "modules/development/uv/module.sh",
+      "sha256": "6ecc9fddff3c22438a4551ede65bd6d466af8b99436bd6b921ff90ccc19974d8",
+      "reviewer_slice": "development",
+      "read_scope": "full"
+    },
+    {
+      "path": "tests/fixtures/modules/apps/beta/module.sh",
+      "sha256": "66a24f5d446f5dbdb186adc06015529f6d7ad8d53da85752fee6cdd7daf3f19d",
+      "reviewer_slice": "core",
+      "read_scope": "full"
+    },
+    {
+      "path": "tests/fixtures/modules/core/alpha/module.sh",
+      "sha256": "fad6fdda7e3f28d9e991153a55c9277e74655cbe1bdf4ba25843d018db45b288",
+      "reviewer_slice": "core",
+      "read_scope": "full"
+    },
+    {
+      "path": "tests/fixtures/modules/core/cyc_a/module.sh",
+      "sha256": "662ff85b4b0ae797eb22b9f1575c508f60998ed93ded8f0e2e62fd597a59959b",
+      "reviewer_slice": "core",
+      "read_scope": "full"
+    },
+    {
+      "path": "tests/fixtures/modules/core/cyc_b/module.sh",
+      "sha256": "5e3321c344903a548a337cca0ed0e80e667838042792e008774974b602e97bd5",
+      "reviewer_slice": "core",
+      "read_scope": "full"
+    },
+    {
+      "path": "tests/fixtures/modules_failing/core/fail/module.sh",
+      "sha256": "814870d73868576e1e37f582f6efa84478d10e8c8f0257f3e7fa6121eb24b3a6",
+      "reviewer_slice": "core",
+      "read_scope": "full"
+    },
+    {
+      "path": "tests/fixtures/modules_satisfied/core/sat/module.sh",
+      "sha256": "a3588b51e07c4c6b656420ed1f7e2fdadce09a71d07cfef88a8d32f537994009",
+      "reviewer_slice": "core",
+      "read_scope": "full"
+    },
+    {
+      "path": "tests/fixtures/modules_unmetdep/core/needy/module.sh",
+      "sha256": "bb9d319210871975a340afe4d7d99959c8edf37cce03c3acc53f285492509d38",
+      "reviewer_slice": "core",
+      "read_scope": "full"
+    },
+    {
+      "path": "tests/fixtures/wp_mocks.sh",
+      "sha256": "20bc249008f3a60d3ff39257504f8d5c400416c646cc4e5723d63927ae3c6d89",
+      "reviewer_slice": "desktop",
+      "read_scope": "text read"
+    },
+    {
+      "path": "tests/lib/assert.sh",
+      "sha256": "8e6b18c5673f87933d35360c46dc73f7a4073f9e42ae543bc7109aeb50bec65c",
+      "reviewer_slice": "infrastructure",
+      "read_scope": "read; see detailed report for connected boundaries"
+    },
+    {
+      "path": "tests/lib/bootstrap_fixture.sh",
+      "sha256": "2f737d652ab1664a95285b0d10c2ab02fdefca75c16b25253d230986df133c74",
+      "reviewer_slice": "core",
+      "read_scope": "full"
+    },
+    {
+      "path": "tests/lib/bootstrap_fixture.sh",
+      "sha256": "2f737d652ab1664a95285b0d10c2ab02fdefca75c16b25253d230986df133c74",
+      "reviewer_slice": "infrastructure",
+      "read_scope": "read; see detailed report for connected boundaries"
+    },
+    {
+      "path": "tests/lib/power_kconfig_fixture.sh",
+      "sha256": "120594897cda7a8cf5de8a2c7184473cfc75520159c50ff51565493de460998d",
+      "reviewer_slice": "desktop",
+      "read_scope": "text read"
+    },
+    {
+      "path": "tests/lib/power_kconfig_fixture.sh",
+      "sha256": "120594897cda7a8cf5de8a2c7184473cfc75520159c50ff51565493de460998d",
+      "reviewer_slice": "infrastructure",
+      "read_scope": "read; see detailed report for connected boundaries"
+    },
+    {
+      "path": "tests/lib/ssh_recovery_fixture.sh",
+      "sha256": "2d72f81472c41ebcd58eda8c781eb39d739ce2ea05a8802c7cadbe19cdf0ff0e",
+      "reviewer_slice": "core",
+      "read_scope": "full"
+    },
+    {
+      "path": "tests/lib/ssh_recovery_fixture.sh",
+      "sha256": "2d72f81472c41ebcd58eda8c781eb39d739ce2ea05a8802c7cadbe19cdf0ff0e",
+      "reviewer_slice": "infrastructure",
+      "read_scope": "read; see detailed report for connected boundaries"
+    },
+    {
+      "path": "tests/run.sh",
+      "sha256": "99eb1dd3b1ad0abb4395ad2c03c948b4d157bac0e157348393af2406f7cd69f5",
+      "reviewer_slice": "infrastructure",
+      "read_scope": "read; see detailed report for connected boundaries"
+    },
+    {
+      "path": "tests/test_activation.sh",
+      "sha256": "34664c6f129e946c81ce000c429d76c12870dd0b01eaa6a8aa8a960e7e907065",
+      "reviewer_slice": "desktop",
+      "read_scope": "text read"
+    },
+    {
+      "path": "tests/test_activation_ksplash.sh",
+      "sha256": "a6f8a3c2e973325dffcc6283d228d96071040016faf31d490fddcd390952032a",
+      "reviewer_slice": "desktop",
+      "read_scope": "text read"
+    },
+    {
+      "path": "tests/test_activation_lockscreen.sh",
+      "sha256": "15ba1f0ec4e2fb9e8c717432b8934748e57ff88c465be95ad2cf320138eb2d7d",
+      "reviewer_slice": "desktop",
+      "read_scope": "text read"
+    },
+    {
+      "path": "tests/test_activation_login_canvas.sh",
+      "sha256": "2bd7ca42702bf7c81e7666e47e0ac4e7eaf429c8324cfa6af0429ccd58f8f785",
+      "reviewer_slice": "desktop",
+      "read_scope": "text read"
+    },
+    {
+      "path": "tests/test_activation_look.sh",
+      "sha256": "86232cb2127c94ae917ff42f6808c522460640613ff639c7920d9ee81de6f39c",
+      "reviewer_slice": "desktop",
+      "read_scope": "text read"
+    },
+    {
+      "path": "tests/test_activation_plymouth.sh",
+      "sha256": "a317a42bf1e345cb6342cfc86a3becc03a54a1af0cecc436af9399617a03523c",
+      "reviewer_slice": "desktop",
+      "read_scope": "text read"
+    },
+    {
+      "path": "tests/test_activation_starship.sh",
+      "sha256": "2c686a13fd89f75e8a8cffbc7910fbbbf8a049afebaa6dd8e9bb527157db7ad9",
+      "reviewer_slice": "development",
+      "read_scope": "full"
+    },
+    {
+      "path": "tests/test_activation_wallpapers.sh",
+      "sha256": "b36af88d0e81b1be2788cd54c2d1508939e83cfd90569a29629982e25b973b90",
+      "reviewer_slice": "desktop",
+      "read_scope": "text read"
+    },
+    {
+      "path": "tests/test_bootstrap.sh",
+      "sha256": "5ab194fadc5e56bb57cc481642ba10efb8ebae2868b04e2aec51272c8c54230d",
+      "reviewer_slice": "core",
+      "read_scope": "full"
+    },
+    {
+      "path": "tests/test_bootstrap_platform.sh",
+      "sha256": "9a1cf4a058699de7ed6aff17cb300b0892eaf689a0b62d4b335ae6a8f80de4a1",
+      "reviewer_slice": "core",
+      "read_scope": "full"
+    },
+    {
+      "path": "tests/test_ci.sh",
+      "sha256": "09316305f4fb43ab868a1c4976e5ff387e1efec1f4ab3cbcd05a6c15cba8043a",
+      "reviewer_slice": "infrastructure",
+      "read_scope": "read; see detailed report for connected boundaries"
+    },
+    {
+      "path": "tests/test_cli.sh",
+      "sha256": "2befe15b8a7f9cf67054b908d0d4208cd418ce54305a68f3443edef09ddac923",
+      "reviewer_slice": "core",
+      "read_scope": "full"
+    },
+    {
+      "path": "tests/test_env.sh",
+      "sha256": "bb329462cd9135f0c2211df786ac3d905d615a4660b0463b7e0c22c513768f8c",
+      "reviewer_slice": "core",
+      "read_scope": "full"
+    },
+    {
+      "path": "tests/test_env_secret.sh",
+      "sha256": "bc5fdd5ba427278cda76dde2394781e3ac44782242ba764f6dba77126068344f",
+      "reviewer_slice": "core",
+      "read_scope": "full"
+    },
+    {
+      "path": "tests/test_error.sh",
+      "sha256": "7d8d09068cf6e3d413a153518d42fb2776b7d506245b630a95d377294c18d25b",
+      "reviewer_slice": "core",
+      "read_scope": "full"
+    },
+    {
+      "path": "tests/test_harness.sh",
+      "sha256": "9af5c9e694fb16268d480a7c7b8b9c5eaf23f7acc8b88425eb853e59a739c7fd",
+      "reviewer_slice": "infrastructure",
+      "read_scope": "read; see detailed report for connected boundaries"
+    },
+    {
+      "path": "tests/test_hyprland_build_helper.sh",
+      "sha256": "26ca6c10a8e6b7a5642f4c3ad5e08b8fb757bd3a28d864f18c2b6835c6a333c2",
+      "reviewer_slice": "desktop",
+      "read_scope": "text read"
+    },
+    {
+      "path": "tests/test_hyprland_terminal.sh",
+      "sha256": "b10773976da48b0a46cbf35e764e7585f3e8b8642d4aeae9224de5c415ad68ce",
+      "reviewer_slice": "desktop",
+      "read_scope": "text read"
+    },
+    {
+      "path": "tests/test_log.sh",
+      "sha256": "b6e7b8fa50e38716563f03aa0a787a23eac5868edaae9298baed0857a3e91f2b",
+      "reviewer_slice": "core",
+      "read_scope": "full"
+    },
+    {
+      "path": "tests/test_log.sh",
+      "sha256": "b6e7b8fa50e38716563f03aa0a787a23eac5868edaae9298baed0857a3e91f2b",
+      "reviewer_slice": "infrastructure",
+      "read_scope": "read; see detailed report for connected boundaries"
+    },
+    {
+      "path": "tests/test_module_claude.sh",
+      "sha256": "308cab9d5a76c86805691dc07f04e4989e2638685e27365f502da2e7536ed694",
+      "reviewer_slice": "development",
+      "read_scope": "full"
+    },
+    {
+      "path": "tests/test_module_codex.sh",
+      "sha256": "c590fe722c060aaf7f3cb973feb9cfb4bec302897c7a97342e3ed6ef512e8e81",
+      "reviewer_slice": "development",
+      "read_scope": "full"
+    },
+    {
+      "path": "tests/test_module_cursor.sh",
+      "sha256": "2601ab5ab2ebbebac829315bf77914a399c1795e960a6d3472d7eecf1466535e",
+      "reviewer_slice": "desktop",
+      "read_scope": "text read"
+    },
+    {
+      "path": "tests/test_module_discovery.sh",
+      "sha256": "8d8c466b016d4a99af5ea72cac272fd5faf97094f0a5ea70c71932e928e75c42",
+      "reviewer_slice": "core",
+      "read_scope": "full"
+    },
+    {
+      "path": "tests/test_module_docker.sh",
+      "sha256": "19e7a9eb9a96906e3bc949f005d1b22622d6bcadfd1e3b06cc75bfc0808d45e0",
+      "reviewer_slice": "development",
+      "read_scope": "full"
+    },
+    {
+      "path": "tests/test_module_fastfetch.sh",
+      "sha256": "5417fffca405eb59db833bc412f1871b6511dd59de01cb5eddf5b0176af81374",
+      "reviewer_slice": "desktop",
+      "read_scope": "text read"
+    },
+    {
+      "path": "tests/test_module_fish.sh",
+      "sha256": "5efc683e1dd31cfeefb4755f69c98468821c132d08e2a264b38489481425a997",
+      "reviewer_slice": "development",
+      "read_scope": "full"
+    },
+    {
+      "path": "tests/test_module_fonts.sh",
+      "sha256": "2194629be9e6fd69558d29b5938170f47e488f0d7177fdd4ed1a66029f8461e7",
+      "reviewer_slice": "desktop",
+      "read_scope": "text read"
+    },
+    {
+      "path": "tests/test_module_ghostty.sh",
+      "sha256": "4e791231ffe3627f1f7ccf9a440a70c76da173ca9958cf510eaa0c230d51238e",
+      "reviewer_slice": "development",
+      "read_scope": "full"
+    },
+    {
+      "path": "tests/test_module_git.sh",
+      "sha256": "e5a22c5294110ff3d57e91346dcb9709c3fb872602ed3fd0a8f5dfea86a782f6",
+      "reviewer_slice": "core",
+      "read_scope": "full"
+    },
+    {
+      "path": "tests/test_module_github_cli.sh",
+      "sha256": "fb76bb878124420e2fdc77bcf4796535fabf0e1a5fca04c00b8c4ce199ede1c0",
+      "reviewer_slice": "development",
+      "read_scope": "full"
+    },
+    {
+      "path": "tests/test_module_hyprland.sh",
+      "sha256": "6dd232aff368ab77159f004b6637c4be0586ae238b7f5ed2c0dc4c33c857e2ef",
+      "reviewer_slice": "desktop",
+      "read_scope": "text read"
+    },
+    {
+      "path": "tests/test_module_icons.sh",
+      "sha256": "be2717bc05ece7da6ce7bc6563dbabf22a68655a267f386aa1b1f763444980e7",
+      "reviewer_slice": "desktop",
+      "read_scope": "text read"
+    },
+    {
+      "path": "tests/test_module_kde_profile.sh",
+      "sha256": "cf2fccc35e4a5c95b77df645194468ed0b278468e49d1ef5d92c278cd3bb1cff",
+      "reviewer_slice": "desktop",
+      "read_scope": "text read"
+    },
+    {
+      "path": "tests/test_module_ksplash.sh",
+      "sha256": "92daa45427f8c91ac40013c30fc0b2636c2f5a3cb81f5b0a98709b7e8edd2713",
+      "reviewer_slice": "desktop",
+      "read_scope": "text read"
+    },
+    {
+      "path": "tests/test_module_lockscreen.sh",
+      "sha256": "2ac2cd076b245aa837c3794bdde97cefc968d660c012a91f84e1c5658cc44b90",
+      "reviewer_slice": "desktop",
+      "read_scope": "text read"
+    },
+    {
+      "path": "tests/test_module_login_canvas.sh",
+      "sha256": "f2ec35ad1c5f9e2ceac2c96df15171042017dc350222796c71945356bc1000c6",
+      "reviewer_slice": "desktop",
+      "read_scope": "text read"
+    },
+    {
+      "path": "tests/test_module_node.sh",
+      "sha256": "d6d404e3e513702ed77b3fb5a44471426c32075a5d2818529ad67fbe75c50a6d",
+      "reviewer_slice": "development",
+      "read_scope": "full"
+    },
+    {
+      "path": "tests/test_module_notifications.sh",
+      "sha256": "bebf67ac63ae799405ae0919c2b43ac773a0fd0500bfd142709d9957489ff1e2",
+      "reviewer_slice": "desktop",
+      "read_scope": "text read"
+    },
+    {
+      "path": "tests/test_module_order.sh",
+      "sha256": "ac7e9c50a4a0e1511ad869871b39de9b763c35eb70617d8aee627ce309a2d9fd",
+      "reviewer_slice": "core",
+      "read_scope": "full"
+    },
+    {
+      "path": "tests/test_module_plymouth.sh",
+      "sha256": "e71f430872a2edc6868c007c20f78f5098e5fdf17c39bfa85e7ae0b63f1ef7e0",
+      "reviewer_slice": "desktop",
+      "read_scope": "text read"
+    },
+    {
+      "path": "tests/test_module_pnpm.sh",
+      "sha256": "6883468a5453f601ba4db78c6272b0d75a9f8dcee2d55d88f9b22f2b3cece295",
+      "reviewer_slice": "development",
+      "read_scope": "full"
+    },
+    {
+      "path": "tests/test_module_power.sh",
+      "sha256": "18b489b233cbf5680ec18ef78a01b24111f15c1b02771a62c74a1505f56a71e7",
+      "reviewer_slice": "desktop",
+      "read_scope": "text read"
+    },
+    {
+      "path": "tests/test_module_python.sh",
+      "sha256": "fb57bbdd8b7175477d41722b489911bd748a130498bd658cc5d770338a3da04a",
+      "reviewer_slice": "development",
+      "read_scope": "full"
+    },
+    {
+      "path": "tests/test_module_sddm.sh",
+      "sha256": "2d64f52ee9472457157d9a52d76f14760443b541ec7c3c6b8ff9d8c10cb96bd4",
+      "reviewer_slice": "desktop",
+      "read_scope": "text read"
+    },
+    {
+      "path": "tests/test_module_ssh.sh",
+      "sha256": "865a2db16cafbb804589d3ffbaef0030df80ab9a4c17db9a8e3fe0cef18f57df",
+      "reviewer_slice": "core",
+      "read_scope": "full"
+    },
+    {
+      "path": "tests/test_module_starship.sh",
+      "sha256": "9e167fd78dd27b6f1d7909fbf9a13e829a70408de89787d9a188e4ce867a3811",
+      "reviewer_slice": "development",
+      "read_scope": "full"
+    },
+    {
+      "path": "tests/test_module_theme.sh",
+      "sha256": "f61b1c728b8bc689f13dfb830d3da1c2404be1ea6b944f6f98f9808325305b1a",
+      "reviewer_slice": "desktop",
+      "read_scope": "text read"
+    },
+    {
+      "path": "tests/test_module_utilities.sh",
+      "sha256": "2174106911163c0db941c61a5099923b87d811bb22ad70660aaefea73eb437c0",
+      "reviewer_slice": "desktop",
+      "read_scope": "text read"
+    },
+    {
+      "path": "tests/test_module_uv.sh",
+      "sha256": "f6e330eaf14c0ef450317faa0deca00e6cf57534258f1a7c82af8d83556af0f9",
+      "reviewer_slice": "development",
+      "read_scope": "full"
+    },
+    {
+      "path": "tests/test_module_wallpapers.sh",
+      "sha256": "0fd013dba00be4e68223e46c47c43f4ebce6d77bb8b3fc1bc6ce5a6f420f2f10",
+      "reviewer_slice": "desktop",
+      "read_scope": "text read"
+    },
+    {
+      "path": "tests/test_modules.sh",
+      "sha256": "59002a7a970ce8933aa44d885b12762d64e5e9dc347bc3330ac3ef277fb85b0b",
+      "reviewer_slice": "core",
+      "read_scope": "full"
+    },
+    {
+      "path": "tests/test_modules.sh",
+      "sha256": "59002a7a970ce8933aa44d885b12762d64e5e9dc347bc3330ac3ef277fb85b0b",
+      "reviewer_slice": "desktop",
+      "read_scope": "text read"
+    },
+    {
+      "path": "tests/test_os.sh",
+      "sha256": "13dbf40d57e0ea7f3f559dfd961d1b99c4d03c024fee4a13ff66b8454e10be2a",
+      "reviewer_slice": "core",
+      "read_scope": "full"
+    },
+    {
+      "path": "tests/test_os_dnf.sh",
+      "sha256": "93e1e876d17ae2e61b3502060012fd2e5aa6f6d9317f0217b0e52a836ae7d3a1",
+      "reviewer_slice": "core",
+      "read_scope": "full"
+    },
+    {
+      "path": "tests/test_os_native.sh",
+      "sha256": "1ea2879f7361a7f566b980b65a2ffb1d33834897f8fa79f026c53c0e267eaad7",
+      "reviewer_slice": "core",
+      "read_scope": "full"
+    },
+    {
+      "path": "tests/test_os_native_timeout.sh",
+      "sha256": "2db1a46c24766d31df70c353ea692a5f8e84621393f3f875f8b5dcf99a31c184",
+      "reviewer_slice": "core",
+      "read_scope": "full"
+    },
+    {
+      "path": "tests/test_os_native_timeout.sh",
+      "sha256": "2db1a46c24766d31df70c353ea692a5f8e84621393f3f875f8b5dcf99a31c184",
+      "reviewer_slice": "infrastructure",
+      "read_scope": "read; see detailed report for connected boundaries"
+    },
+    {
+      "path": "tests/test_os_pkg_cache.sh",
+      "sha256": "39214601241a95d6d4a1a1c5059ccde8cd63f4a03d6b94bbe26cb8875501a7fa",
+      "reviewer_slice": "core",
+      "read_scope": "full"
+    },
+    {
+      "path": "tests/test_os_platform.sh",
+      "sha256": "16d2e12432adc24827f9a2aaefd14d10fe0123a5c2456015c53cf44c8ce19e2b",
+      "reviewer_slice": "core",
+      "read_scope": "full"
+    },
+    {
+      "path": "tests/test_platform_preflight.sh",
+      "sha256": "393d0730423416c20e9773916e955791a5bd7e4af4883c0cea21857150eab2c0",
+      "reviewer_slice": "core",
+      "read_scope": "full"
+    },
+    {
+      "path": "tests/test_runner.sh",
+      "sha256": "c2d47183c4a13ff2738c4e3e28e60f8b8936cc4ff7d2f45c2141ca58ccdc84c4",
+      "reviewer_slice": "core",
+      "read_scope": "full"
+    },
+    {
+      "path": "tests/test_secret_discipline.sh",
+      "sha256": "a29ea43b92164d58d2e634bf52632bf071080ff0431381e242cb2d255aae97c8",
+      "reviewer_slice": "core",
+      "read_scope": "full"
+    },
+    {
+      "path": "tests/test_secret_discipline.sh",
+      "sha256": "a29ea43b92164d58d2e634bf52632bf071080ff0431381e242cb2d255aae97c8",
+      "reviewer_slice": "infrastructure",
+      "read_scope": "read; see detailed report for connected boundaries"
+    },
+    {
+      "path": "tests/test_self_update.sh",
+      "sha256": "58affc5b440118bf4f42eb902bb972e0fca902cec5b60d722481f478da79ceea",
+      "reviewer_slice": "core",
+      "read_scope": "full"
+    },
+    {
+      "path": "tests/test_ssh_backup_verify.sh",
+      "sha256": "f026c2a6210a8c1c6c15918dd63fe9669138cc4d42bb6fdf1bb3d2db625c247f",
+      "reviewer_slice": "core",
+      "read_scope": "full"
+    },
+    {
+      "path": "tests/test_ssh_recovery_archive.sh",
+      "sha256": "f394ad08632e3cacde979ac1bb6e917237eeb4973412343666f4b37384da71b9",
+      "reviewer_slice": "core",
+      "read_scope": "full"
+    },
+    {
+      "path": "tests/test_ssh_recovery_writer.sh",
+      "sha256": "3c3a43314d335af955c02440afb7f510def89f151b4baff08701a14677e62084",
+      "reviewer_slice": "core",
+      "read_scope": "full"
+    },
+    {
+      "path": "tests/test_ssh_restore.sh",
+      "sha256": "ce3cc9baa2b298208311b86e4b429bed067b9177d4a7eb14848baa67fcf687ac",
+      "reviewer_slice": "core",
+      "read_scope": "full"
+    }
+  ],
+  "exclusions": [
+    "raw private fixtures and console logs",
+    "generated test keys and all credentials",
+    "unrelated pre-existing .superpowers/sdd edits",
+    "inactive historical private harness versions except traced dependencies"
+  ],
+  "limitations": [
+    "source hashing is not execution evidence",
+    "PNG assets not rendered",
+    "test and RFC read scopes are explicitly bounded per slice",
+    "full suite and native integration not rerun"
+  ],
+  "coverage_reconciliation_source_sha256": "dc1627caaffe5ac06f4efc83ecb70d72cf7c2ec0089f024bcda661db3673672a",
+  "coverage_reconciliation": {
+    "schema": 1,
+    "date": "2026-11-02",
+    "purpose": "Independent reconciliation of explicit read claims against tracked nonbinary production/config/test inventory; not a second full content audit",
+    "scope": [
+      "atlasctl",
+      "bootstrap.sh",
+      "internal/**",
+      "modules/** nonbinary including READMEs/SVG/config",
+      "tests/** including fixtures/helpers"
+    ],
+    "sources": {
+      "core-coverage.json": {
+        "sha256": "f01cbff77ac4217eb6be4eacaccfb172d3b803dd7a4431f94251e05bc5d6aef6",
+        "entries": 69,
+        "read_scopes": {
+          "full": 69
+        }
+      },
+      "development-coverage.json": {
+        "sha256": "0c8a44d2f7dea1c40fb3d0517cd1007eb8a22b77973f6dd2165469fb38c4c24a",
+        "entries": 65,
+        "read_scopes": {
+          "full": 53,
+          "lines 1-85 (package/owner/privilege helpers)": 1,
+          "120-220,284-380": 1,
+          "120-350": 1,
+          "98-252": 1,
+          "93-238": 1,
+          "91-242": 1,
+          "99-247": 1,
+          "84-221": 1,
+          "92-245": 1,
+          "132-238": 1,
+          "61-240": 1,
+          "204-607": 1
+        }
+      },
+      "desktop-coverage.json": {
+        "sha256": "6d9eb61a002728bdcadfc8691155b2be9621d39dd7d78ec4e12a67e99aeae105",
+        "entries": 132,
+        "read_scopes": {
+          "text read": 123,
+          "binary inventoried, not rendered": 9
+        }
+      },
+      "infrastructure-review.md": {
+        "sha256": "c41032df534caf0d2cf8c748c7b6c7f41745880cca01bf0bc2d4754cd789c303",
+        "basis": "explicit full-read file list; all four tests/lib files expanded; targeted power/notifications setup reads not counted as full"
+      }
+    },
+    "manifest_entry_hashes_checked": 266,
+    "manifest_hash_mismatches": [],
+    "tracked_paths": 209,
+    "covered_nonbinary_paths": 200,
+    "covered_counts": {
+      "production_code_config_assets": 91,
+      "module_readmes": 31,
+      "tests": 78
+    },
+    "excluded_binary_paths": [
+      "modules/desktop/login-canvas/assets/atlas-login-canvas.png",
+      "modules/desktop/plymouth/assets/cursor.png",
+      "modules/desktop/plymouth/assets/letter-A1.png",
+      "modules/desktop/plymouth/assets/letter-A2.png",
+      "modules/desktop/plymouth/assets/letter-L.png",
+      "modules/desktop/plymouth/assets/letter-S.png",
+      "modules/desktop/plymouth/assets/letter-T.png",
+      "modules/desktop/plymouth/assets/progress-fill.png",
+      "modules/desktop/plymouth/assets/progress-track.png"
+    ],
+    "missing_read_claim": [],
+    "partial_only_read_claim": [],
+    "infrastructure_current_sha256": {
+      ".github/workflows/test.yml": "f00714434204659b5bbc155e90ec34399b683b2847b327811809c893b4e541d6",
+      ".github/dependabot.yml": "883b95e3be554fbadd92b315e4a8c6ea6ca688b64924e22dd61222b07f683507",
+      ".gitattributes": "18f9e217431ac0a8b7b53692e93a6ed50045b1652be77e48d062b47dd9ad8a17",
+      ".gitignore": "1ff1fff2886cd5fe9cd04bf8dfb08cbe759385e56b765282a2be3da95681e018",
+      "tests/run.sh": "99eb1dd3b1ad0abb4395ad2c03c948b4d157bac0e157348393af2406f7cd69f5",
+      "tests/test_harness.sh": "9af5c9e694fb16268d480a7c7b8b9c5eaf23f7acc8b88425eb853e59a739c7fd",
+      "tests/test_ci.sh": "09316305f4fb43ab868a1c4976e5ff387e1efec1f4ab3cbcd05a6c15cba8043a",
+      "tests/test_log.sh": "b6e7b8fa50e38716563f03aa0a787a23eac5868edaae9298baed0857a3e91f2b",
+      "tests/test_secret_discipline.sh": "a29ea43b92164d58d2e634bf52632bf071080ff0431381e242cb2d255aae97c8",
+      "tests/test_os_native_timeout.sh": "2db1a46c24766d31df70c353ea692a5f8e84621393f3f875f8b5dcf99a31c184",
+      "tests/lib/assert.sh": "8e6b18c5673f87933d35360c46dc73f7a4073f9e42ae543bc7109aeb50bec65c",
+      "tests/lib/bootstrap_fixture.sh": "2f737d652ab1664a95285b0d10c2ab02fdefca75c16b25253d230986df133c74",
+      "tests/lib/power_kconfig_fixture.sh": "120594897cda7a8cf5de8a2c7184473cfc75520159c50ff51565493de460998d",
+      "tests/lib/ssh_recovery_fixture.sh": "2d72f81472c41ebcd58eda8c781eb39d739ce2ea05a8802c7cadbe19cdf0ff0e"
+    },
+    "infrastructure_integrity_limit": "Infrastructure report has explicit read attestation, but no original per-file hash manifest. Hashes here bind current bytes only; do not retroactively prove prior-read bytes.",
+    "outcome": "PASS_SCOPED_READ_COVERAGE",
+    "not_claimed": [
+      "Every RFC/history/design document read in full; development RFC ranges remain explicit",
+      "PNG visual/render audit",
+      "Real distro/native integration or full suite",
+      "Historical .superpowers diffs/inactive private tooling review",
+      "Independent proof of other agents reading beyond their explicit supplied read scopes"
+    ],
+    "runtime_actions": false,
+    "production_edits": false
+  }
+}

@@ -16,7 +16,52 @@ Do not claim that Atlas installs Linux itself or automatically migrates Windows
 data. Desktop/session validation must use an appropriate real system; headless
 container results qualify only the behavior they exercise.
 
-Current execution (2026-10-31):
+Current execution (2026-11-02):
+
+- The user explicitly requires `ponytail-review` and `ponytail-audit` for all
+  code. The repository-wide source audit is complete, with 20 consolidated
+  production finding groups and three additional validation/tooling findings.
+  See `docs/reports/2026-11-02-ponytail-whole-code-audit.md`, its detailed
+  supplement and coverage manifest. All 31 module entrypoints and 200 scoped
+  tracked text files were covered; actual native/desktop qualification remains
+  open. The audit implemented no fixes and is not a release pass. Every fix must
+  receive its own connected-code review; the acquisition retry remains held.
+
+- The audit has confirmed production defects in credential tracing, SSH path
+  validation/key publication, desktop ownership and recovery, and several health
+  checks. Root accepted the reports and independent coverage reconciliation.
+  Next close the Git/self-update trace paths and the SSH security findings in
+  separate focused changes, one module at a time, with failing regressions,
+  independent `ponytail-review`, appropriate isolated validation and meaningful
+  local commits. Continue with GitHub CLI secrets and desktop data-loss/recovery
+  before broader qualification. Repair the private inventory completeness check
+  before making further unchanged-state qualification claims. No acquisition or
+  VM operation is currently assigned; do not treat this audit as a release pass.
+
+- Make meaningful, cohesive local checkpoints under the verified `thiva2k`
+  identity, with related code/tests and reviewed evidence. The user explicitly
+  ruled out activity-only or streak-only commits. Publication still follows
+  milestone review. Apply relevant gstack workflows regularly with Ponytail;
+  avoid duplicate broad checks without a concrete change or unresolved concern.
+- Native APT request discovery on Ubuntu24.04 completed and passed independent
+  actual-result review:52 URLs, unchanged state, graceful shutdown with original
+  supervisor exit0. Two concrete harness defects were repaired with focused
+  regressions; earlier failures are preserved. See the November2 discovery and
+  review reports linked in `progress.md`; no guest remains running.
+- The successful receipt is now converted into a first batch containing the4
+  observed InRelease anchors only, maximum4MiB each. All52 raw/parsed rows remain
+  preserved and48 indexes explicitly deferred until native APT processes the
+  anchors. The initial-anchor converter passed root/independent review and4
+  focused tests. The actual plan passed independent and root review. The first
+  fetch failed with no completed payload; its preserved receipt and a later
+  DNS diagnosis are recorded in `progress.md`. The versioned DNS-bound correction
+  passed focused review, but its retry is held for the whole-code audit. Native
+  authentication, index acquisition/cache preparation and Git installation remain
+  required, within the existing bounded offline design.
+- Apply the user-requested `karpathy-guidelines`: explicit assumptions, minimal
+  complete changes and observable success criteria. Reuse existing collectors,
+  parsers and validators; do not add general-purpose frameworks or repeat broad
+  suites without a concrete reason. Full goal scope and independent review remain.
 
 - The crash-fixture repair and bootstrap promotion passed independent review.
   Future tests must retain private filesystem/session isolation; no crash-reporting
@@ -150,8 +195,8 @@ Current execution (2026-10-31):
 
 No complete module/platform tuple is qualified or enabled. Full gstack pre-release
 review, final Cloudflare audit and the newcomer journey remain required. No
-push has been performed; local checkpoints `0fa5368` and `1330832` record the
-reviewed CI/security and foundation changes.
+push has been performed; local checkpoints `0fa5368`, `1330832`, `780fb4d` and
+`0bf9c92` record reviewed code, tracking and prerequisite validation evidence.
 Historical command/result details and live
 operator handles belong in `progress.md`.
 
@@ -228,6 +273,12 @@ Files: `internal/os.sh`, `internal/module.sh`, `internal/runner.sh`, `bootstrap.
 ## 4. Sequential module qualification
 
 For each module, finish architecture review, test matrix, red tests, implementation review, repository audit and validation before starting the next. Sequence: `core/git`, `core/ssh`, `development/python`, `development/uv`, `development/node`, `development/pnpm`, `development/claude`, `development/codex`, then remaining development and desktop modules. Per cycle inspect `modules/<category>/<name>/module.sh`, its `README.md`, its existing RFC and `tests/test_module_<name>.sh` (use actual filenames). Add a module RFC amendment if the accepted contract requires it.
+
+Claude Code and Codex already provide Linux installers/packages. Their Atlas
+work is to adapt distro-specific prerequisites and installation integration,
+preserve existing installations and login data, and validate Atlas ownership,
+repeat runs, updates and recovery. Reuse supported upstream distribution paths;
+do not rebuild or port the upstream applications.
 
 - [ ] Verify actual package names, trusted sources, paths, services and security on each exact release and architecture; do not infer support from family or package existence. Review marker compatibility, source identity, privilege, recovery and rollback.
 - [ ] Test fresh, external/unmanaged, managed healthy/broken, repeat operations, wrong platform/schema, interrupted installation and lifecycle operations; verify never-installed success and no deletion or adoption of unowned data. Run failing tests first, then implementation, module validation and full suite.

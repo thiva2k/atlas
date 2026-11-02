@@ -28,6 +28,24 @@ and before handing work off. Record completed evidence separately from planned
 work, the next concrete action, and any live process handles needed to resume.
 Do not claim distro support or goal completion from plans or mock tests alone.
 
+Make local commits at meaningful, reviewed checkpoints, including the related
+code and tests. Do not create commits just to record activity or maintain a
+streak. Use the verified `thiva2k` Git identity; preserve unrelated changes and
+exclude credentials, backups and private validation artifacts. Publication of
+the current cross-distro milestone remains pending the user's milestone review.
+
+Use relevant gstack workflows regularly for planning, debugging, review and
+user-journey QA, alongside Ponytail's smallest-complete-change approach. State
+the actual scope completed; a scoped checklist is not the full release review.
+Complete the requested Cloudflare security audit at the final milestone stage.
+Apply `karpathy-guidelines` throughout implementation and review: state material
+assumptions, prefer the simplest complete solution, make surgical changes, and
+define observable success criteria before adding code. Avoid speculative scope.
+Every code change must receive `ponytail-review` over its connected code and
+tests. Use `ponytail-audit` across the repository for the milestone, recording
+coverage and concrete findings. Prior review does not cover new changes. These
+skills produce reports; review findings before making separately scoped fixes.
+
 This repository is governed by the Atlas architecture and module contract.
 Before changing code, read and treat these documents as normative:
 
