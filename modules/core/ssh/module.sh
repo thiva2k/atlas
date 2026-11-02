@@ -13,9 +13,9 @@ MODULE_NAME="ssh"
 MODULE_DESCRIPTION="OpenSSH client: manages an Atlas-owned workstation identity, with encrypted local backup."
 MODULE_DEPENDS=()
 
-_SSH_MODULE_DIR="$(cd -P "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-source "$_SSH_MODULE_DIR/recovery.sh"
-source "$_SSH_MODULE_DIR/backup-verify.sh"
+_SSH_MODULE_DIR="$(cd -P "$(dirname "${BASH_SOURCE[0]}")" && pwd)" || return 1
+source "$_SSH_MODULE_DIR/recovery.sh" || return 1
+source "$_SSH_MODULE_DIR/backup-verify.sh" || return 1
 
 # Manifest records, populated by _ssh_manifest_load. Declared at module scope so
 # every hook can measure them with ${#…[@]} even before a load — that form takes
@@ -168,6 +168,7 @@ _ssh_manifest_load() {
     case "${1:-}" in
       key)
         if [ "$#" -ne 6 ]; then log::error "manifest line $n: 'key' needs 6 fields, got $#"; return 1; fi
+        _ssh_path_ownable "$(_ssh_abs "$3")" || return 1
         case "$2" in generated|imported) ;; *) log::error "manifest line $n: bad origin '$2'"; return 1 ;; esac
         case "$4" in SHA256:?*) ;; *) log::error "manifest line $n: bad fingerprint"; return 1 ;; esac
         case "$5" in *[!0-9a-f]*|"") log::error "manifest line $n: bad private-key hash"; return 1 ;; esac

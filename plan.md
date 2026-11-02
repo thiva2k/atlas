@@ -32,8 +32,11 @@ Current execution (2026-11-02):
   checks. Root accepted the reports and independent coverage reconciliation.
   Git/self-update trace-path repair now passes the isolated full suite (2,067/0),
   following four reproduced RED failures and independent connected-code review.
-  Its report/review record the exact scope; GitHub CLI's token path in finding1
-  remains open. Next close SSH live-manifest/helper-load and key/pin findings in
+  Committed locally as `f831c13`; its report/review record the exact scope.
+  GitHub CLI's token path in finding 1 remains open. SSH live-manifest/helper-load
+  fix passed independent source review after 11 reproduced RED failures and its
+  full isolated suite passed **2,081/0**. Final independent evidence and root
+  reviews passed for the local checkpoint. Next close the SSH key/pin findings in
   separate focused changes, one module at a time, with failing regressions,
   independent `ponytail-review`, appropriate isolated validation and meaningful
   local commits. Continue with GitHub CLI secrets and desktop data-loss/recovery
@@ -306,7 +309,8 @@ docs/declaration checks are applied; original scratch loss remains disclosed.
 - [x] Record current SSH, candidate detector and CI reviews, reports, targeted validation, Fedora synthetic rehearsal and the combined full suite (1,391/0).
 - [ ] For future portability qualification, run applicable clean-system and module validation and report exact commands, results, ownership/security review and limitations. Create reviewed local checkpoints, keep publication pending user review, and preserve unrelated `.superpowers/sdd/` changes.
 
-The latest completed isolated full suite passed **2,067 tests, 0 failures** on
-the reviewed Git/self-update credential-trace repair. The prior **2,030/0** result
+The latest completed isolated full suite passed **2,081 tests, 0 failures** on
+the reviewed SSH live-manifest/helper-load repair. The prior **2,067/0** result
+covered the Git/self-update credential-trace repair. The prior **2,030/0** result
 covered Git's reviewed candidate plus the reviewed GitHub CLI fixture correction. The
 prior **1,942/0** baseline closed bootstrap promotion and incident repairs. The earlier reviewed native-adapter suite passed 1,620/0. Remote GitHub hardening was separately verified for 19 personal repositories, with 0 reported issues; local policy and CI changes remain unpublished. The goal remains active until the complete reviewable cross-distro milestone is verified.

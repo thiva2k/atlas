@@ -4,7 +4,8 @@ Updated 2026-11-02. Current handoff for work on `feat/hyprland-source-build`.
 Local checkpoints `0fa5368` (CI/security), `1330832` (backup recovery and
 portability foundations), `780fb4d` (tracking/fixture closeout) and `0bf9c92`
 (Ubuntu prerequisite evidence and cache tooling reviews), plus `40cc5fa`
-(whole-code Ponytail audit and native request discovery) are committed;
+(whole-code Ponytail audit and native request discovery) and `f831c13`
+(Git/self-update credential-trace repair) are committed;
 no push has been performed.
 Preserve the user's preexisting dirty
 `.superpowers/sdd/` files and other unrelated changes. Only synthetic fixture
@@ -13,6 +14,49 @@ Sol/Terra restriction; choose agents and tools according to the work and retain
 independent review.
 
 ## Active goal and current checkpoint
+
+**Completed validation: SSH live-manifest and helper-load safety.** Git/self-update
+repair committed as `f831c13`; the reviewed SSH repair is the next local
+checkpoint, with publication pending milestone review. Author
+`/root/git_native_policy_scope` prepared test design and
+failing-first regressions for audit findings 3 and 15 only. Independent reviewer
+`/root/checkpoint_review` reviewed the connected paths and tests;
+`/root/git_vm_readiness` prepared the existing private enclosure. Root accepted
+isolated RED before production edits. The frozen new test file is
+`tests/test_ssh_manifest_boundary.sh` (SHA-256
+`d89f756951a558d1c1525ab8668db7d9e1e9606f2a44de5fa83c62b7dab06ef6`);
+all 14 assertions passed independent and root source review. Eleven intended
+RED failures and three passing controls were predicted. Existing SSH and
+platform-preflight tests accompanied it. Private design/enclosure:
+`.local/state/atlas/ponytail-audit-20261102/ssh-manifest-fix/`. Key/pin writers
+remain the next separate SSH change. The 370-file enclosure passed its private
+filesystem/namespace probe (exit 0). Root completed focused RED in exec session
+`72767`, terminal exit 1: **143 passed, 11 failed**, exactly the expected new
+regression failures. All controls and existing tests passed. Root accepts RED;
+the four-guard candidate now passes independent and root connected-code review.
+`modules/core/ssh/module.sh` SHA-256 is
+`b132a9321da4310bc6567576588975179cd21fffd417da76eab9b6272a2ebca9`;
+tests remain at the RED binding above. It checks directory/helper loading and
+validates each live key path through the existing ownership predicate. No
+recovery parser, key/pin writer, package rule or architecture change. Full suite
+provided GREEN and complete validation: **2,081 passed, zero failed**, including
+all 14 new assertions. Its 371-file frozen snapshot passed the isolation probe;
+root-owned exec session `39435` is terminal exit 0. No live test handle remains.
+Full-suite receipts are under
+`.local/state/atlas/ponytail-ssh-manifest-suite-20261102/` as
+`full-suite-r1.started/.log/.exit`. Snapshot manifest SHA-256:
+`3cdccd32e51e0ab10615a403b54d699e6e573369dc77667f67c5b8940b8af6b3`.
+No focused RED handle remains. RED receipts are
+`probe-red.log/.exit`, `focused-red.started/.log/.exit` in the private directory.
+Snapshot manifest SHA-256:
+`c5842195e45eea271f4302698ecc48d2c4ab28dc383d9141b18b1173aeef32f2`.
+Full-suite log SHA-256:
+`a1436378a290f812c1fb0e3784b944d410f671082ff7f4b0b47265980ca1cf83`.
+Engineering report: `docs/reports/2026-11-02-ssh-manifest-repair.md`;
+independent review: `docs/reports/2026-11-02-ssh-manifest-review.md`. Final result
+review and root report review passed; the six-file local checkpoint is ready.
+The current reviewed/tested baseline is 2,081/0, superseding 2,067/0. No VM or acquisition process is
+running. Next concrete change is SSH key-generation/pinned-file ownership safety.
 
 **Completed validation: Git/self-update credential-trace repairs.** Previous
 goal turn was **progress**: the whole-code audit changed the repair priorities
@@ -64,10 +108,9 @@ acquisition process is assigned. Log SHA
 Engineering report: `docs/reports/2026-11-02-git-self-trace-repair.md`;
 independent review: `docs/reports/2026-11-02-git-self-trace-review.md`.
 Independent result review and root final review passed; the related local code
-checkpoint is ready. Both reviewers checked the exact four tested file bindings
-and the final evidence reports. Next concrete
-implementation is SSH live-manifest/helper-load safety, then its key/pin writers,
-under the one-module workflow. Native qualification must use updated reviewed
+checkpoint committed as `f831c13`. Both reviewers checked the exact four tested
+file bindings and the final evidence reports. SSH follow-on work is recorded
+above under the one-module workflow. Native qualification must use updated reviewed
 source bindings; older native evidence is retained at its original source scope.
 
 **Completed checkpoint: whole-code Ponytail review/audit; fixes remain open.** The user explicitly
