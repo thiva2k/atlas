@@ -5,7 +5,8 @@ Local checkpoints `0fa5368` (CI/security), `1330832` (backup recovery and
 portability foundations), `780fb4d` (tracking/fixture closeout) and `0bf9c92`
 (Ubuntu prerequisite evidence and cache tooling reviews), plus `40cc5fa`
 (whole-code Ponytail audit and native request discovery) and `f831c13`
-(Git/self-update credential-trace repair) are committed;
+(Git/self-update credential-trace repair) and `2092d37` (SSH live-manifest and
+helper-load safety) are committed;
 no push has been performed.
 Preserve the user's preexisting dirty
 `.superpowers/sdd/` files and other unrelated changes. Only synthetic fixture
@@ -15,9 +16,71 @@ independent review.
 
 ## Active goal and current checkpoint
 
+**Completed validation: SSH pinned-file writer safety; key publication next.**
+Previous goal turn was **progress**: pin design and failing regressions were
+independently reviewed and isolated RED reproduced 13 intended failures.
+The pin-writer checkpoint follows `2092d37`; its new 2,097/0 full-suite result
+supersedes that commit's 2,081/0 baseline. Publication remains pending milestone
+review; preserve the preexisting user changes under `.superpowers/sdd/`.
+At resumption, no test, VM or fetch process was live. After the new instruction turn, the old
+agent instances were absent from the authoritative agent inventory. Work resumed
+from saved evidence with author `/root/ssh_pin_author`, independent reviewer
+`/root/ssh_pin_reviewer`, and harness preparer `/root/ssh_pin_enclosure`.
+They implemented/reviewed the scoped pin repair. Key generation remains a
+separate required repair. Root reviewed the pin design before failing regressions
+and isolated RED; no production edit or
+host operation is authorized by a test fixture. Root accepted Part A of the
+written design (initial SHA-256 `bdf101f554253a3e20f79b384d70956a2cac6ea01f52115be57fbd9895f782d5`,
+clarified matrix SHA-256 `e23c1f394787837f59c4aa57bf4a808d290b83ec17e0e18c3275a5fb5eb752d3`):
+first repair the shared pin writer with complete preflight, atomic replacement,
+existing-mode preservation and ordinary-failure cleanup. Author added its
+failing tests. The new `tests/test_ssh_pin_writer.sh` is frozen at SHA-256
+`b2b35e912c16f5206afcb6ac0facc948bbb0811584232ea7d2aa3f30b97187c0`:
+16 assertions, expected 13 intended RED failures and three normal controls.
+Review corrected a draft overconstraint on directory timestamps after candidate
+cleanup; only preflight refusals require an unchanged full tree. Independent
+test review passed. The 373-file snapshot passed the isolation probe (exit 0),
+and root completed focused RED in exec session `16019`, terminal exit 1:
+**107 passed, 13 failed**, exactly the intended new failures. All three controls
+and 104 existing assertions passed. Root accepted RED and assigned Part A
+implementation; production was unchanged at RED. No live test handle remains.
+The Part A candidate now passes independent and root connected-code review:
+module SHA-256 `ad7d968fe8537915d9d16539eb54e7df2bfb28edd6d873e7849f4dc334bbbca8`,
+README `dd627f57ae096160377d2a9761ea1de42c13b3c55c6bef324e823f7c94f3dddd`;
+the frozen tests are unchanged. Both install/update call the safe shared writer;
+README documents refusal and recovery. Syntax and whitespace checks passed.
+The 374-file full-suite snapshot passed its isolation probe (exit 0). Root's
+sole GREEN/full-suite run completed in exec session `61771`, terminal exit 0:
+**2,097 passed, zero failed**, including all 16 new assertions. No live test
+handle remains. Receipts are under
+`.local/state/atlas/ponytail-ssh-pin-suite-20261102/` as
+`probe-r1.log/.exit` and `full-suite-r1.started/.log/.exit`. Snapshot manifest:
+`ff3ad0b2a30c5b0918451cfcd6c3b8c50e3a26070d4c8538b9ece5de1320233a`.
+The worker is unchanged from the accepted enclosure. No separate focused GREEN
+run is needed. No VM or acquisition process is live.
+GREEN log SHA-256:
+`21757f1174869f66c45b5dba931956f6556e4013054df5f433535afb1c01cafc`.
+Final evidence reports passed independent result review and root final review;
+the seven-file local checkpoint is ready:
+`docs/reports/2026-11-02-ssh-pin-repair.md` and
+`docs/reports/2026-11-02-ssh-pin-review.md`.
+Receipts are under
+`.local/state/atlas/ponytail-audit-20261102/ssh-pin-fix/` as
+`probe-red.log/.exit` and `focused-red.started/.log/.exit`. Snapshot manifest:
+`e683ce55eafbf67473b346af772a53a25629c13b482adf35e3f2e23f60996fb1`.
+RED log SHA-256:
+`9266fcef0d0629df53491fd19552bf8a4661790ee00d18da5ed6f134d243952d`.
+Part B's same-filesystem exclusive key publication is designed for the next
+checkpoint. Preliminary independent design review found the approach sound but
+requires actual check→install coverage for private-only keys and safe handling
+of cleanup failure after complete publication. Its test matrix still needs
+root approval before failing regressions; no Part B implementation has begun.
+Key-generation hazards remain open. Private work is under
+`.local/state/atlas/ponytail-audit-20261102/ssh-writer-fix/`.
+
 **Completed validation: SSH live-manifest and helper-load safety.** Git/self-update
-repair committed as `f831c13`; the reviewed SSH repair is the next local
-checkpoint, with publication pending milestone review. Author
+repair committed as `f831c13`; the reviewed SSH repair committed as `2092d37`,
+with publication pending milestone review. Author
 `/root/git_native_policy_scope` prepared test design and
 failing-first regressions for audit findings 3 and 15 only. Independent reviewer
 `/root/checkpoint_review` reviewed the connected paths and tests;
@@ -54,7 +117,7 @@ Full-suite log SHA-256:
 `a1436378a290f812c1fb0e3784b944d410f671082ff7f4b0b47265980ca1cf83`.
 Engineering report: `docs/reports/2026-11-02-ssh-manifest-repair.md`;
 independent review: `docs/reports/2026-11-02-ssh-manifest-review.md`. Final result
-review and root report review passed; the six-file local checkpoint is ready.
+review and root report review passed; the six-file checkpoint is `2092d37`.
 The current reviewed/tested baseline is 2,081/0, superseding 2,067/0. No VM or acquisition process is
 running. Next concrete change is SSH key-generation/pinned-file ownership safety.
 

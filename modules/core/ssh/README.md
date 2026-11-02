@@ -175,6 +175,16 @@ against GitHub's published fingerprint. Atlas never runs `ssh-keyscan` to learn 
 trust-on-first-use during automated provisioning would record an attacker as legitimate,
 permanently.
 
+Install and update refresh this pin through a unique temporary file in the same
+directory, then replace the managed filename atomically. Existing file permissions
+are preserved; a new pin uses mode `644`, and the module directory uses `700`.
+Other hardlinks to the old file keep their bytes and permissions. Linked or unsafe
+parent directories, linked or nonregular targets, and targets owned by another user
+are refused before directory changes. Inspect the reported path and move conflicting
+objects aside deliberately before retrying; Atlas does not repair those conflicts.
+A failed copy or publication leaves the previous pin intact. Interrupted runs may
+leave a `.known_hosts.*` candidate; reported cleanup failures need manual inspection.
+
 ## "The key Atlas recorded is not the key on disk"
 
 That is *divergence*: the manifest and the disk disagree. Atlas stops touching that key,

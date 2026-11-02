@@ -445,6 +445,63 @@ _ssh_report_connectivity() {
 }
 
 # --- pinned known_hosts (managed state) --------------------------------------
+# Validate before mkdir/chmod and again before replacing the published name.
+_ssh_known_hosts_preflight() {
+  local kh="$1" owner uid
+  _ssh_recovery_parents "${kh%/*}" 1 || {
+    log::error "unsafe parent for $kh — inspect directory links, ownership and permissions before retrying"; return 1;
+  }
+  if [ -L "$kh" ] || { [ -e "$kh" ] && [ ! -f "$kh" ]; }; then
+    log::error "$kh is not a regular, non-symlink file — move it aside before retrying"; return 1
+  fi
+  if [ -e "$kh" ]; then
+    owner=$(stat -c %u -- "$kh") && uid=$(id -u) && [ "$owner" = "$uid" ] || {
+      log::error "cannot establish your ownership of $kh — inspect its owner before retrying"; return 1;
+    }
+  fi
+  return 0
+}
+
+_ssh_write_known_hosts() {
+  local kh dir mode=644 candidate
+  kh="$(_ssh_known_hosts)"; dir="${kh%/*}"
+  _ssh_known_hosts_preflight "$kh" || return 1
+  if [ -e "$kh" ]; then
+    mode=$(stat -c %a -- "$kh") || {
+      log::error "cannot read permissions of $kh — check access before retrying"; return 1;
+    }
+  fi
+  (umask 077; mkdir -p -- "$dir") || {
+    log::error "cannot create $dir — check parent permissions before retrying"; return 1;
+  }
+  _ssh_recovery_parents "$dir" 1 || {
+    log::error "unsafe parent for $kh — inspect directory links, ownership and permissions before retrying"; return 1;
+  }
+  chmod 700 -- "$dir" || {
+    log::error "cannot secure $dir — check ownership and permissions before retrying"; return 1;
+  }
+  candidate=$(mktemp "$dir/.known_hosts.XXXXXX") || {
+    log::error "cannot stage $kh — check directory permissions and free space before retrying"; return 1;
+  }
+  _ssh_track "$candidate"
+  # Never truncate or chmod the old inode: an external hardlink may share it.
+  if ! cp -- "$_SSH_MODULE_DIR/config/known_hosts" "$candidate" || ! chmod "$mode" -- "$candidate"; then
+    log::error "cannot prepare $kh — check source access, permissions and free space before retrying"
+    _ssh_remove_stage "$candidate" || return 1
+    return 1
+  fi
+  if ! _ssh_known_hosts_preflight "$kh"; then
+    _ssh_remove_stage "$candidate" || return 1
+    return 1
+  fi
+  if ! mv -fT -- "$candidate" "$kh"; then
+    log::error "cannot publish $kh — check directory permissions and free space before retrying"
+    _ssh_remove_stage "$candidate" || return 1
+    return 1
+  fi
+  return 0
+}
+
 # Durable evidence that Atlas has installed core/ssh state: an owned key, or a
 # manifest file on disk. A no-passphrase install that pinned ONLY known_hosts
 # leaves no other trace — so if that file is later deleted, Atlas cannot know it
@@ -528,10 +585,7 @@ module::install() {
   if _ssh_any_divergent; then _ssh_report_divergence; return 1; fi
 
   # 3. Atlas's own known_hosts (never the user's)
-  mkdir -p "$(_ssh_cfg_dir)" || { log::error "cannot create $(_ssh_cfg_dir)"; return 1; }
-  chmod 700 "$(_ssh_cfg_dir)" || return 1
-  cp -f "$_SSH_MODULE_DIR/config/known_hosts" "$(_ssh_known_hosts)" \
-    || { log::error "cannot write $(_ssh_known_hosts)"; return 1; }
+  _ssh_write_known_hosts || return 1
 
   # 4. import
   if [ -n "${ATLAS_SSH_IMPORT_KEY:-}" ]; then
@@ -654,10 +708,7 @@ module::verify() {
 
 module::update() {
   os::has_cmd ssh || { log::error "ssh is not installed — run 'atlas install core/ssh'"; return 1; }
-  mkdir -p "$(_ssh_cfg_dir)" || { log::error "cannot create $(_ssh_cfg_dir)"; return 1; }
-  chmod 700 "$(_ssh_cfg_dir)" || return 1
-  cp -f "$_SSH_MODULE_DIR/config/known_hosts" "$(_ssh_known_hosts)" \
-    || { log::error "cannot refresh $(_ssh_known_hosts)"; return 1; }
+  _ssh_write_known_hosts || return 1
   log::info "refreshed the pinned known_hosts"
   log::info "left every key untouched: Atlas never rotates or re-encrypts a key"
   return 0
