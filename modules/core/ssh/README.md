@@ -66,6 +66,30 @@ refuses rather than picking a winner.
 
 If `~/.ssh/id_ed25519` already exists, Atlas never overwrites it — owned or not.
 
+A regular private key without its `.pub` file can still be a valid identity.
+Atlas leaves it alone and can finish refreshing its host-key pin. `verify` and
+`doctor` explain that you must recover the matching public half from backup or
+derive it from the private key before requesting import. They do not treat a
+missing public half of an unowned key as broken managed state. A public-only key,
+dangling link or nonregular destination blocks new generation; inspect those
+paths before deliberately moving anything aside and retrying.
+
+New keys are generated in a private mode-700 `.atlas-key.*` directory inside
+`~/.ssh`, on your home filesystem. Atlas checks the pair before publishing the
+private name and then the public name with exclusive hard links. A competing run
+cannot overwrite the winner. The filesystem must support hard links; Atlas fails
+without an overwrite fallback if it does not. Existing `.ssh` directory permissions
+are preserved, and linked or unsafe parents are refused before staging.
+
+The two names cannot appear as one atomic operation. An interrupted run can leave
+an unclaimed private half, a complete unclaimed pair or a private staging directory.
+Ordinary public-half publication failure removes only this run's matching private
+file; replacement objects are preserved. A complete pair survives later cleanup or
+ownership-recording failure. Inspect any reported staging path before removing it.
+Recover a missing public half first; for a complete pair, explicit
+`ATLAS_SSH_IMPORT_KEY=~/.ssh/id_ed25519 atlasctl install core/ssh` records ownership.
+Never infer ownership from a leftover stage or automatically delete an unfamiliar key.
+
 ## Adopting a key you already have
 
 ```sh
@@ -124,8 +148,8 @@ What goes in: the manifest, every key Atlas owns (private and public), and Atlas
 `known_hosts`. Nothing else — not `~/.ssh/config`, not `authorized_keys`, not a key
 Atlas does not own.
 
-- Backup stages symlinks and streams the archive into `gpg`. Generation and ordinary
-  restore prefer tmpfs and warn when staging is disk-backed. Rehearsal requires a
+- Backup stages symlinks and streams the archive into `gpg`. Ordinary restore
+  prefers tmpfs and warns when staging is disk-backed. Rehearsal requires a
   verified tmpfs, including for `ATLAS_SSH_STAGING_DIR`, and fails without one.
   Decrypted archives and restored files temporarily exist there; tmpfs can be swapped,
   and abrupt termination or system failure can prevent cleanup.

@@ -6,7 +6,7 @@ portability foundations), `780fb4d` (tracking/fixture closeout) and `0bf9c92`
 (Ubuntu prerequisite evidence and cache tooling reviews), plus `40cc5fa`
 (whole-code Ponytail audit and native request discovery) and `f831c13`
 (Git/self-update credential-trace repair) and `2092d37` (SSH live-manifest and
-helper-load safety) are committed;
+helper-load safety) and `92df6f7` (SSH pinned-file publication) are committed;
 no push has been performed.
 Preserve the user's preexisting dirty
 `.superpowers/sdd/` files and other unrelated changes. Only synthetic fixture
@@ -15,6 +15,77 @@ Sol/Terra restriction; choose agents and tools according to the work and retain
 independent review.
 
 ## Active goal and current checkpoint
+
+**Current checkpoint: SSH key generation/publication passes full validation.**
+Part B of audit finding 2 now uses private same-filesystem staging, exclusive
+publication, rollback bound to this invocation's staged inode, and checked
+cleanup. A complete published pair survives cleanup/recording failure unclaimed.
+Existing private-only identities retain RFC-0004 check/install convergence; the
+README and verify/doctor explain recovery before import. No engine, recovery
+format, pin writer or global cleanup redesign is included.
+
+Root and independent connected Ponytail source reviews pass; the scoped gstack
+checklist was applied, not the full release workflow. Final independent evidence
+reconciliation and root review pass; the seven-file local checkpoint is ready.
+Author:
+`/root/ssh_pin_author`; reviewer: `/root/ssh_pin_reviewer`; enclosure preparer:
+`/root/ssh_pin_enclosure`. Root alone operated workloads. No test, VM or
+acquisition process is live. Publication remains pending the user's milestone
+review; preserve the unrelated `.superpowers/sdd/` edits.
+
+Reviewed production SHA-256:
+`67cdfbfec86c732f0520e647bc4eca3f0c935ab3a330fd70efc569347bd3e7a8`.
+README: `1ea608c374290febf3ff2cd10c695b25bbb5e16be125c5f2dd1218e5555710d7`.
+Final 39-assertion test:
+`0f13367086646fc1b9dc2c295727368d241d1ef70d57b7b523d52c1bddf62634`.
+The independently approved matrix is
+`b90b906ee989789f01ea7e8938823fb7a6e1bac365dfc3e1f976aab4b8008710`.
+
+Evidence is preserved, including the fixture failure:
+
+- Original RED, exec `9902`, terminal 1: **108 passed, 35 failed**. Four new
+  controls and 104 existing tests passed. Later review found one new failure
+  occurred at the wrong boundary: `private_*` also prohibited generation for
+  `private_link_fail`. That assertion did not establish the intended regression.
+- First full suite, exec `32214`, terminal 1: **2,135 passed, one failed**.
+  The same classifier prevented the link injection. Author, reviewer and root
+  confirmed the fixture defect; production was unchanged. The one-pattern fix
+  names the six external-private cases explicitly, retaining every assertion and
+  injection marker. Root and independent review passed the corrected test.
+- Corrected RED, exec `86205`, terminal 1: **four controls passed, 35 expected
+  failures** against unchanged old production `ad7d968...`. Root and independent
+  reviewer reconciled all 39 names and source bindings. Probe exit 0. Receipts:
+  `.local/state/atlas/ponytail-audit-20261102/ssh-key-fix/r2/`.
+  Manifest `e4c74f6c4b62fdbc8eff7a644155d92ece89d98c4b81f1de93d982d8c6e24b84`;
+  log `ccf9c34a532efd497c21b1159d458579644ac18116837538cb4b2dbc3f07063e`.
+- Final full suite, exec `91052`, terminal **0: 2,136 passed, zero failed**,
+  including all 39 new assertions. No focused GREEN duplicate. Its 378-file
+  snapshot passed the isolation probe (exit 0). Receipts:
+  `.local/state/atlas/ponytail-ssh-key-suite-20261102/r2/`, with filenames
+  `full-suite-r1.started/.log/.exit` inside the separate r2 directory.
+  Started `2026-11-02T17:29:46Z`.
+  Manifest `7e8caba0dcc1acd584b3469ddb303490ce6aa99e6432f09df2c0c220369ec4b9`;
+  log `81fdcc84dc1d855a2c6c4cae101e2df0894f02551c382d7cbedc348cb7e8c210`.
+
+The enclosure has private HOME/all XDG/runtime/temp paths, separate namespaces,
+read-only source and system tools, no host credentials/session bus/network, and
+only synthetic keys. Failure fixtures use ordinary exits, not crash signals.
+Syntax and whitespace checks pass. This does not qualify a native distro/home
+filesystem or security labels; abrupt-stop and malicious same-UID ancestor races
+remain documented limits. Full details and final recommendations are in
+`docs/reports/2026-11-02-ssh-key-repair.md` and
+`docs/reports/2026-11-02-ssh-key-review.md`.
+
+Final report hashes: engineering
+`924c325b2b267c4b2bd6f0404987b5befd2672c16eed906a303db60bb9cc8bf2`;
+independent review
+`7c57bb58a1a299c7766ff73300af9a9df9b826b7e53ad187ad2a59ca1807a58f`.
+
+Next: make the reviewed local commit, then address GitHub CLI's
+remaining token-trace leak with its own reviewed failing-first repair. SSH key
+registration/JSON and unmanaged-health findings remain open, along with the
+other repository audit findings, native qualification, newcomer journey, full
+gstack release review and final Cloudflare audit. The overall goal stays active.
 
 **Completed validation: SSH pinned-file writer safety; key publication next.**
 Previous goal turn was **progress**: pin design and failing regressions were
@@ -61,7 +132,7 @@ run is needed. No VM or acquisition process is live.
 GREEN log SHA-256:
 `21757f1174869f66c45b5dba931956f6556e4013054df5f433535afb1c01cafc`.
 Final evidence reports passed independent result review and root final review;
-the seven-file local checkpoint is ready:
+the seven-file local checkpoint is `92df6f7`:
 `docs/reports/2026-11-02-ssh-pin-repair.md` and
 `docs/reports/2026-11-02-ssh-pin-review.md`.
 Receipts are under
@@ -70,13 +141,11 @@ Receipts are under
 `e683ce55eafbf67473b346af772a53a25629c13b482adf35e3f2e23f60996fb1`.
 RED log SHA-256:
 `9266fcef0d0629df53491fd19552bf8a4661790ee00d18da5ed6f134d243952d`.
-Part B's same-filesystem exclusive key publication is designed for the next
-checkpoint. Preliminary independent design review found the approach sound but
-requires actual check→install coverage for private-only keys and safe handling
-of cleanup failure after complete publication. Its test matrix still needs
-root approval before failing regressions; no Part B implementation has begun.
-Key-generation hazards remain open. Private work is under
-`.local/state/atlas/ponytail-audit-20261102/ssh-writer-fix/`.
+Part B's earlier proposal lives under
+`.local/state/atlas/ponytail-audit-20261102/ssh-writer-fix/`; the accepted refined
+matrix, actual RED evidence and current status are in the key-generation section
+above. Key-generation hazards remain open until implementation passes review
+and GREEN validation.
 
 **Completed validation: SSH live-manifest and helper-load safety.** Git/self-update
 repair committed as `f831c13`; the reviewed SSH repair committed as `2092d37`,

@@ -269,73 +269,133 @@ _ssh_gen_mode() {
 }
 
 _ssh_ensure_dot_ssh() {
+  _ssh_recovery_parents "$HOME/.ssh" 1 || {
+    log::error "unsafe SSH parent — inspect $HOME/.ssh links, ownership and permissions before retrying"; return 1;
+  }
   if [ ! -e "$HOME/.ssh" ]; then
-    mkdir -p "$HOME/.ssh" || { log::error "cannot create $HOME/.ssh"; return 1; }
-    chmod 700 "$HOME/.ssh" || { log::error "cannot secure $HOME/.ssh"; return 1; }
+    (umask 077; mkdir -p -- "$HOME/.ssh") || { log::error "cannot create $HOME/.ssh"; return 1; }
     log::info "created $HOME/.ssh (mode 700)"
   fi
   # An EXISTING ~/.ssh is user state. Never chmod it; verify reports a bad mode.
-  [ -d "$HOME/.ssh" ] || { log::error "$HOME/.ssh is not a directory"; return 1; }
+  _ssh_recovery_parents "$HOME/.ssh" 1 || {
+    log::error "SSH parents changed — inspect $HOME/.ssh before retrying"; return 1;
+  }
 }
 
-_ssh_generate() {
-  local key="$1" mode="$2" rc=0
-  _ssh_ensure_dot_ssh || return 1
+_ssh_key_destination_clear() {
+  local key="$1" path
+  _ssh_recovery_parents "${key%/*}" 1 || {
+    log::error "unsafe SSH parent — inspect ${key%/*} links, ownership and permissions before retrying"; return 1;
+  }
+  for path in "$key" "$key.pub"; do
+    if [ -e "$path" ] || [ -L "$path" ]; then
+      log::error "cannot generate: $path already exists; leaving it unchanged"
+      log::error '  fix: inspect and recover the existing identity, or deliberately move the obstruction before retrying'
+      return 1
+    fi
+  done
+  return 0
+}
 
+_ssh_report_missing_public() {
+  log::warn "$1 has no public half; Atlas leaves this external private identity unchanged"
+  log::warn "  fix: recover the matching $1.pub from backup or derive it from this private key before requesting import"
+}
+
+# Generate only inside this invocation's private stage, never at final names.
+_ssh_generate_staged() {
+  local key="$1" mode="$2" helper="${1%/*}/askpass" fp
   if [ "$mode" = "empty" ]; then
     log::warn "generating an UNENCRYPTED private key: ATLAS_SSH_ALLOW_EMPTY_PASSPHRASE=1"
     log::warn "  anyone who reads $key becomes you. This is your explicit choice."
     ssh-keygen -t ed25519 -f "$key" -N '' -C "$(_ssh_comment)" -q </dev/null \
       || { log::error "ssh-keygen failed"; return 1; }
-    log::info "generated $key (unencrypted)"
-    return 0
+  else
+    # The helper contains only resolver code. The passphrase travels on stdout,
+    # never in argv, a shell variable or a file, including under caller xtrace.
+    {
+      printf '#!/usr/bin/env bash\n'
+      printf 'set -uo pipefail\n'
+      printf 'source "$ATLAS_ROOT/internal/log.sh"\n'
+      printf 'source "$ATLAS_ROOT/internal/env.sh"\n'
+      printf 'env::get_secret ATLAS_SSH_KEY_PASSPHRASE\n'
+    } > "$helper" || { log::error "cannot write the askpass helper"; return 1; }
+    chmod 700 "$helper" || return 1
+    # Mark for the child without expanding the secret under xtrace.
+    export ATLAS_SSH_KEY_PASSPHRASE 2>/dev/null || true
+    env -u DISPLAY \
+        ATLAS_ROOT="$ATLAS_ROOT" ATLAS_CONFIG_HOME="$ATLAS_CONFIG_HOME" \
+        SSH_ASKPASS="$helper" SSH_ASKPASS_REQUIRE=force \
+        ssh-keygen -t ed25519 -f "$key" -C "$(_ssh_comment)" -q </dev/null || {
+      log::error 'ssh-keygen failed; check SSH_ASKPASS support and the configured passphrase'; return 1;
+    }
   fi
+  if [ -L "$key" ] || [ ! -f "$key" ] || [ ! -s "$key" ] || \
+     [ -L "$key.pub" ] || [ ! -f "$key.pub" ] || [ ! -s "$key.pub" ]; then
+    log::error 'ssh-keygen did not produce a complete regular pair; no identity published'; return 1
+  fi
+  fp=$(_ssh_fp_of_pub "$key.pub") && [ -n "$fp" ] || {
+    log::error 'cannot validate the generated public key; no identity published'; return 1;
+  }
+  chmod 600 -- "$key" && chmod 644 -- "$key.pub" || {
+    log::error 'cannot secure the staged key pair; no identity published'; return 1;
+  }
+  # A successful keygen can ignore askpass and silently emit an unencrypted key.
+  if [ "$mode" = pass ] && ssh-keygen -y -f "$key" -P '' >/dev/null 2>&1; then
+    log::error 'refusing to keep the key: ssh-keygen ignored SSH_ASKPASS and produced a key with no passphrase'; return 1
+  fi
+  return 0
+}
 
-  # Encrypted. `ssh-keygen -N <pass>` would put the secret in argv (world-readable
-  # in /proc), so the passphrase is delivered on the askpass helper's STDOUT.
-  # The helper holds no secret: it execs the resolver.
-  _ssh_mktemp_dir || return 1
-  local helper="$_SSH_TMP/askpass"
-  {
-    printf '#!/usr/bin/env bash\n'
-    printf 'set -uo pipefail\n'
-    printf 'source "$ATLAS_ROOT/internal/log.sh"\n'
-    printf 'source "$ATLAS_ROOT/internal/env.sh"\n'
-    printf 'env::get_secret ATLAS_SSH_KEY_PASSPHRASE\n'
-  } > "$helper" || { log::error "cannot write the askpass helper"; return 1; }
-  chmod 700 "$helper" || return 1
-
-  # `export NAME` (no value) marks it for the child without ever expanding it —
-  # `[ -n "$NAME" ]` would trace the value under `set -x`.
-  export ATLAS_SSH_KEY_PASSPHRASE 2>/dev/null || true
-
-  log::info "generating an ed25519 key at $key"
-  env -u DISPLAY \
-      ATLAS_ROOT="$ATLAS_ROOT" ATLAS_CONFIG_HOME="$ATLAS_CONFIG_HOME" \
-      SSH_ASKPASS="$helper" SSH_ASKPASS_REQUIRE=force \
-      ssh-keygen -t ed25519 -f "$key" -C "$(_ssh_comment)" -q </dev/null || rc=1
-
-  # The helper is finished with — remove it now, not at subshell exit. It holds no
-  # secret, but leaving temp dirs around during a long run is untidy (§5.1: the
-  # trap is a backstop, explicit cleanup is the rule).
-  rm -rf -- "$_SSH_TMP"
-
-  if [ "$rc" -ne 0 ]; then
-    log::error "ssh-keygen failed"
-    log::error "  why: it may have declined SSH_ASKPASS, or the passphrase was unreadable"
-    rm -f "$key" "$key.pub"
+_ssh_publish_generated() {
+  local staged="$1" key="$2" expected actual suffix
+  _ssh_key_destination_clear "$key" || return 1
+  # Exclusive same-filesystem links reserve each name; never overwrite/fallback.
+  ln -T -- "$staged" "$key" || {
+    log::error "cannot reserve $key; inspect existing paths and home-filesystem hardlink support before retrying"; return 1;
+  }
+  if ! _ssh_recovery_parents "${key%/*}" 1 || ! ln -T -- "$staged.pub" "$key.pub"; then
+    log::error "cannot publish $key.pub; inspecting this attempt's private reservation for rollback"
+    if [ ! -L "$key" ] && [ -f "$key" ] && \
+       expected=$(_ssh_writer_identity "$staged") && actual=$(_ssh_writer_identity "$key") && [ "$expected" = "$actual" ]; then
+      rm -- "$key" && [ ! -e "$key" ] && [ ! -L "$key" ] || {
+        log::error "rollback incomplete: $key remains unclaimed; inspect it before retrying"; return 1;
+      }
+    else
+      log::error "rollback incomplete: $key changed; preserving it for manual inspection"
+    fi
     return 1
   fi
+  for suffix in '' .pub; do
+    [ ! -L "$key$suffix" ] && [ -f "$key$suffix" ] && \
+      expected=$(_ssh_writer_identity "$staged$suffix") && actual=$(_ssh_writer_identity "$key$suffix") && [ "$expected" = "$actual" ] || {
+      log::error "published key names changed; leaving them unclaimed for inspection: $key"; return 1;
+    }
+  done
+  return 0
+}
 
-  # §4.5: `ssh-keygen` without -N and without a working askpass produces an
-  # UNENCRYPTED key and exits 0. Never trust its exit code — assert the property.
-  if ssh-keygen -y -f "$key" -P '' >/dev/null 2>&1; then
-    log::error "refusing to keep the key: it has no passphrase"
-    log::error "  why: ssh-keygen ignored SSH_ASKPASS, so the key was generated unencrypted"
-    rm -f "$key" "$key.pub"
+_ssh_generate() {
+  local key="$1" mode="$2" stage rc=0 published=0
+  _ssh_key_destination_clear "$key" || return 1
+  _ssh_ensure_dot_ssh || return 1
+  stage=$(umask 077; mktemp -d "$HOME/.ssh/.atlas-key.XXXXXX") || {
+    log::error 'cannot stage a key inside ~/.ssh; check permissions and free space'; return 1;
+  }
+  _ssh_track "$stage"
+  if _ssh_generate_staged "$stage/key" "$mode" && _ssh_publish_generated "$stage/key" "$key"; then
+    published=1
+  else rc=1; fi
+  if ! _ssh_remove_stage "$stage"; then
+    log::error "key staging cleanup failed; inspect and remove $stage"
+    if [ "$published" = 1 ]; then
+      log::error "the complete pair at $key remains unclaimed; clean staging before explicitly importing it"
+    fi
     return 1
   fi
-  log::info "generated $key (encrypted)"
+  [ "$rc" = 0 ] || return 1
+  log::info "generated $key"
+  return 0
 }
 
 _ssh_record_key() {              # <origin> <abs-path>
@@ -608,19 +668,31 @@ module::install() {
       fi ;;
     pass|empty)
       if [ -e "$key" ]; then
+        if [ -L "$key" ] || [ ! -f "$key" ] || [ -L "$key.pub" ] || \
+           { [ -e "$key.pub" ] && [ ! -f "$key.pub" ]; }; then
+          log::error "cannot generate over unsafe existing key paths: $key and $key.pub"
+          log::error '  fix: inspect and recover the existing identity, or deliberately move the obstruction before retrying'
+          return 1
+        fi
         local claimed=0 i
         for ((i = 0; i < ${#_SSH_K_PATH[@]}; i++)); do
           [ "${_SSH_K_PATH[$i]}" = "$(_ssh_rel "$key")" ] && claimed=1
         done
         if [ "$claimed" -eq 0 ]; then
           log::warn "$key already exists and Atlas does not own it — not overwriting it"
-          log::warn "  fix: import it with ATLAS_SSH_IMPORT_KEY=$key, or move it aside"
+          if [ ! -e "$key.pub" ]; then
+            _ssh_report_missing_public "$key"
+          else log::warn "  fix: import it with ATLAS_SSH_IMPORT_KEY=$key, or move it aside"; fi
         fi
       elif [ "${#_SSH_K_PATH[@]}" -gt 0 ]; then
         log::info "Atlas already owns a key — not generating another"
       else
         _ssh_generate "$key" "$gm" || return 1
-        _ssh_record_key generated "$key" || return 1
+        _ssh_record_key generated "$key" || {
+          log::error "the complete pair at $key remains unclaimed: Atlas could not record ownership"
+          log::error "  fix: inspect the pair and manifest, then run ATLAS_SSH_IMPORT_KEY=$key atlasctl install core/ssh"
+          return 1
+        }
         _ssh_manifest_load || return 1
       fi ;;
   esac
@@ -683,7 +755,9 @@ module::verify() {
     local gm; gm="$(_ssh_gen_mode)"
     if [ "$gm" != "none" ] && [ -e "$(_ssh_default_key)" ]; then
       log::warn "  a passphrase is set, but $(_ssh_default_key) exists and Atlas does not own it"
-      log::warn "  fix: ATLAS_SSH_IMPORT_KEY=$(_ssh_default_key) atlas install core/ssh"
+      if [ -f "$(_ssh_default_key).pub" ] && [ ! -L "$(_ssh_default_key).pub" ]; then
+        log::warn "  fix: ATLAS_SSH_IMPORT_KEY=$(_ssh_default_key) atlas install core/ssh"
+      fi
     fi
   fi
 
@@ -698,6 +772,9 @@ module::verify() {
     [ "$owned" -eq 1 ] && continue
     if [ -r "$f.pub" ]; then fp="$(_ssh_fp_of_pub "$f.pub")"; else fp="(no public half)"; fi
     log::info "external key (Atlas does not manage it): $fp  $f"
+    if [ ! -L "$f" ] && [ ! -e "$f.pub" ] && [ ! -L "$f.pub" ]; then
+      _ssh_report_missing_public "$f"
+    fi
   done
 
   for ((i = 0; i < n; i++)); do

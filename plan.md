@@ -39,8 +39,16 @@ Current execution (2026-11-02):
   reviews passed for local checkpoint `2092d37`. The shared SSH pin writer
   passed independent source review and the isolated full suite **2,097/0** after
   13 intended RED failures (107 other assertions passed). Final independent
-  evidence and root reviews passed for its local checkpoint. Key-generation publication remains the next
-  separate required repair. Close these findings in
+  evidence and root reviews passed for local checkpoint `92df6f7`.
+  Key-generation publication passed connected source review and the final isolated
+  full suite **2,136/0**, including 39 new assertions. The first suite's **2,135/1**
+  exposed a fixture classifier that prevented its link-failure injection. Its
+  surgical correction passed independent review; corrected RED reproduced 35
+  expected failures with four passing controls before final GREEN. Both failed
+  and successful receipts are preserved. Final independent evidence reconciliation
+  and root review pass; the meaningful local checkpoint is ready. This closes the
+  scoped writer finding 2 together with the pin repair, not the other SSH findings.
+  Close these findings in
   separate focused changes, one module at a time, with failing regressions,
   independent `ponytail-review`, appropriate isolated validation and meaningful
   local commits. Continue with GitHub CLI secrets and desktop data-loss/recovery
