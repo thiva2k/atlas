@@ -16,7 +16,7 @@ Do not claim that Atlas installs Linux itself or automatically migrates Windows
 data. Desktop/session validation must use an appropriate real system; headless
 container results qualify only the behavior they exercise.
 
-Current execution (2026-11-02):
+Current execution (2026-11-03):
 
 - The user explicitly requires `ponytail-review` and `ponytail-audit` for all
   code. The repository-wide source audit is complete, with 20 consolidated
@@ -46,9 +46,16 @@ Current execution (2026-11-02):
   surgical correction passed independent review; corrected RED reproduced 35
   expected failures with four passing controls before final GREEN. Both failed
   and successful receipts are preserved. Final independent evidence reconciliation
-  and root review pass; the meaningful local checkpoint is ready. This closes the
+  and root review pass; the local checkpoint is `dfae291`. This closes the
   scoped writer finding 2 together with the pin repair, not the other SSH findings.
-  Close these findings in
+  GitHub CLI's remaining token-trace leak has root/independent design approval;
+  isolated RED reproduced the ten predicted leaks with 101 passing assertions.
+  The scoped helper guard passed independent source review and the full suite
+  **2,178/0**, including 42 new assertions. Final independent evidence and root
+  reviews pass; the local checkpoint is ready. Combined with `f831c13`, it closes
+  recorded trace finding 1.
+  Prioritize desktop/wallpapers data preservation/recovery next, with a reviewed
+  module-local matrix before tests/code. Close remaining findings in
   separate focused changes, one module at a time, with failing regressions,
   independent `ponytail-review`, appropriate isolated validation and meaningful
   local commits. Continue with GitHub CLI secrets and desktop data-loss/recovery

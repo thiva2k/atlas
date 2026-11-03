@@ -20,12 +20,15 @@ set -euo pipefail
 HOME="$(mktemp -d)"; export HOME
 export XDG_CONFIG_HOME="$HOME/.config" XDG_DATA_HOME="$HOME/.local/share"
 export XDG_STATE_HOME="$HOME/.local/state" XDG_CACHE_HOME="$HOME/.cache"
-export XDG_RUNTIME_DIR="$HOME/runtime"
+export XDG_RUNTIME_DIR="$HOME/runtime" GNUPGHOME="$HOME/.gnupg"
+unset DBUS_SESSION_BUS_ADDRESS DBUS_SYSTEM_BUS_ADDRESS DISPLAY WAYLAND_DISPLAY
+unset XAUTHORITY SSH_AUTH_SOCK GPG_AGENT_INFO
 export GIT_CONFIG_GLOBAL="$HOME/.gitconfig" GIT_CONFIG_SYSTEM=/dev/null
 GH_CONFIG_DIR="$HOME/.config/gh"; export GH_CONFIG_DIR
 ATLAS_CONFIG_HOME="$HOME/.config/atlas"; export ATLAS_CONFIG_HOME
 ATLAS_STATE_DIR="$HOME/.state"; export ATLAS_STATE_DIR
-mkdir -p "$GH_CONFIG_DIR" "$ATLAS_CONFIG_HOME" "$XDG_RUNTIME_DIR"
+mkdir -p "$GH_CONFIG_DIR" "$ATLAS_CONFIG_HOME" "$ATLAS_STATE_DIR" "$XDG_RUNTIME_DIR" "$GNUPGHOME"
+chmod 700 "$XDG_RUNTIME_DIR" "$GNUPGHOME"
 unset GH_TOKEN GITHUB_TOKEN ATLAS_GH_TOKEN 2>/dev/null || true
 
 GH_ARGV_LOG="$HOME/gh.argv"; export GH_ARGV_LOG
@@ -209,6 +212,44 @@ case "$err" in
   *"$SECRET"*) _t_fail "check never leaks the token under set -x" ;;
   *) _t_ok "check never leaks the token under set -x" ;;
 esac
+
+# gh's environment-token predicate must protect both values under caller tracing.
+# Call it directly: command substitution would hide a leaked shell-option change.
+gh_trace_dir="$(mktemp -d)" || { _t_fail "create private trace capture directory"; return 1; }
+for trace_case in gh:on gh:off github:on both:on fallback:on empty:on absent:on absent:off; do
+  token_setup=''
+  expected_name=''
+  expected_rc=0
+  case "${trace_case%:*}" in
+    gh) token_setup='export GH_TOKEN=gho_TRACE_GH_SYNTHETIC'; expected_name=GH_TOKEN ;;
+    github) token_setup='export GITHUB_TOKEN=gho_TRACE_GITHUB_SYNTHETIC'; expected_name=GITHUB_TOKEN ;;
+    both) token_setup='export GH_TOKEN=gho_TRACE_GH_SYNTHETIC GITHUB_TOKEN=gho_TRACE_GITHUB_SYNTHETIC'; expected_name=GH_TOKEN ;;
+    fallback) token_setup='export GH_TOKEN= GITHUB_TOKEN=gho_TRACE_GITHUB_SYNTHETIC'; expected_name=GITHUB_TOKEN ;;
+    empty) token_setup='export GH_TOKEN= GITHUB_TOKEN='; expected_rc=1 ;;
+    absent) token_setup='unset GH_TOKEN GITHUB_TOKEN'; expected_rc=1 ;;
+  esac
+  trace_flag=+x
+  [ "${trace_case##*:}" = on ] && trace_flag=-x
+  out="$(bash -c "$PRE; $MOD; $token_setup
+set $trace_flag
+before=\"\$-\"
+if _gh_env_token_var > \"\$HOME/helper.out\"; then rc=0; else rc=\$?; fi
+if [ \"\$before\" = \"\$-\" ]; then options_changed=0; else options_changed=1; fi
+set +x
+cat \"\$HOME/helper.out\" || exit 99
+printf '%s:%s' \"\$rc\" \"\$options_changed\"
+" 2>"$gh_trace_dir/stderr")"
+  expected="${expected_rc}:0"
+  [ -z "$expected_name" ] || expected="$expected_name
+$expected"
+  assert_eq "env token helper $trace_case: name, status and caller options" "$out" "$expected"
+  err="$(cat "$gh_trace_dir/stderr")" || { _t_fail "read private trace capture"; return 1; }
+  case "$out$err" in
+    *gho_TRACE_GH_SYNTHETIC*|*gho_TRACE_GITHUB_SYNTHETIC*) _t_fail "env token helper $trace_case: no secret in output or trace" ;;
+    *) _t_ok "env token helper $trace_case: no secret in output or trace" ;;
+  esac
+done
+rm -rf -- "$gh_trace_dir"
 
 # Token supplied from atlas.env (mode 600).
 out="$(bash -c "$PRE; GH_PRESENT=1
@@ -502,6 +543,46 @@ assert_contains "runner: status reports installed" "$out" "installed"
 out="$(bash -c "$PRE; $RUNNER
 runner::run status development/github-cli" 2>&1)"
 assert_contains "runner: status reports not installed" "$out" "not installed"
+
+# Cover both name-only consumers through the real runner dispatch. An absent gh
+# forces install through _gh_authenticate; a present env-authenticated gh skips it.
+for token_name in GH_TOKEN GITHUB_TOKEN; do
+  for verb in install verify doctor; do
+    setup='GH_PRESENT=0'
+    if [ "$verb" != install ]; then
+      setup='GH_PRESENT=1; runner::run install core/git >/dev/null 2>&1 || exit $?'
+    fi
+    out="$(bash -c "$PRE; $RUNNER; $setup
+export $token_name=gho_TRACE_RUNNER_SYNTHETIC
+set -x
+if runner::run $verb development/github-cli; then rc=0; else rc=\$?; fi
+: gh-trace-after-runner
+set +x
+sed 's/^/GH_ARGV /' \"\$GH_ARGV_LOG\" || exit 99
+find \"\$ATLAS_STATE_DIR\" -type f -exec cat {} + || exit 99
+exit \"\$rc\"
+" 2>&1)"; rc=$?
+    assert_eq "runner $verb with $token_name under xtrace succeeds" "$rc" "0"
+    case "$out" in
+      *"from \$$token_name"*ephemeral*) _t_ok "runner $verb reports $token_name as ephemeral auth" ;;
+      *) _t_fail "runner $verb reports $token_name as ephemeral auth" ;;
+    esac
+    case "$out" in
+      *gho_TRACE_RUNNER_SYNTHETIC*) _t_fail "runner $verb with $token_name: no secret in output, trace, argv or Atlas state" ;;
+      *) _t_ok "runner $verb with $token_name: no secret in output, trace, argv or Atlas state" ;;
+    esac
+    case "$out" in
+      *'+ : gh-trace-after-runner'*) _t_ok "runner $verb with $token_name leaves caller tracing active" ;;
+      *) _t_fail "runner $verb with $token_name leaves caller tracing active" ;;
+    esac
+    if [ "$verb" = install ]; then
+      case "$out" in
+        *'GH_ARGV auth login'*) _t_fail "runner install with $token_name does not log in again" ;;
+        *) _t_ok "runner install with $token_name does not log in again" ;;
+      esac
+    fi
+  done
+done
 
 # The real $HOME was never a target: prove the module reads GH_CONFIG_DIR.
 out="$(bash -c "$PRE; $RUNNER; GH_PRESENT=1; export ATLAS_GH_TOKEN='$SECRET'

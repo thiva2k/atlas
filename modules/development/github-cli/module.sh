@@ -16,6 +16,8 @@ MODULE_DEPENDS=("core/git")
 # deferred to, never overridden.
 # Prints the variable's NAME, never its value. Returns 1 when neither is set.
 _gh_env_token_var() {
+  # Inspect secrets without tracing their values; restore caller options on return.
+  local -; set +x
   if [ -n "${GH_TOKEN:-}" ]; then printf 'GH_TOKEN\n'; return 0; fi
   if [ -n "${GITHUB_TOKEN:-}" ]; then printf 'GITHUB_TOKEN\n'; return 0; fi
   return 1

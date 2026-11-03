@@ -1,12 +1,13 @@
 # Atlas work progress
 
-Updated 2026-11-02. Current handoff for work on `feat/hyprland-source-build`.
+Updated 2026-11-03. Current handoff for work on `feat/hyprland-source-build`.
 Local checkpoints `0fa5368` (CI/security), `1330832` (backup recovery and
 portability foundations), `780fb4d` (tracking/fixture closeout) and `0bf9c92`
 (Ubuntu prerequisite evidence and cache tooling reviews), plus `40cc5fa`
 (whole-code Ponytail audit and native request discovery) and `f831c13`
 (Git/self-update credential-trace repair) and `2092d37` (SSH live-manifest and
-helper-load safety) and `92df6f7` (SSH pinned-file publication) are committed;
+helper-load safety), `92df6f7` (SSH pinned-file publication) and `dfae291`
+(SSH generated-identity publication) are committed;
 no push has been performed.
 Preserve the user's preexisting dirty
 `.superpowers/sdd/` files and other unrelated changes. Only synthetic fixture
@@ -16,7 +17,63 @@ independent review.
 
 ## Active goal and current checkpoint
 
-**Current checkpoint: SSH key generation/publication passes full validation.**
+**Current checkpoint: GitHub CLI token-trace repair passes validation.**
+Previous goal turn was **progress**: SSH publication repair committed as
+`dfae291` after independent review and 2,136/0 isolated full-suite validation.
+This turn repairs the remaining GH_TOKEN/GITHUB_TOKEN trace path in audit
+finding 1. The helper scopes shell options and disables tracing before either
+secret expansion, preserving name-only output, precedence, status and caller
+options. Production adds only a comment and guard; README names all protected
+variables. No authentication, ownership, engine or platform-support change.
+
+Author `/root/gh_trace_author`, reviewer `/root/gh_trace_reviewer` and preparer
+`/root/gh_trace_enclosure` completed their scoped work. Root and independent
+connected Ponytail/source/evidence reviews pass; relevant gstack checklist and
+Karpathy guidance were applied. Reports are ready for a meaningful local commit:
+`docs/reports/2026-11-03-gh-trace-repair.md` and
+`docs/reports/2026-11-03-gh-trace-review.md`. No test, VM or acquisition process
+is live. Preserve unrelated `.superpowers/sdd/` edits; publication remains
+pending the user's milestone review.
+
+- Approved matrix: `353d967763ccaa61f949ef1122925234dd4536e5d8af5ad968e697a8d517837b`.
+  Adds 42 assertions: eight direct helper states and six actual runner
+  install/verify/doctor cases. Direct calls observe shell options in the same
+  shell; install starts with mocked gh absent to reach authentication. Review
+  required checked capture creation/reads and argv/state collection so missing
+  evidence cannot pass. No production edits preceded accepted RED.
+- Frozen tests: `3137a9f919dc7026864e4b31befd4b8d53a1aa7918bd60dc7dc835d43420b478`.
+  Production: `08112c9e52d00a57b89af9606bd94b69b195a0b594a8eafa026efb36fd65bd8a`.
+  README: `074502ffd33eb13f0a481a88338c5f74f5c12e22f3240b8cda002bd6fac5bf3c`.
+- RED, exec `14954`, terminal 1: **101 passed, ten expected containment failures**
+  (four direct-helper, six runner), with all other assertions passing. Old module
+  `dfe01c6d...` and frozen tests were used. Probe exit 0; 378 files. Private receipts:
+  `.local/state/atlas/ponytail-audit-20261103/gh-trace-fix/red-r1/`.
+  Manifest `ebe24169834548578bef8d1f4aab3ee8246152288185b0d707dd97f08064bb6a`;
+  log `ec0f55ae6607fba1ef40377fe0950b66112f5edd6a5481f6a70e00c10a04993f`.
+- Full GREEN, exec `45520`, terminal **0: 2,178 passed, zero failed**, including
+  all 111 GitHub CLI assertions (42 new). No redundant focused GREEN. Probe exit
+  0; 380 files. Private receipts:
+  `.local/state/atlas/ponytail-gh-trace-suite-20261103/`, as
+  `full-suite-r1.started/.log/.exit`; start `2026-11-03T06:33:52Z`.
+  Manifest `399879e1b2a7124fbbbdf143c07029c667e2ecd632e848ff2bda4efc35590711`;
+  log `da6b82aadbc205476f0222ddadc713c07a6605d4fc36c07d2401738eed06835f`.
+
+Source, test and manifest bindings were independently reconciled. Syntax and
+whitespace checks pass. Validation uses private HOME/all XDG/GPG/runtime/temp
+paths and separate namespaces with no operator credentials, desktop/session bus
+or network access. GitHub and package calls are mocked; only synthetic tokens
+are used. No crash-signal fixtures. This does not qualify a distro/module tuple
+or prove real gh authentication. No raw validation artifacts enter the commit.
+
+Combined with `f831c13`, this completes all three trace paths recorded in finding
+1. SSH writer finding 2 is closed by `92df6f7`/`dfae291`; findings 3 and 15 by
+`2092d37`. Other audit findings, including unmanaged health (20), remain open.
+Next: complete the local checkpoint, then review a desktop/wallpapers test matrix
+for data preservation and recovery before code. Native qualification, newcomer
+journey, full gstack release review and final Cloudflare audit remain required;
+the overall cross-distro goal stays active.
+
+**Completed checkpoint: SSH key generation/publication (`dfae291`).**
 Part B of audit finding 2 now uses private same-filesystem staging, exclusive
 publication, rollback bound to this invocation's staged inode, and checked
 cleanup. A complete published pair survives cleanup/recording failure unclaimed.
@@ -26,7 +83,7 @@ format, pin writer or global cleanup redesign is included.
 
 Root and independent connected Ponytail source reviews pass; the scoped gstack
 checklist was applied, not the full release workflow. Final independent evidence
-reconciliation and root review pass; the seven-file local checkpoint is ready.
+reconciliation and root review pass; the seven-file local checkpoint is `dfae291`.
 Author:
 `/root/ssh_pin_author`; reviewer: `/root/ssh_pin_reviewer`; enclosure preparer:
 `/root/ssh_pin_enclosure`. Root alone operated workloads. No test, VM or
@@ -81,7 +138,7 @@ Final report hashes: engineering
 independent review
 `7c57bb58a1a299c7766ff73300af9a9df9b826b7e53ad187ad2a59ca1807a58f`.
 
-Next: make the reviewed local commit, then address GitHub CLI's
+Next: address GitHub CLI's
 remaining token-trace leak with its own reviewed failing-first repair. SSH key
 registration/JSON and unmanaged-health findings remain open, along with the
 other repository audit findings, native qualification, newcomer journey, full

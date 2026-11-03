@@ -69,6 +69,8 @@ written to disk.
 - never writes it to a file Atlas owns, and never to this repo
 - never prints it — not in a log line, not in an error, not under `set -x`
 
+This protection covers `ATLAS_GH_TOKEN`, `GH_TOKEN`, and `GITHUB_TOKEN`.
+
 A token that `gh` rejects **fails** the install, loudly. `gh` validates over the
 network, so a bad token and an unreachable GitHub look identical; Atlas would
 rather stop than report a workstation as provisioned when its GitHub access is not.
