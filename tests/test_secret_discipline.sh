@@ -85,10 +85,12 @@ assert_eq "atlas.env is gitignored at the repo root" "$?" "0"
 assert_eq "atlas.env is gitignored in a subdirectory" "$?" "0"
 
 # …and the new ignore patterns must not shadow a file the repo actually tracks.
-shadowed="$( cd "$ATLAS_ROOT" && git ls-files | while IFS= read -r f; do
-  git check-ignore -q "$f" && printf '%s\n' "$f"
-done )"
-assert_eq "no tracked file is shadowed by .gitignore" "$shadowed" ""
+# Select indexed ignored files directly: check-ignore normally skips them.
+if shadowed="$(cd "$ATLAS_ROOT" && git ls-files --cached --ignored --exclude-standard)"; then
+  assert_eq "no tracked file is shadowed by .gitignore" "$shadowed" ""
+else
+  _t_fail "Git could not check tracked files against ignore rules"
+fi
 
 # ---------------------------------------------------------------------------
 # RFC-0004 additions. Each rule below was learned by probing, and each is

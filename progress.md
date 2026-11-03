@@ -18,14 +18,28 @@ independent review.
 
 ## Active goal and current checkpoint
 
-**Current independent work: inventory candidate passes 21/21 filesystem tests.**
+CI infrastructure audit repair passed the full isolated suite: **2,275 passed,
+zero failures**, including all 28 new regression assertions. Reviewed tests first
+reproduced 10 passing controls and 18 expected RED failures. Root and independent
+connected source review and final evidence reconciliation accepted the two-file
+fix. The reviewed local checkpoint follows final staging checks. Reports: `docs/reports/2026-11-03-ci-git-repair.md`
+and `docs/reports/2026-11-03-ci-git-review.md`. Private evidence:
+`.local/state/atlas/ponytail-ci-fix-20261103/`; GREEN session `66119` is terminal
+(exit 0, tool chunk `880451`), log SHA-256
+`b4568d6362b466d4a2ca53e1cb1ea00384b3f117dba4933c4208cafde5b03610`.
+No workload is live. The unrelated local ignore rule matching 51 historical
+tracked files is preserved and excluded from the isolated snapshot; live-checkout
+ignore cleanliness and hosted Actions execution are not claimed. RFC-0040 remains
+pending, native qualification is held, and nothing is pushed.
+
+**Previous checkpoint: inventory candidate passes 21/21 filesystem tests.**
 The previous goal turn was progress: reviewed Proposed RFC-0040 and its matrix
 were committed as `9cc873e`. Maintainer approval is still pending. This turn
 made progress on the separate private validation-tooling audit finding: tests
 reproduced omitted subtrees, the v3 candidate passed fresh connected source review,
 and all 21 isolated filesystem methods passed. Final independent evidence
 reconciliation and root review accepted this scoped candidate and its results;
-the local documentation commit is next.
+Documentation checkpoint `bdfc080` is committed locally as `thiva2k`; nothing was pushed.
 
 Artifacts are under `.local/state/atlas/ponytail-inventory-fix-20261103/`:
 
@@ -48,15 +62,15 @@ Artifacts are under `.local/state/atlas/ponytail-inventory-fix-20261103/`:
 
 Reports: `docs/reports/2026-11-03-inventory-completeness-repair.md` and
 `docs/reports/2026-11-03-inventory-completeness-review.md`. The private
-candidate/tests/evidence remain ignored and excluded from the forthcoming local
-documentation checkpoint. No production module changed and no broad Atlas suite
+candidate/tests/evidence remain ignored and excluded from the local documentation
+checkpoint. No production module changed and no broad Atlas suite
 was rerun for this filesystem helper. All workloads are terminal; no VM, network,
 desktop or test process is live. Nothing was pushed. Future native use still
 requires reviewed v3 adapter/helper/pin integration and new complete prerequisite
 evidence; old unchanged-state claims are not upgraded by these synthetic results.
 Native qualification and the broader milestone remain open.
 
-**Current work: RFC-0040 reviewed, awaiting maintainer approval.**
+**Pending decision: RFC-0040 reviewed, awaiting maintainer approval.**
 The previous goal turn was progress: wallpaper safety repair was committed as
 `ff745cb` after accepted RED, full-suite and native evidence. This turn is progress:
 the required coexistence contract and matrix are proposed, and independent/root

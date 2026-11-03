@@ -18,13 +18,27 @@ container results qualify only the behavior they exercise.
 
 Current execution (2026-11-03):
 
+CI infrastructure audit repair passed the full isolated suite: **2,275 passed,
+zero failures**, including all 28 new regression assertions. Reviewed tests first
+reproduced 10 passing controls and 18 expected RED failures. Root and independent
+connected source review and final evidence reconciliation accepted the two-file
+fix. The reviewed local checkpoint follows final staging checks. Reports: `docs/reports/2026-11-03-ci-git-repair.md`
+and `docs/reports/2026-11-03-ci-git-review.md`. Private evidence:
+`.local/state/atlas/ponytail-ci-fix-20261103/`; GREEN session `66119` is terminal
+(exit 0, tool chunk `880451`), log SHA-256
+`b4568d6362b466d4a2ca53e1cb1ea00384b3f117dba4933c4208cafde5b03610`.
+No workload is live. The unrelated local ignore rule matching 51 historical
+tracked files is preserved and excluded from the isolated snapshot; live-checkout
+ignore cleanliness and hosted Actions execution are not claimed. RFC-0040 remains
+pending, native qualification is held, and nothing is pushed.
+
 - RFC-0040 remains Proposed awaiting maintainer approval after reviewed checkpoint
   `9cc873e`. Independent inventory work reproduced the scoped omissions in RED
   (21 methods, 10 passing/11 failing methods, 12 failure events), then the small
   v3 collector correction passed fresh source review and **21/21 isolated
   filesystem methods**. Native-command/forbidden-attempt counters were zero.
   Final independent evidence reconciliation and root review accepted the scoped
-  candidate; a local documentation commit is next. See
+  candidate; documentation checkpoint `bdfc080` is committed locally as `thiva2k`. See
   `docs/reports/2026-11-03-inventory-completeness-repair.md` and its independent
   `2026-11-03-inventory-completeness-review.md`.
   Frozen v2 sources/pins/receipts remain unchanged; the tested candidate, tests and

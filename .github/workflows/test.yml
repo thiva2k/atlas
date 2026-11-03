@@ -15,6 +15,8 @@ jobs:
     steps:
       - name: Check out repository
         uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
 
       - name: Syntax check entrypoints
         run: |
@@ -26,7 +28,35 @@ jobs:
           find internal modules tests -name "*.sh" -exec bash -c 'for file do bash -n "$file" || exit; done' bash {} +
 
       - name: Whitespace check
-        run: git diff --check
+        shell: bash
+        env:
+          CI_EVENT_NAME: ${{ github.event_name }}
+          CI_PR_BASE: ${{ github.event.pull_request.base.sha }}
+          CI_PR_HEAD: ${{ github.event.pull_request.head.sha }}
+          CI_PUSH_BEFORE: ${{ github.event.before }}
+          CI_PUSH_HEAD: ${{ github.event.after }}
+        run: |
+          set -euo pipefail
+          case "$CI_EVENT_NAME" in
+            pull_request) base="$CI_PR_BASE"; head="$CI_PR_HEAD" ;;
+            push) base="$CI_PUSH_BEFORE"; head="$CI_PUSH_HEAD" ;;
+            *) printf 'Unsupported whitespace-check event: %s\n' "$CI_EVENT_NAME" >&2; exit 1 ;;
+          esac
+          if [[ ! "$base" =~ ^[0-9a-f]{40}$ || ! "$head" =~ ^[0-9a-f]{40}$ ]]; then
+            printf 'Whitespace check requires explicit base and head commit IDs.\n' >&2
+            exit 1
+          fi
+          git cat-file -e "$head^{commit}"
+          if [[ "$CI_EVENT_NAME" == push && "$base" == 0000000000000000000000000000000000000000 ]]; then
+            # A new branch has no previous tip: conservatively check its full tree.
+            base=$(git hash-object -t tree -w --stdin </dev/null)
+          else
+            git cat-file -e "$base^{commit}"
+            if [[ "$CI_EVENT_NAME" == pull_request ]]; then
+              base=$(git merge-base "$base" "$head")
+            fi
+          fi
+          git diff --check "$base" "$head" --
 
       - name: Run test suite
         run: bash tests/run.sh
