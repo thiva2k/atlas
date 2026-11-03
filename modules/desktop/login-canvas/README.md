@@ -39,6 +39,24 @@ sudo atlas deactivate desktop/login-canvas
 restores the prior plugin/image exactly (or removes the keys if neither was
 set before Atlas).
 
+## Reading settings safely
+
+Activation requires a healthy installed Atlas image. If its source or installed
+copy is missing, unreadable, linked or changed, repair the installation before
+activating. Deactivation does not require the installed image to remain present.
+
+Both actions check access to the greeter configuration using the same privilege
+as the settings reader. A missing config file is valid; an unreadable file,
+inaccessible parent, dangling link or non-regular target is refused. A readable
+config symlink remains supported. Failed reads leave settings and activation
+state unchanged.
+
+The existing restore record accepts nonempty single-line values. Empty values,
+carriage returns, line breaks and the literal reserved value
+`__ATLAS_ABSENT__` are refused before writes. Ordinary spaces, equals signs and
+backslashes are preserved. Keys that are genuinely absent are still recorded
+and removed again on deactivation.
+
 ## Safety
 
 The greeter wallpaper is purely cosmetic and read by a separate process from

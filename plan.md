@@ -18,11 +18,46 @@ container results qualify only the behavior they exercise.
 
 Current execution (2026-11-03):
 
+Login-canvas Phase A is implemented and independently reviewed. The previous
+turn committed CI repair `848297b` with 2,275/0 tests. This turn reproduced
+login-canvas read/asset failures in RED (**61 pass / 77 fail**, 138 assertions),
+then added checked configuration access/capture and healthy-asset preconditions.
+The schema and privileged-copy ownership/recovery behavior remain unchanged.
+
+The exact reviewed module `b9c48f1f` and source manifest `d7778a57` passed native
+KConfig replay **35/35**, using `kf6-kconfig 6.31.0-1.fc44` only on private files.
+Native session `51080` is terminal, exit 0, chunk `cc69ae`; probe was 0 (`e4a658`).
+Native log SHA-256: `423fd347f84a8604e9928c97217fd1ae47c4a1698f675185b6e7ae07c802a460`.
+This is not live greeter, real privileged deployment or distro qualification.
+
+Full isolated suite passed **2,369/0**, including all 138 login-canvas assertions
+(94 new and 44 existing). Session `13321` is terminal, exit 0 (`283182`); probe
+passed (`8d0715`). Full-suite log SHA-256:
+`21b41a915fb3a0643346f1448a641be5efb2316d41f2cf2bcc821b0046250541`.
+All workloads are terminal. Independent evidence reconciliation and root final
+review accepted the scoped repair; the local checkpoint follows staging checks.
+No new source changes or repeated test runs are needed. After this
+checkpoint, review the Fastfetch detached-reinstall ownership finding while
+RFC-0040/0041 decisions remain pending. No milestone completion is claimed.
+RED session `61171` is terminal, exit 1 (`58c815`), log SHA-256
+`319e9eac9f37d78c557579211a3b71792ba8e95e15498820c03a593090533819`.
+
+Proposed RFC-0041 passed independent/root design review after restricting the
+privileged target to the fixed Atlas path and clarifying legacy ownership and
+recovery. Maintainer approval was requested and is pending. It is not implemented;
+audit findings 7 and 11 remain open. RFC-0040 is also still pending. No native
+qualification, acquisition, VM or desktop process is running. Nothing is pushed.
+Private design/evidence: `.local/state/atlas/ponytail-login-canvas-fix-20261103/`.
+Reports: `docs/reports/2026-11-03-login-canvas-read-safety-repair.md` and
+`docs/reports/2026-11-03-login-canvas-read-safety-review.md`.
+
 CI infrastructure audit repair passed the full isolated suite: **2,275 passed,
 zero failures**, including all 28 new regression assertions. Reviewed tests first
 reproduced 10 passing controls and 18 expected RED failures. Root and independent
 connected source review and final evidence reconciliation accepted the two-file
-fix. The reviewed local checkpoint follows final staging checks. Reports: `docs/reports/2026-11-03-ci-git-repair.md`
+fix. Local checkpoint `848297b` is committed as `thiva2k`; final staging checks
+passed and no private artifacts or unrelated changes were included. Next: continue
+the remaining production audit repairs while RFC-0040 approval is pending. Reports: `docs/reports/2026-11-03-ci-git-repair.md`
 and `docs/reports/2026-11-03-ci-git-review.md`. Private evidence:
 `.local/state/atlas/ponytail-ci-fix-20261103/`; GREEN session `66119` is terminal
 (exit 0, tool chunk `880451`), log SHA-256

@@ -71,3 +71,4 @@ shipped · `Superseded by RFC-NNNN` · `Rejected`.
 | [0038](RFC-0038-backup-verification.md) | Backup verification | Accepted |
 | [0039](RFC-0039-linux-portability.md) | Linux portability | Accepted |
 | [0040](RFC-0040-wallpapers-shared-directory.md) | Wallpapers in a shared directory | Proposed |
+| [0041](RFC-0041-login-canvas-safe-recovery.md) | Login-canvas system-copy ownership and resumable recovery | Proposed |

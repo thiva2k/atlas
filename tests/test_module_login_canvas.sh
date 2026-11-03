@@ -3,10 +3,8 @@
 
 PRE='
 set -euo pipefail
-HOME="$(mktemp -d)"; export HOME
-trap "rm -rf \"$HOME\"" EXIT
-XDG_DATA_HOME="$HOME/.local/share"; export XDG_DATA_HOME
-ATLAS_STATE_DIR="$HOME/.local/state/atlas"; export ATLAS_STATE_DIR
+source "$ATLAS_ROOT/tests/lib/login_canvas_fixture.sh"
+login_canvas_test_home || exit 1
 source "$ATLAS_ROOT/internal/error.sh"
 source "$ATLAS_ROOT/internal/log.sh"
 source "$ATLAS_ROOT/internal/os.sh"

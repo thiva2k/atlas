@@ -21,7 +21,6 @@ _LOGIN_CANVAS_MODULE_DIR="$(cd -P "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 _login_canvas_marker() { printf '%s\n' "${ATLAS_STATE_DIR:-${XDG_STATE_HOME:-$HOME/.local/state}/atlas}/installed/desktop-login-canvas"; }
 _login_canvas_asset_source() { printf '%s\n' "$_LOGIN_CANVAS_MODULE_DIR/assets/atlas-login-canvas.png"; }
 _login_canvas_asset_file() { printf '%s\n' "${XDG_DATA_HOME:-$HOME/.local/share}/backgrounds/atlas/atlas-login-canvas.png"; }
-_login_canvas_sha256() { sha256sum "$1" 2>/dev/null | awk '{print $1}'; }
 
 # --- install marker (in-place-upgrade-SAFE: marker_load validates only its own
 # structure; content drift is judged separately by _login_canvas_asset_matches,
@@ -60,7 +59,9 @@ _login_canvas_marker_write() {
 
 _login_canvas_asset_matches() {
   local dest="$(_login_canvas_asset_file)" src="$(_login_canvas_asset_source)"
-  [ -f "$dest" ] && [ ! -L "$dest" ] && [ "$(_login_canvas_sha256 "$dest")" = "$(_login_canvas_sha256 "$src")" ]
+  [ -f "$dest" ] && [ ! -L "$dest" ] && [ -r "$dest" ] \
+    && [ -f "$src" ] && [ ! -L "$src" ] && [ -r "$src" ] \
+    && cmp -s -- "$dest" "$src"
 }
 
 _login_canvas_write_asset() {
@@ -145,8 +146,52 @@ _login_canvas_atlas_path() { printf '%s\n' "$(_login_canvas_system_asset)"; }
 _login_canvas_atlas_url() { printf '%s\n' "file://$(_login_canvas_atlas_path)"; }
 _login_canvas_norm() { local v="$1"; printf '%s\n' "${v#file://}"; }
 
-_login_canvas_read_plugin() { _login_canvas_run_privileged kreadconfig6 --file "$(_login_canvas_conf_file)" --group Greeter --key WallpaperPluginId --default "$_LOGIN_CANVAS_ACT_ABSENT"; }
-_login_canvas_read_image() { _login_canvas_run_privileged kreadconfig6 --file "$(_login_canvas_conf_file)" --group Greeter --group Wallpaper --group org.kde.image --group General --key Image --default "$_LOGIN_CANVAS_ACT_ABSENT"; }
+_login_canvas_read_plugin() { _login_canvas_run_privileged kreadconfig6 --file "$(_login_canvas_conf_file)" --group Greeter --key WallpaperPluginId --default "${1:-$_LOGIN_CANVAS_ACT_ABSENT}"; }
+_login_canvas_read_image() { _login_canvas_run_privileged kreadconfig6 --file "$(_login_canvas_conf_file)" --group Greeter --group Wallpaper --group org.kde.image --group General --key Image --default "${1:-$_LOGIN_CANVAS_ACT_ABSENT}"; }
+# KConfig returns its default even for unreadable input. Check effective access
+# with the same privilege as the reader before treating a missing key as absent.
+_login_canvas_config_readable() {
+  local conf dir
+  conf="$(_login_canvas_conf_file)"; dir="$(dirname -- "$conf")" || return 1
+  while :; do
+    if ! _login_canvas_run_privileged test -d "$dir" || ! _login_canvas_run_privileged test -x "$dir"; then
+      log::error "cannot inspect greeter config through $dir; restore directory access before retrying"
+      return 1
+    fi
+    [ "$dir" != / ] || break
+    dir="$(dirname -- "$dir")" || return 1
+  done
+  if _login_canvas_run_privileged test -f "$conf" && _login_canvas_run_privileged test -r "$conf"; then return 0; fi
+  # Confirm absence positively; a failed privileged test is not evidence of it.
+  if _login_canvas_run_privileged test ! -e "$conf" && _login_canvas_run_privileged test ! -L "$conf"; then return 0; fi
+  log::error "greeter config is not a readable regular file: $conf; restore access or resolve its file type before retrying"
+  return 1
+}
+
+_login_canvas_capture_setting() {
+  local key="$1" value confirmed absent_probe=__ATLAS_LOGIN_CANVAS_CONFIRM_ABSENT__
+  # Preserve terminal value newlines until validation, removing only KConfig's
+  # own final newline. The framing byte is appended only on a successful read.
+  value="$("_login_canvas_read_$key" && printf '\034')" || {
+    log::error "failed to read greeter $key; no settings/state changed, retry after fixing the read error"; return 1;
+  }
+  value="${value%$'\034'}"; value="${value%$'\n'}"
+  case "$value" in ''|*$'\n'*|*$'\r'*)
+    log::error "greeter $key is empty or contains a line break the restore record cannot represent; select a nonempty single-line value before retrying"
+    return 1 ;;
+  esac
+  if [ "$value" = "$_LOGIN_CANVAS_ACT_ABSENT" ]; then
+    confirmed="$("_login_canvas_read_$key" "$absent_probe" && printf '\034')" || {
+      log::error "failed to confirm absent greeter $key; no settings/state changed, retry after fixing the read error"; return 1;
+    }
+    confirmed="${confirmed%$'\034'}"; confirmed="${confirmed%$'\n'}"
+    if [ "$confirmed" != "$absent_probe" ]; then
+      log::error "greeter $key uses a reserved absence value or changed during capture; select another value or retry after the change finishes"
+      return 1
+    fi
+  fi
+  printf '%s\n' "$value"
+}
 _login_canvas_write_plugin() { _login_canvas_run_privileged kwriteconfig6 --file "$(_login_canvas_conf_file)" --group Greeter --key WallpaperPluginId --type string "$1"; }
 _login_canvas_write_image() { _login_canvas_run_privileged kwriteconfig6 --file "$(_login_canvas_conf_file)" --group Greeter --group Wallpaper --group org.kde.image --group General --key Image --type string "$1"; }
 _login_canvas_delete_plugin() { _login_canvas_run_privileged kwriteconfig6 --file "$(_login_canvas_conf_file)" --group Greeter --key WallpaperPluginId --delete ""; }
@@ -205,8 +250,11 @@ module::activate() {
   { command -v kreadconfig6 && command -v kwriteconfig6; } >/dev/null 2>&1 || { log::error "kreadconfig6/kwriteconfig6 not found; cannot manage the greeter wallpaper"; return 1; }
   _login_canvas_privilege_ok || { _login_canvas_sudo_guidance; return 1; }
   _login_canvas_act_load || return 1
+  _login_canvas_asset_matches || { log::error "installed login-canvas asset is missing, unreadable or changed; run 'atlasctl install desktop/login-canvas' to repair it before activating"; return 1; }
+  _login_canvas_config_readable || return 1
   local cur_plugin cur_image atlas_url atlas_path
-  cur_plugin="$(_login_canvas_read_plugin)"; cur_image="$(_login_canvas_read_image)"
+  cur_plugin="$(_login_canvas_capture_setting plugin)" || return 1
+  cur_image="$(_login_canvas_capture_setting image)" || return 1
   atlas_path="$(_login_canvas_atlas_path)"; atlas_url="$(_login_canvas_atlas_url)"
   # Deploy the world-readable system copy the greeter can actually read (heals a
   # missing/stale copy on re-activate too, since this runs before the state check).
@@ -230,10 +278,13 @@ module::activate() {
 module::deactivate() {
   _login_canvas_act_load || return 1
   case "$_LOGIN_CANVAS_ACT_STATE" in absent|inactive) log::info "desktop/login-canvas is not activated by Atlas"; return 0 ;; esac
-  command -v kwriteconfig6 >/dev/null 2>&1 || { log::error "kwriteconfig6 not found; cannot restore the prior greeter wallpaper"; return 1; }
+  { command -v kreadconfig6 && command -v kwriteconfig6; } >/dev/null 2>&1 || { log::error "kreadconfig6/kwriteconfig6 not found; cannot restore the prior greeter wallpaper"; return 1; }
   _login_canvas_privilege_ok || { _login_canvas_sudo_guidance; return 1; }
+  _login_canvas_config_readable || return 1
   local cur_plugin cur_image atlas_path prior_plugin="$_LOGIN_CANVAS_ACT_PRIOR_PLUGIN" prior_image="$_LOGIN_CANVAS_ACT_PRIOR_IMAGE"
-  cur_plugin="$(_login_canvas_read_plugin)"; cur_image="$(_login_canvas_read_image)"; atlas_path="$(_login_canvas_atlas_path)"
+  cur_plugin="$(_login_canvas_capture_setting plugin)" || return 1
+  cur_image="$(_login_canvas_capture_setting image)" || return 1
+  atlas_path="$(_login_canvas_atlas_path)"
   local is_atlas=0 is_prior=0
   [ "$cur_plugin" = "org.kde.image" ] && [ "$(_login_canvas_norm "$cur_image")" = "$atlas_path" ] && is_atlas=1
   [ "$cur_plugin" = "$prior_plugin" ] && [ "$(_login_canvas_norm "$cur_image")" = "$(_login_canvas_norm "$prior_image")" ] && is_prior=1

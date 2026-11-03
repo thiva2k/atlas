@@ -13,10 +13,8 @@
 
 PRE='
 set -euo pipefail
-HOME="$(mktemp -d)"; export HOME
-trap "rm -rf \"$HOME\"" EXIT
-XDG_DATA_HOME="$HOME/.local/share"; export XDG_DATA_HOME
-ATLAS_STATE_DIR="$HOME/.local/state/atlas"; export ATLAS_STATE_DIR
+source "$ATLAS_ROOT/tests/lib/login_canvas_fixture.sh"
+login_canvas_test_home || exit 1
 # The greeter-readable system copy is redirected into the temp HOME so the mocked
 # sudo never touches the real /usr/share (activation deploys a world-readable copy
 # there because the greeter user cannot read the mode-700 $HOME asset).
