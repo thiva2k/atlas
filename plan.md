@@ -62,9 +62,15 @@ Current execution (2026-11-03):
   added. Final implementation passed fresh root/independent source review, the
   isolated native KConfig rehearsal **12/12**, and the full suite **2,247/0**,
   including all 97 wallpaper assertions. Root and independent final evidence
-  reconciliation are accepted; the repair is ready for its local checkpoint commit.
-  The next required task is the reviewed first-install shared-directory coexistence
-  contract change. All other milestone gates remain open.
+  reconciliation are accepted; local checkpoint `ff745cb` commits the repair.
+  Proposed RFC-0040 now defines the required first-install shared-directory
+  coexistence contract and validation matrix: exact-file absence, searchable/writable
+  controlled directories, no adoption, and retention of every shared directory on
+  remove. Independent and root design/source reviews recommend acceptance; see
+  `docs/reports/2026-11-03-wallpapers-coexistence-design-review.md`. RFC-0040 remains
+  Proposed awaiting maintainer (user) approval. No new code/tests or workloads;
+  the passing suite/native receipts above belong to `ff745cb`, not this proposal.
+  All other milestone gates remain open.
   Accepted RFCs
   remain unchanged; precise per-file/recovery limits go in README/report.
   Independent reconciliation of

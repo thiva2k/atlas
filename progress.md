@@ -18,21 +18,37 @@ independent review.
 
 ## Active goal and current checkpoint
 
-**Current checkpoint: wallpaper safety repair accepted, ready for local commit.**
-Previous goal turn was progress: coverage reconciliation was committed as
-`588773e` and independent design approval established the test-first next action.
-This turn added regressions before implementation, reproduced both defect sets,
-completed fresh connected source review, and passed the isolated full suite and
-finite native KConfig rehearsal. No test, VM, acquisition or desktop process is
-live. Nothing has been pushed; the cross-distro goal remains active.
+**Current work: RFC-0040 reviewed, awaiting maintainer approval.**
+The previous goal turn was progress: wallpaper safety repair was committed as
+`ff745cb` after accepted RED, full-suite and native evidence. This turn is progress:
+the required coexistence contract and matrix are proposed, and independent/root
+design reviews recommend acceptance. No implementation, test changes or runtime
+workload occurred for RFC-0040. No test, VM, acquisition or desktop process is live.
+Nothing has been pushed; the cross-distro goal remains active.
 
 Author `/root/wallpaper_author`, independent reviewer `/root/wallpaper_reviewer`
 and enclosure preparer `/root/audit_coverage` handled their separate scopes. Root
 alone operated workloads and reviewed the actual results. Final report closeout,
-independent evidence reconciliation and root review are accepted; the repair is
-ready for its meaningful local checkpoint commit.
+independent evidence reconciliation and root review are accepted. Local checkpoint
+`ff745cb` (`fix: preserve shared wallpapers and recovery state`) commits the 11
+reviewed files. Nothing was pushed.
 Reports: `docs/reports/2026-11-03-wallpapers-repair.md` and
 `docs/reports/2026-11-03-wallpapers-review.md`.
+
+The required coexistence follow-up is now drafted as **Proposed RFC-0040** at
+`docs/rfcs/RFC-0040-wallpapers-shared-directory.md`, with an explicit validation
+matrix. It permits absent/detached enrollment only when all three exact targets
+are absent, the controlled directories are safe/searchable/writable, and no
+existing file is adopted. Directory read permission is unnecessary. The draft
+also proposes always retaining the shared directory on removal, including empty
+directories, because its provenance is not recorded. These are proposed contract
+decisions, not accepted behavior. Independent and root design/source reviews
+recommend acceptance; see
+`docs/reports/2026-11-03-wallpapers-coexistence-design-review.md`, bound to RFC hash
+`8a4dde7521cd7a6b63e9cdf290478476ab30bd885df1cc5207f8bae1c03d4a69`.
+RFC-0040 remains Proposed awaiting maintainer (user) approval. No new code/tests or
+workloads were performed for this proposal; the passing suite/native receipts below
+belong to `ff745cb` and do not validate unimplemented RFC-0040 behavior.
 
 The repair limits lifecycle writes/removal to three owned SVGs, preserves shared
 siblings and hardlink aliases, checks filesystem/read failures before mutation,
@@ -95,9 +111,8 @@ See `2026-11-03-ponytail-coverage-reconciliation.md`. This new change has its ow
 fresh review and adds two test/helper files. Nine PNGs remain unrendered; no whole
 release, desktop session, next-login behavior or distro tuple is qualified here.
 
-Next: make the accepted local checkpoint commit. The next required task is to
-design and independently review the wallpaper first-install shared-directory
-coexistence contract. Its
+Next: present the reviewed Proposed RFC-0040 and matrix for maintainer (user)
+acceptance before tests-first implementation. The current
 pre-existing-directory refusal is retained here, so original finding 5's data-loss
 paths are repaired but the coexistence requirement is still open for the milestone.
 Finding 12 and this module's portion of 6 are repaired; other modules in 6 and all

@@ -70,3 +70,4 @@ shipped · `Superseded by RFC-NNNN` · `Rejected`.
 | [0037](RFC-0037-ksplash.md) | KSplash — Atlas startup splash in the `org.atlas.hud` package (reuses 0035) | Accepted |
 | [0038](RFC-0038-backup-verification.md) | Backup verification | Accepted |
 | [0039](RFC-0039-linux-portability.md) | Linux portability | Accepted |
+| [0040](RFC-0040-wallpapers-shared-directory.md) | Wallpapers in a shared directory | Proposed |
