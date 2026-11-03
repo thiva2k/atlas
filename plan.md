@@ -18,6 +18,20 @@ container results qualify only the behavior they exercise.
 
 Current execution (2026-11-03):
 
+- RFC-0040 remains Proposed awaiting maintainer approval after reviewed checkpoint
+  `9cc873e`. Independent inventory work reproduced the scoped omissions in RED
+  (21 methods, 10 passing/11 failing methods, 12 failure events), then the small
+  v3 collector correction passed fresh source review and **21/21 isolated
+  filesystem methods**. Native-command/forbidden-attempt counters were zero.
+  Final independent evidence reconciliation and root review accepted the scoped
+  candidate; a local documentation commit is next. See
+  `docs/reports/2026-11-03-inventory-completeness-repair.md` and its independent
+  `2026-11-03-inventory-completeness-review.md`.
+  Frozen v2 sources/pins/receipts remain unchanged; the tested candidate, tests and
+  raw evidence remain private. Future native use still needs reviewed v3 bindings
+  and new prerequisite evidence. No workload, VM or network process is live, and
+  no native integration or new distro qualification is claimed. Nothing is pushed.
+
 - The user explicitly requires `ponytail-review` and `ponytail-audit` for all
   code. The repository-wide source audit is complete, with 20 consolidated
   production finding groups and three additional validation/tooling findings.

@@ -18,6 +18,44 @@ independent review.
 
 ## Active goal and current checkpoint
 
+**Current independent work: inventory candidate passes 21/21 filesystem tests.**
+The previous goal turn was progress: reviewed Proposed RFC-0040 and its matrix
+were committed as `9cc873e`. Maintainer approval is still pending. This turn
+made progress on the separate private validation-tooling audit finding: tests
+reproduced omitted subtrees, the v3 candidate passed fresh connected source review,
+and all 21 isolated filesystem methods passed. Final independent evidence
+reconciliation and root review accepted this scoped candidate and its results;
+the local documentation commit is next.
+
+Artifacts are under `.local/state/atlas/ponytail-inventory-fix-20261103/`:
+
+- RED: probe 0; started `2026-11-03T10:02:45Z`; tool chunk `075cf2`, terminal 1.
+  Exactly 21 methods: 10 passing, 11 failing, 12 failure events (two root-type
+  subtests), matching the reviewed prediction. Both native-call counters were 0.
+  Log `red-r1/focused-r1.log`:
+  `951cb730c7b0faec0cf2ec95b5c3c570e1ac8b8e95c82988b97a541fcb3ce16c`.
+  Manifest `00a9ae9293ce5e877c9d5ac5c2d39a27ad152bd190e2f8782daba7c501f9f1a4`.
+- GREEN: probe 0; started `2026-11-03T10:05:02Z`; tool chunk `ffeb93`, terminal 0.
+  **21 methods passed, zero failures/errors**, native commands 0 and forbidden
+  attempts 0. Log `green-r1/focused-r1.log`:
+  `335332f407f5d58534758ec48a6babcda4434df940406611019d8f189d0b30f2`.
+  Manifest `c1584618f1b220a2cfef3758290f34fa8f6143c62a1a7d6c0f5fa6ef1896324e`.
+- Candidate `baseline_collect-v3.py`:
+  `5676b7f39d8a250665fc840788b79eddbe1fe5cefb01542d68ddddfed6ff8969`.
+  Frozen tests: `a8ab3d615327ccd6144e6368e1a78ad05207f656eb9faee6ff8d3bab3d3a787f`.
+  The consumer, tests, original v2 collector, pins and historical receipts are
+  unchanged. No assertions were weakened. Only inventory traversal changed.
+
+Reports: `docs/reports/2026-11-03-inventory-completeness-repair.md` and
+`docs/reports/2026-11-03-inventory-completeness-review.md`. The private
+candidate/tests/evidence remain ignored and excluded from the forthcoming local
+documentation checkpoint. No production module changed and no broad Atlas suite
+was rerun for this filesystem helper. All workloads are terminal; no VM, network,
+desktop or test process is live. Nothing was pushed. Future native use still
+requires reviewed v3 adapter/helper/pin integration and new complete prerequisite
+evidence; old unchanged-state claims are not upgraded by these synthetic results.
+Native qualification and the broader milestone remain open.
+
 **Current work: RFC-0040 reviewed, awaiting maintainer approval.**
 The previous goal turn was progress: wallpaper safety repair was committed as
 `ff745cb` after accepted RED, full-suite and native evidence. This turn is progress:
