@@ -7,7 +7,8 @@ portability foundations), `780fb4d` (tracking/fixture closeout) and `0bf9c92`
 (whole-code Ponytail audit and native request discovery) and `f831c13`
 (Git/self-update credential-trace repair) and `2092d37` (SSH live-manifest and
 helper-load safety), `92df6f7` (SSH pinned-file publication) and `dfae291`
-(SSH generated-identity publication) are committed;
+(SSH generated-identity publication) and `ee1222f` (GitHub environment-token
+trace protection) are committed;
 no push has been performed.
 Preserve the user's preexisting dirty
 `.superpowers/sdd/` files and other unrelated changes. Only synthetic fixture
@@ -17,7 +18,45 @@ independent review.
 
 ## Active goal and current checkpoint
 
-**Current checkpoint: GitHub CLI token-trace repair passes validation.**
+**Current checkpoint: audit coverage reconciled; wallpaper test design approved.**
+The user reaffirmed that every code change must pass Ponytail review and the
+repository-wide audit. Root rechecked HEAD `ee1222f` and the working tree; no new
+production changes or workloads have started. Author `/root/wallpaper_author`
+and independent reviewer `/root/wallpaper_reviewer` completed the design for audit
+findings 5, the wallpaper portion of 6, and 12 before tests or implementation.
+`/root/audit_coverage` completed independent reconciliation of the historical
+audit and subsequent reviews against current tracked code. All 203 scoped text
+paths and four additional infrastructure files have a review chain; all twelve
+changed/new code paths match the hashes in later independent reviews. Root
+rechecked those twelve bindings and the Git changed-file set. The tracked report
+is `docs/reports/2026-11-03-ponytail-coverage-reconciliation.md`, SHA-256
+`eb0cb5508c9c8d09c540bf7cae33237ecfab948507bb03f6992919bcdf080fc4`.
+Nine PNGs remain inventoried but unrendered; the original infrastructure
+attestation limitation is retained. Findings 1, 2, 3 and 15 are closed in their
+recorded scope; sixteen production groups and three tooling findings remain.
+No new content-audit or release pass is claimed by this reconciliation.
+Root and independent review approve the wallpaper test design, SHA-256
+`690b2803c73feb7b431ef981f22eb4633225e5ae71b908c7ded7cd2218ec36c9`, saved at
+`.local/state/atlas/ponytail-audit-20261103/wallpapers-fix/test-design.md`.
+The independent `design-review.md` beside it has SHA-256
+`724babdcb0239c79196d9c41c9e075eebbebb62412c9fe498e19ae6c17484d0c`.
+The approved scope limits lifecycle writes/removal to three owned SVGs, preserves
+shared siblings, checks reads/representable priors before mutation, restores each
+monitor without a global apply, and refuses changed topology on resumed activation.
+Accepted RFCs remain unchanged. README/report will explain per-file publication
+and retry limits; no engine/schema change or broader first-install adoption.
+An existing shared directory still blocks absent/detached installation; this
+limitation is explicit. Next: author tests only, independently review their safety,
+then root runs isolated RED before author implementation. The established GH-trace
+enclosure is the reuse baseline; the harness preparer has read it but has not
+created a new snapshot. Full-suite execution provides the sole GREEN after new
+implementation review. No wallpaper tests or implementation have been written.
+No test, desktop, VM or acquisition process is live. The last full suite remains
+2,178/0; it does not validate any future wallpaper change. Publication is held.
+This report-only checkpoint is ready for a meaningful local documentation commit
+under the verified thiva2k identity. The cross-distro goal remains active.
+
+**Current checkpoint: GitHub CLI token-trace repair committed (`ee1222f`).**
 Previous goal turn was **progress**: SSH publication repair committed as
 `dfae291` after independent review and 2,136/0 isolated full-suite validation.
 This turn repairs the remaining GH_TOKEN/GITHUB_TOKEN trace path in audit
@@ -29,7 +68,9 @@ variables. No authentication, ownership, engine or platform-support change.
 Author `/root/gh_trace_author`, reviewer `/root/gh_trace_reviewer` and preparer
 `/root/gh_trace_enclosure` completed their scoped work. Root and independent
 connected Ponytail/source/evidence reviews pass; relevant gstack checklist and
-Karpathy guidance were applied. Reports are ready for a meaningful local commit:
+Karpathy guidance were applied. The seven-file local commit is `ee1222f`, authored
+and committed by verified `thiva2k`; commit whitespace checks passed. The branch
+has ten unpublished commits. Reports:
 `docs/reports/2026-11-03-gh-trace-repair.md` and
 `docs/reports/2026-11-03-gh-trace-review.md`. No test, VM or acquisition process
 is live. Preserve unrelated `.superpowers/sdd/` edits; publication remains
@@ -68,7 +109,7 @@ or prove real gh authentication. No raw validation artifacts enter the commit.
 Combined with `f831c13`, this completes all three trace paths recorded in finding
 1. SSH writer finding 2 is closed by `92df6f7`/`dfae291`; findings 3 and 15 by
 `2092d37`. Other audit findings, including unmanaged health (20), remain open.
-Next: complete the local checkpoint, then review a desktop/wallpapers test matrix
+Next: review a desktop/wallpapers test matrix
 for data preservation and recovery before code. Native qualification, newcomer
 journey, full gstack release review and final Cloudflare audit remain required;
 the overall cross-distro goal stays active.

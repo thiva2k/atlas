@@ -33,7 +33,7 @@ Current execution (2026-11-03):
   Git/self-update trace-path repair now passes the isolated full suite (2,067/0),
   following four reproduced RED failures and independent connected-code review.
   Committed locally as `f831c13`; its report/review record the exact scope.
-  GitHub CLI's token path in finding 1 remains open. SSH live-manifest/helper-load
+  GitHub CLI's token path was subsequently closed by `ee1222f` below. SSH live-manifest/helper-load
   fix passed independent source review after 11 reproduced RED failures and its
   full isolated suite passed **2,081/0**. Final independent evidence and root
   reviews passed for local checkpoint `2092d37`. The shared SSH pin writer
@@ -52,13 +52,21 @@ Current execution (2026-11-03):
   isolated RED reproduced the ten predicted leaks with 101 passing assertions.
   The scoped helper guard passed independent source review and the full suite
   **2,178/0**, including 42 new assertions. Final independent evidence and root
-  reviews pass; the local checkpoint is ready. Combined with `f831c13`, it closes
+  reviews pass; the local checkpoint is `ee1222f`. Combined with `f831c13`, it closes
   recorded trace finding 1.
-  Prioritize desktop/wallpapers data preservation/recovery next, with a reviewed
-  module-local matrix before tests/code. Close remaining findings in
+  Desktop/wallpapers data preservation/recovery now has root/independent approval
+  of its module-local test matrix. Next are tests-only work, independent test and
+  isolation review, then root-operated RED before production edits. Accepted RFCs
+  remain unchanged; precise per-file/recovery limits go in README/report.
+  Independent reconciliation of
+  the original audit and later reviews covers 203 current scoped text paths plus
+  four infrastructure files, with all twelve changed/new code hashes verified.
+  See `docs/reports/2026-11-03-ponytail-coverage-reconciliation.md`; nine PNGs are
+  inventoried but unrendered, and runtime qualification remains separate.
+  Close remaining findings in
   separate focused changes, one module at a time, with failing regressions,
   independent `ponytail-review`, appropriate isolated validation and meaningful
-  local commits. Continue with GitHub CLI secrets and desktop data-loss/recovery
+  local commits. Continue with desktop data-loss/recovery
   before broader qualification. Repair the private inventory completeness check
   before making further unchanged-state qualification claims. No acquisition or
   VM operation is currently assigned; do not treat this audit as a release pass.
