@@ -18,43 +18,91 @@ independent review.
 
 ## Active goal and current checkpoint
 
-**Current checkpoint: audit coverage reconciled; wallpaper test design approved.**
-The user reaffirmed that every code change must pass Ponytail review and the
-repository-wide audit. Root rechecked HEAD `ee1222f` and the working tree; no new
-production changes or workloads have started. Author `/root/wallpaper_author`
-and independent reviewer `/root/wallpaper_reviewer` completed the design for audit
-findings 5, the wallpaper portion of 6, and 12 before tests or implementation.
-`/root/audit_coverage` completed independent reconciliation of the historical
-audit and subsequent reviews against current tracked code. All 203 scoped text
-paths and four additional infrastructure files have a review chain; all twelve
-changed/new code paths match the hashes in later independent reviews. Root
-rechecked those twelve bindings and the Git changed-file set. The tracked report
-is `docs/reports/2026-11-03-ponytail-coverage-reconciliation.md`, SHA-256
-`eb0cb5508c9c8d09c540bf7cae33237ecfab948507bb03f6992919bcdf080fc4`.
-Nine PNGs remain inventoried but unrendered; the original infrastructure
-attestation limitation is retained. Findings 1, 2, 3 and 15 are closed in their
-recorded scope; sixteen production groups and three tooling findings remain.
-No new content-audit or release pass is claimed by this reconciliation.
-Root and independent review approve the wallpaper test design, SHA-256
-`690b2803c73feb7b431ef981f22eb4633225e5ae71b908c7ded7cd2218ec36c9`, saved at
-`.local/state/atlas/ponytail-audit-20261103/wallpapers-fix/test-design.md`.
-The independent `design-review.md` beside it has SHA-256
-`724babdcb0239c79196d9c41c9e075eebbebb62412c9fe498e19ae6c17484d0c`.
-The approved scope limits lifecycle writes/removal to three owned SVGs, preserves
-shared siblings, checks reads/representable priors before mutation, restores each
-monitor without a global apply, and refuses changed topology on resumed activation.
-Accepted RFCs remain unchanged. README/report will explain per-file publication
-and retry limits; no engine/schema change or broader first-install adoption.
-An existing shared directory still blocks absent/detached installation; this
-limitation is explicit. Next: author tests only, independently review their safety,
-then root runs isolated RED before author implementation. The established GH-trace
-enclosure is the reuse baseline; the harness preparer has read it but has not
-created a new snapshot. Full-suite execution provides the sole GREEN after new
-implementation review. No wallpaper tests or implementation have been written.
-No test, desktop, VM or acquisition process is live. The last full suite remains
-2,178/0; it does not validate any future wallpaper change. Publication is held.
-This report-only checkpoint is ready for a meaningful local documentation commit
-under the verified thiva2k identity. The cross-distro goal remains active.
+**Current checkpoint: wallpaper safety repair accepted, ready for local commit.**
+Previous goal turn was progress: coverage reconciliation was committed as
+`588773e` and independent design approval established the test-first next action.
+This turn added regressions before implementation, reproduced both defect sets,
+completed fresh connected source review, and passed the isolated full suite and
+finite native KConfig rehearsal. No test, VM, acquisition or desktop process is
+live. Nothing has been pushed; the cross-distro goal remains active.
+
+Author `/root/wallpaper_author`, independent reviewer `/root/wallpaper_reviewer`
+and enclosure preparer `/root/audit_coverage` handled their separate scopes. Root
+alone operated workloads and reviewed the actual results. Final report closeout,
+independent evidence reconciliation and root review are accepted; the repair is
+ready for its meaningful local checkpoint commit.
+Reports: `docs/reports/2026-11-03-wallpapers-repair.md` and
+`docs/reports/2026-11-03-wallpapers-review.md`.
+
+The repair limits lifecycle writes/removal to three owned SVGs, preserves shared
+siblings and hardlink aliases, checks filesystem/read failures before mutation,
+preserves representable per-monitor priors, and removes the unsafe global restore
+apply. Repeat recovery keeps each monitor's original image. Resumed activation
+refuses changed topology; activation also checks actual collection health instead
+of trusting only the install marker. Accepted RFCs, engine and schemas are
+unchanged. Publication is per-file, with explicit failure/retry limits.
+
+- Original design: `690b2803c73feb7b431ef981f22eb4633225e5ae71b908c7ded7cd2218ec36c9`;
+  independent design review: `724babdcb0239c79196d9c41c9e075eebbebb62412c9fe498e19ae6c17484d0c`.
+  Files are under `.local/state/atlas/ponytail-audit-20261103/wallpapers-fix/`.
+- Original RED, exec **68543**, terminal **1**: **41 passed / 53 failed**, exactly
+  matching the preregistered 94 labels. Probe 0; 382 files; started
+  `2026-11-03T07:03:57Z`. `red-r1/focused-r1.started/.log/.exit` are preserved.
+  Manifest `b8f6f55698c39a905d999510c1182357799e0513b04f2203c30f762da990c532`;
+  log `a3f50d5fb99b25b2cd57834ff052df77dd03bd4a0b1579eb3206de9efba956f8`.
+  The truthful all-monitor mock also exposed an old interrupted-restore test and
+  empty-prior bug. Some old-code failures precede new exact-file fault boundaries;
+  their actual hit/retry assertions were subsequently exercised by GREEN.
+- Supplemental asset-health RED: **0 passed / 3 failed**, terminal **1**, no
+  long-running handle. Probe 0; 383 files; started `2026-11-03T07:48:38Z`.
+  `red-asset-r1/focused-r1.*` are preserved; manifest
+  `c4a75198f7cc330532220f641e2a88b5a7ac437679c643030884f6bd8cdc75d1`;
+  log `223c686437af984177c374f3ce12987ef6ead6ca69b7f0b2b17f6b9701123046`.
+  Pre-guard production was `9a5f33c37b46b24068037b78be815d7354cdd02d914fecb398b75ad71ae81d26`.
+  One probe approval review timed out before process creation; its single permitted
+  retry succeeded. No approval block remains.
+- Native KConfig rehearsal, exec **15834**, terminal **0**: **12/12 passed**.
+  Probe 0; started `2026-11-03T07:58:29Z`; `native-kconfig-r1/native-r1.*`.
+  Log `4c60fed161d7d96ed41d44b3c62dac489bbacb29cd40d923ee76f087647f7f9b`.
+  Real installed read/write programs and ConfigCore 6.31.0 library hashes are
+  recorded. Missing/unreadable reads returned status 0 with the sentinel; Atlas
+  refused through its file preflight. Actual write refusal returned 2; escrow
+  preservation/retry passed. Live apply remained a recording stub: log text
+  saying applied-live is not GUI evidence.
+- Full GREEN, exec **65366**, terminal **0**: **2,247 passed / 0 failed**, including
+  all **97 wallpaper assertions** (36 lifecycle, 58 activation, three asset guards).
+  Probe 0; started `2026-11-03T07:59:15Z`. Receipts:
+  `.local/state/atlas/ponytail-wallpapers-suite-20261103/full-suite-r1.started/.log/.exit`.
+  Log `d26c6b38712a05301990e183132e0630033ec80e760b7d83fb1dfaf013626a0b`.
+  Native and full-suite snapshots use the same 385-file manifest:
+  `258a636b4dc27d35fef30fd1abb9dbaac34ac1478bf8356b2be5bf6d33fca22f`.
+  The full-suite worker is byte-identical to the accepted GH-trace baseline;
+  normal `tests/run.sh` is unchanged. No redundant focused GREEN was run.
+
+Final production SHA-256:
+`a4a7294dc9d1def2ed59da44f5b128f5a58ae198aef6900da9b63d6e2263623b`.
+README: `152e6598de9462a9309e898c943eadf45e77193306000c94302099594cb84f43`.
+All five test/fixture hashes remain frozen and are bound in the independent report.
+Root verified unchanged runtime/README/test bindings and the 97 passing labels.
+Syntax and whitespace checks pass. Validation used private HOME/all XDG/GPG/temp/
+runtime, namespace-isolated files/processes/network, read-only source/runtime,
+no operator credentials/session bus, and ordinary failure exits without crash
+signals. Private logs are ignored and excluded from publication.
+
+The prior coverage checkpoint `588773e` reconciled 203 then-current scoped text
+paths plus four infrastructure paths; exact changed-code review bindings passed.
+See `2026-11-03-ponytail-coverage-reconciliation.md`. This new change has its own
+fresh review and adds two test/helper files. Nine PNGs remain unrendered; no whole
+release, desktop session, next-login behavior or distro tuple is qualified here.
+
+Next: make the accepted local checkpoint commit. The next required task is to
+design and independently review the wallpaper first-install shared-directory
+coexistence contract. Its
+pre-existing-directory refusal is retained here, so original finding 5's data-loss
+paths are repaired but the coexistence requirement is still open for the milestone.
+Finding 12 and this module's portion of 6 are repaired; other modules in 6 and all
+other open audit findings remain required. Native qualification, newcomer journey,
+full gstack release review and final Cloudflare audit are still pending.
 
 **Current checkpoint: GitHub CLI token-trace repair committed (`ee1222f`).**
 Previous goal turn was **progress**: SSH publication repair committed as

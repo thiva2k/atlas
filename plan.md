@@ -55,8 +55,17 @@ Current execution (2026-11-03):
   reviews pass; the local checkpoint is `ee1222f`. Combined with `f831c13`, it closes
   recorded trace finding 1.
   Desktop/wallpapers data preservation/recovery now has root/independent approval
-  of its module-local test matrix. Next are tests-only work, independent test and
-  isolation review, then root-operated RED before production edits. Accepted RFCs
+  of its module-local test matrix. Independently reviewed tests and isolation
+  passed the probe; root-operated RED reproduced all 53 predicted failures with
+  41 passing controls (94 assertions). Connected review found an additional asset
+  health precondition bug; three supplemental tests failed before its guard was
+  added. Final implementation passed fresh root/independent source review, the
+  isolated native KConfig rehearsal **12/12**, and the full suite **2,247/0**,
+  including all 97 wallpaper assertions. Root and independent final evidence
+  reconciliation are accepted; the repair is ready for its local checkpoint commit.
+  The next required task is the reviewed first-install shared-directory coexistence
+  contract change. All other milestone gates remain open.
+  Accepted RFCs
   remain unchanged; precise per-file/recovery limits go in README/report.
   Independent reconciliation of
   the original audit and later reviews covers 203 current scoped text paths plus
