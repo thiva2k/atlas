@@ -18,6 +18,48 @@ independent review.
 
 ## Active goal and current checkpoint
 
+Claude audit finding 18 reproduced in root's isolated focused RED:
+**48 passed, 8 failed** across 56 assertions. All eight predicted source-upgrade
+regressions failed; the 44 existing tests and four new guard assertions passed.
+Probe exited 0 (`ceaa99`); session `71922` is terminal, exit 1 (`2a337f`).
+RED log SHA-256:
+`2cfa1aca087a43b92c58ef1c7bae3aa6fbc71c7be9cab744ec932b3ed379ef61`.
+Root authorized implementation after reviewing this evidence. The module now
+parses marker hashes by syntax, preserves current-source and recorded-marker
+consistency for check/verify/remove, and refreshes the installed marker only
+after both update writes succeed. Existing install recovery and package/security
+boundaries remain unchanged. README recovery and removal guidance is updated.
+Module SHA-256:
+`057dcb4fcf8209b03eea6cb4f1ec9844f6696cd36986d0a367f9e1f5cf3129a3`.
+The 12 reviewed regressions are unchanged at test SHA-256:
+`74b93e161b21d01d447e104729e1403ca8e674209eb76df125d773e5c9907045`.
+Syntax and whitespace checks pass. Test fixtures use private HOME, XDG,
+Atlas config, GPG, runtime and temp paths, no desktop/session bus, and bounded
+mock privileged/package/key/CLI calls. No author workloads have run.
+Fresh connected Ponytail implementation review passed with no findings.
+Root's full isolated GREEN passed **2,415 tests, 0 failures**, including all
+56 Claude assertions, Bash syntax and module-contract checks. Session `83762`
+is terminal, exit 0 (`040e27`), with `FULL_SUITE_EXIT=0`; root independently
+counted all 2,415 passing labels and no failing labels. GREEN log SHA-256:
+`741293a68f4cbaab33d05cac8379ad5bcbf4d53b5391bd7a128209f83137112a`.
+The GREEN enclosure probe passed, exit 0 (`b09410`). Reviewed 401-file source
+manifest SHA-256:
+`2d9ab005121a87964be0a6aa28c3f0de7b6eb1dddc408e6c378a689521526aa5`.
+The isolated source excludes 51 historical `.superpowers/sdd/` tracked files
+and the two new public reports. Its synthetic index does not establish live
+checkout ignore cleanliness. All workloads are terminal.
+Final independent and root evidence reviews accepted the source, logs and
+reports. Next: the seven-file local checkpoint using verified `thiva2k` identity.
+Afterwards assess Docker audit
+finding 13 and related repository-template consistency, then follow design and
+tests-first review before implementation.
+Private design/evidence:
+`.local/state/atlas/ponytail-claude-fix-20261104/`.
+No native qualification, milestone completion or publication is claimed.
+RFC-0040/0041 remain pending; unrelated changes remain preserved.
+
+Previous reviewed checkpoint (2026-11-04):
+
 Ghostty audit findings 9 and 19 reproduced in root's isolated focused RED:
 **49 passed, 17 failed** across 66 assertions. All five theme-conflict cases and
 all twelve owner-query-failure cases failed as predicted; the remaining controls
@@ -44,10 +86,12 @@ The isolated source excludes 51 historical `.superpowers/sdd/` tracked files
 and the two new public reports; its synthetic index does not establish live
 checkout ignore cleanliness. All workloads are terminal. No author workloads
 run. Final independent and root evidence reviews accepted the source, logs and
-reports. The seven-file local checkpoint remains pending. No native
-qualification or milestone completion is claimed. Next: create the checkpoint,
-then assess Claude's source-upgrade marker failure (audit finding 18) separately;
-RFC-0040/0041 remain pending. Private design/evidence:
+reports. The seven-file local checkpoint is committed as `a2570ca`
+(`fix: enforce Ghostty theme and executable ownership`) using verified `thiva2k`
+author and committer identity; the staged whitespace check passed. All workloads
+are terminal. No native qualification or milestone completion is claimed. Next:
+assess Claude's source-upgrade marker failure (audit finding 18) separately;
+RFC-0040/0041 remain pending. Nothing is pushed. Private design/evidence:
 `.local/state/atlas/ponytail-ghostty-fix-20261104/`.
 Public repair report: `docs/reports/2026-11-04-ghostty-ownership-repair.md`.
 

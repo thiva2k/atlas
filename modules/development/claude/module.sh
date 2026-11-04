@@ -116,6 +116,14 @@ _claude_marker_load() {
   [ "$_CLAUDE_MARKER_PACKAGES" = "claude-code" ] || {
     log::error "Claude marker package set is unsupported: $_CLAUDE_MARKER_PACKAGES"; return 1; }
 
+  [[ "$_CLAUDE_MARKER_REPO_SHA" =~ ^[0-9a-f]{64}$ ]] || {
+    log::error "Claude marker repo_sha256 is invalid"; return 1; }
+  [[ "$_CLAUDE_MARKER_SETTINGS_SHA" =~ ^[0-9a-f]{64}$ ]] || {
+    log::error "Claude marker settings_sha256 is invalid"; return 1; }
+  return 0
+}
+
+_claude_marker_matches_source() {
   local repo_sha settings_sha
   repo_sha="$(_claude_sha256 "$(_claude_repo_source)")"
   settings_sha="$(_claude_sha256 "$(_claude_settings_source)")"
@@ -344,6 +352,7 @@ _claude_preflight() {
 module::check() {
   _claude_marker_load || return 1
   [ "$_CLAUDE_MARKER_STATE" = "installed" ] || return 1
+  _claude_marker_matches_source || return 1
   _claude_runtime_healthy >/dev/null 2>&1 || return 1
   return 0
 }
@@ -381,6 +390,7 @@ module::verify() {
       return 1
       ;;
   esac
+  _claude_marker_matches_source || return 1
   _claude_runtime_healthy || return 1
   log::info "Claude Code CLI is healthy"
 }
@@ -391,6 +401,7 @@ module::update() {
     log::error "Claude Code is not installed by Atlas; cannot update managed state"; return 1; }
   _claude_write_repo || return 1
   _claude_write_settings || return 1
+  _claude_marker_write installed || return 1
   log::info "restored Atlas-owned Claude Code repository/settings; package currency is managed by DNF"
 }
 
@@ -399,6 +410,7 @@ module::remove() {
   case "$_CLAUDE_MARKER_STATE" in
     absent) log::info "Claude Code is not installed by Atlas; nothing to remove"; return 0 ;;
   esac
+  _claude_marker_matches_source || return 1
   _claude_repo_matches_source || { log::error "refusing to remove drifted Claude Code repo: $(_claude_repo_file)"; return 1; }
   _claude_settings_matches_source || { log::error "refusing to remove drifted Claude Code managed settings: $(_claude_settings_file)"; return 1; }
   _claude_run_privileged rm -f "$(_claude_repo_file)" || { log::error "cannot remove Claude Code repo"; return 1; }
