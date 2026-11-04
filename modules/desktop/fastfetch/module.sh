@@ -184,8 +184,8 @@ module::install() {
   os::is_fedora || { log::error "desktop/fastfetch supports Fedora only"; return 1; }
   _fastfetch_marker_load || return 1
   case "$_FASTFETCH_MARKER_STATE" in
-    absent) _fastfetch_preflight_absent || return 1 ;;
-    detached|installing|installed) ;;
+    absent|detached) _fastfetch_preflight_absent || return 1 ;;
+    installing|installed) ;;
   esac
   _fastfetch_marker_write installing || return 1
   os::dnf_install "$_FASTFETCH_PACKAGE" || return 1

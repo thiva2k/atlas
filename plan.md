@@ -16,7 +16,36 @@ Do not claim that Atlas installs Linux itself or automatically migrates Windows
 data. Desktop/session validation must use an appropriate real system; headless
 container results qualify only the behavior they exercise.
 
-Current execution (2026-11-03):
+Current execution (2026-11-04):
+
+Fastfetch audit finding 10 reproduced in root's isolated RED: **29 passed,
+5 failed**, covering all five detached-conflict regressions; clean reinstall
+and the 28 existing cases passed. Probe exited 0 (`684d87`); session `7706` is
+terminal, exit 1 (`e708b3`). RED log SHA-256:
+`444744b8c4d7e10cfdc09a9c3c8b1c1b7dc3f88aa8e7f02182362351cb2ac162`.
+The two-line repair now runs existing unowned-path preflight for absent and
+detached states before mutation. README preservation guidance is added; the
+reviewed six new regression cases are unchanged. Fresh connected Ponytail review
+accepted the repair with no findings. Root's full isolated GREEN suite passed:
+**2,375 passed, 0 failed**, including all 34 Fastfetch assertions, syntax and
+module-contract checks. Session `31720` is terminal, exit 0 (`70ac35`), with
+`FULL_SUITE_EXIT=0`; all 2,375 passing assertion labels were independently counted.
+GREEN log SHA-256:
+`876af24877e13478c32dc152a4e00720f0d42820f7a7a10b375e72276b9177af`.
+The GREEN probe passed (exit 0, `84e3f1`); reviewed 397-file source manifest SHA-256 is
+`8ca0e1e4f98605500052525c62c62603a53818825304fafb9cf7a8caeb276a8d`.
+The isolated source excludes 51 historical `.superpowers/sdd/` tracked files and
+the two new public reports; no live-checkout ignore-cleanliness claim is made.
+All workloads are terminal. Final independent evidence review and root review
+accepted the logs, reviewed source and reports. Next: a seven-file local
+checkpoint. No author workloads run. After that checkpoint, assess Ghostty's
+first-enrollment unowned-theme overwrite (audit finding 9) as a separate scope.
+Private evidence: `.local/state/atlas/ponytail-fastfetch-fix-20261103/`.
+Report: `docs/reports/2026-11-04-fastfetch-detached-reinstall-repair.md`.
+RFC-0040/0041 remain pending. Nothing is pushed; no milestone completion or
+distro qualification is claimed.
+
+Previous reviewed checkpoint (2026-11-03):
 
 Login-canvas Phase A is implemented and independently reviewed. The previous
 turn committed CI repair `848297b` with 2,275/0 tests. This turn reproduced
@@ -35,7 +64,9 @@ Full isolated suite passed **2,369/0**, including all 138 login-canvas assertion
 passed (`8d0715`). Full-suite log SHA-256:
 `21b41a915fb3a0643346f1448a641be5efb2316d41f2cf2bcc821b0046250541`.
 All workloads are terminal. Independent evidence reconciliation and root final
-review accepted the scoped repair; the local checkpoint follows staging checks.
+review accepted the scoped repair. Local checkpoint `10138d4` is committed as
+`thiva2k`; staged whitespace checks passed and only the 12 reviewed files were
+included. No private evidence, credentials or unrelated changes were committed.
 No new source changes or repeated test runs are needed. After this
 checkpoint, review the Fastfetch detached-reinstall ownership finding while
 RFC-0040/0041 decisions remain pending. No milestone completion is claimed.

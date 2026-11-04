@@ -24,3 +24,12 @@ decorative logos and novelty modules.
 `update` refreshes the Atlas config from the repository. `remove` deletes only
 the Atlas system config when it still matches source and leaves the `fastfetch`
 package installed. `backup` and `restore` are documented no-ops.
+
+After `remove`, Atlas has released ownership of the system config. Reinstall
+refuses any config file, symlink or directory subsequently created at
+`/etc/xdg/fastfetch/config.jsonc`, even if its content matches the Atlas default.
+The refusal preserves that config and the detached marker and does not install
+packages. To use Atlas's default again, first move the existing config to a safe
+location you control, then rerun `atlasctl install desktop/fastfetch`. Moving a
+system file may require administrator privileges. If you want to keep your
+system config in place, leave the module detached; `verify` still succeeds.
