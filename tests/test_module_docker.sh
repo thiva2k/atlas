@@ -9,7 +9,17 @@ PRE='
 set -euo pipefail
 HOME="$(mktemp -d)"; export HOME
 trap "rm -rf \"$HOME\"" EXIT
-ATLAS_STATE_DIR="$HOME/state"; export ATLAS_STATE_DIR
+XDG_CONFIG_HOME="$HOME/config"; XDG_CONFIG_DIRS="$HOME/config-dirs"
+XDG_DATA_HOME="$HOME/data"; XDG_DATA_DIRS="$HOME/data-dirs"
+XDG_CACHE_HOME="$HOME/cache"; XDG_STATE_HOME="$HOME/state"; XDG_RUNTIME_DIR="$HOME/runtime"
+GNUPGHOME="$HOME/gnupg"; TMPDIR="$HOME/tmp"
+export XDG_CONFIG_HOME XDG_CONFIG_DIRS XDG_DATA_HOME XDG_DATA_DIRS XDG_CACHE_HOME XDG_STATE_HOME XDG_RUNTIME_DIR GNUPGHOME TMPDIR
+unset DBUS_SYSTEM_BUS_ADDRESS DBUS_STARTER_ADDRESS DBUS_STARTER_BUS_TYPE DISPLAY WAYLAND_DISPLAY XAUTHORITY SESSION_MANAGER SSH_AUTH_SOCK
+DBUS_SESSION_BUS_ADDRESS="unix:path=$XDG_RUNTIME_DIR/no-session-bus"; export DBUS_SESSION_BUS_ADDRESS
+ATLAS_CONFIG_HOME="$XDG_CONFIG_HOME/atlas"; export ATLAS_CONFIG_HOME
+mkdir -p "$XDG_CONFIG_HOME" "$XDG_CONFIG_DIRS" "$XDG_DATA_HOME" "$XDG_DATA_DIRS" "$XDG_CACHE_HOME" "$XDG_STATE_HOME" "$XDG_RUNTIME_DIR" "$GNUPGHOME" "$TMPDIR"
+chmod 700 "$XDG_RUNTIME_DIR" "$GNUPGHOME" "$TMPDIR"
+ATLAS_STATE_DIR="$HOME/state/atlas"; export ATLAS_STATE_DIR
 TEST_DOCKER_REPO_FILE="$HOME/etc/yum.repos.d/docker-ce.repo"; export TEST_DOCKER_REPO_FILE
 TEST_DOCKER_SOCKET="$HOME/run/docker.sock"; export TEST_DOCKER_SOCKET
 TEST_DOCKER_DAEMON_JSON="$HOME/etc/docker/daemon.json"; export TEST_DOCKER_DAEMON_JSON
@@ -43,7 +53,7 @@ _docker_dropin_dir() { printf "%s\n" "$TEST_DOCKER_DROPIN_DIR"; }
 _docker_desktop_marker() { printf "%s\n" "$TEST_DOCKER_DESKTOP_MARKER"; }
 
 os::is_fedora() { [ "${FEDORA_OK:-1}" = 1 ]; }
-os::dnf_install() { printf "%s\n" "$*" >> "$DNF_LOG"; RPM_INSTALLED="${RPM_INSTALLED:-} $*"; export RPM_INSTALLED; }
+os::dnf_install() { printf "%s\n" "$*" >> "$DNF_LOG"; RPM_INSTALLED="${RPM_INSTALLED:-} $*"; export RPM_INSTALLED; os::pkg_cache_flush; }
 rpm() {
   case "${1:-}" in
     -q)
@@ -61,6 +71,10 @@ rpm() {
       esac
       ;;
     -qf)
+      if [ "${2:-}" = /usr/lib/systemd/system/containerd.service ]; then
+        printf "%s\n" "${CONTAINERD_UNIT_OWNER-containerd.io-99.0.0-1.fc99.x86_64}"
+        return "${CONTAINERD_OWNER_RC:-0}"
+      fi
       [ "${2:-}" = "$(_docker_cli)" ] || return 1
       if [ "${DOCKER_CLI_RPM_OWNER:-docker-ce-cli}" = docker-ce-cli ]; then
         printf "docker-ce-cli-99.0.0-1.fc99.x86_64\n"
@@ -112,6 +126,9 @@ systemctl() {
     "disable --now docker.service") SERVICE_ENABLED=0; SERVICE_ACTIVE=0; export SERVICE_ENABLED SERVICE_ACTIVE ;;
     "cat docker.service") [ "${DOCKER_UNIT_EXISTS:-0}" = 1 ] ;;
     "list-unit-files docker.service") [ "${DOCKER_UNIT_EXISTS:-0}" = 1 ] ;;
+    "show --property=FragmentPath --value containerd.service") printf "%s\n" "${CONTAINERD_FRAGMENT-/usr/lib/systemd/system/containerd.service}"; return "${CONTAINERD_FRAGMENT_RC:-0}" ;;
+    "show --property=DropInPaths --value containerd.service") printf "%s\n" "${CONTAINERD_DROPINS-}"; return "${CONTAINERD_DROPINS_RC:-0}" ;;
+    "show --property=NeedDaemonReload --value containerd.service") printf "%s\n" "${CONTAINERD_RELOAD-no}"; return "${CONTAINERD_RELOAD_RC:-0}" ;;
     "is-active --quiet containerd.service") [ "${CONTAINERD_ACTIVE:-0}" = 1 ] ;;
     "is-active --quiet crio.service") [ "${CRIO_ACTIVE:-0}" = 1 ] ;;
     "is-active --quiet kubelet.service") [ "${KUBELET_ACTIVE:-0}" = 1 ] ;;
@@ -127,6 +144,8 @@ sudo() {
   "$@"
 }
 groups() { printf "%s\n" "${GROUPS_OUT:-atlas}"; }
+_docker_proc_net_files() { printf "%s\n" "$HOME/proc/net/tcp"; }
+_docker_proc_dirs() { return 0; }
 _docker_socket_ok() { [ "${SOCKET_OK:-1}" = 1 ]; }
 _docker_cli_present() { return 0; }
 _docker_unmanaged_docker_present() { [ "${UNMANAGED_DOCKER:-0}" = 1 ]; }
@@ -369,3 +388,124 @@ assert_status "docker runner verify succeeds before install" 0 \
 
 assert_status "docker runner doctor uses verify contract" 0 \
   bash -c "$PRE; set +e; set -uo pipefail; source \"\$ATLAS_ROOT/internal/module.sh\"; source \"\$ATLAS_ROOT/internal/runner.sh\"; runner::run doctor development/docker"
+
+# Runtime provenance is read from mocked systemd/RPM, without replacing the
+# production conflict/provenance predicates. Exercise hooks in conditionals as
+# the runner does, so errexit cannot hide a missing explicit failure check.
+for marker_state in installed installing; do
+  case "$marker_state" in
+    installed) repair_label="installed repair" ;;
+    installing) repair_label="interrupted install" ;;
+  esac
+  assert_status "docker $repair_label accepts its active vendor containerd" 0 \
+    bash -c "$PRE; $MOD_READY"'
+      _docker_marker_write "$1" || exit 1
+      SERVICE_ACTIVE=0; CONTAINERD_ACTIVE=1
+      if [ "$1" = installed ]; then
+        RPM_INSTALLED="docker-ce docker-ce-cli containerd.io"
+      fi
+      if module::check; then exit 1; fi
+      if module::install; then :; else exit 1; fi
+      grep -qxF state=installed "$(_docker_marker)" || exit 1
+      if module::check && module::verify; then :; else exit 1; fi
+    ' _ "$marker_state"
+done
+
+assert_status "docker detached reenrollment accepts its active vendor containerd" 0 \
+  bash -c "$PRE"'
+    if module::install; then :; else exit 1; fi
+    CONTAINERD_ACTIVE=1
+    if module::remove; then :; else exit 1; fi
+    grep -qxF state=detached "$(_docker_marker)" || exit 1
+    if module::install; then :; else exit 1; fi
+    grep -qxF state=installed "$(_docker_marker)" || exit 1
+    if module::check && module::verify; then :; else exit 1; fi
+  '
+
+assert_status "docker inactive runtime repair sees packages installed after cached absence" 0 \
+  bash -c "$PRE; $MOD_READY"'
+    _docker_marker_write installed || exit 1
+    RPM_INSTALLED="docker-ce docker-ce-cli docker-compose-plugin"
+    CONTAINERD_ACTIVE=0
+    if module::check; then exit 1; fi
+    if module::install; then :; else exit 1; fi
+    if module::check && module::verify; then :; else exit 1; fi
+  '
+
+RUNTIME_REFUSAL='
+marker_state="$1"; fault="$2"
+RPM_INSTALLED="docker-ce docker-ce-cli containerd.io docker-compose-plugin"
+CONTAINERD_ACTIVE=1
+if [ "$marker_state" != absent ]; then
+  _docker_marker_write "$marker_state" || exit 1
+  cp "$(_docker_marker)" "$HOME/marker.before" || exit 1
+  marker_inode="$(stat -c %i "$(_docker_marker)")" || exit 1
+  if [ "$marker_state" != detached ]; then
+    cp "$(_docker_repo_source)" "$(_docker_repo_file)" || exit 1
+    cp "$(_docker_repo_file)" "$HOME/repo.before" || exit 1
+  fi
+fi
+case "$fault" in
+  unmarked) ;;
+  package_missing) RPM_INSTALLED="docker-ce docker-ce-cli docker-compose-plugin" ;;
+  package_containerd) RPM_INSTALLED+=" containerd" ;;
+  package_crio) RPM_INSTALLED+=" cri-o" ;;
+  package_kubelet) RPM_INSTALLED+=" kubelet" ;;
+  active_crio) CRIO_ACTIVE=1 ;;
+  active_kubelet) KUBELET_ACTIVE=1 ;;
+  fragment_custom) CONTAINERD_FRAGMENT=/etc/systemd/system/containerd.service ;;
+  fragment_runtime) CONTAINERD_FRAGMENT=/run/systemd/system/containerd.service ;;
+  fragment_empty) CONTAINERD_FRAGMENT= ;;
+  fragment_multiline) CONTAINERD_FRAGMENT="/usr/lib/systemd/system/containerd.service
+/etc/systemd/system/containerd.service" ;;
+  fragment_error) CONTAINERD_FRAGMENT_RC=1 ;;
+  dropins) CONTAINERD_DROPINS=/etc/systemd/system/containerd.service.d/custom.conf ;;
+  dropins_error) CONTAINERD_DROPINS_RC=1 ;;
+  reload_needed) CONTAINERD_RELOAD=yes ;;
+  reload_empty) CONTAINERD_RELOAD= ;;
+  reload_multiline) CONTAINERD_RELOAD="no
+yes" ;;
+  reload_error) CONTAINERD_RELOAD_RC=1 ;;
+  owner_empty) CONTAINERD_UNIT_OWNER= ;;
+  owner_foreign) CONTAINERD_UNIT_OWNER=containerd-99.0.0-1.fc99.x86_64 ;;
+  owner_prefix) CONTAINERD_UNIT_OWNER=containerd.io-foreign-1.0-1.fc99.x86_64 ;;
+  owner_numeric_prefix) CONTAINERD_UNIT_OWNER=containerd.io-2custom-1.0-1.fc99.x86_64 ;;
+  owner_missing_release) CONTAINERD_UNIT_OWNER=containerd.io-99.0.0 ;;
+  owner_empty_version) CONTAINERD_UNIT_OWNER=containerd.io--1.fc99.x86_64 ;;
+  owner_empty_release) CONTAINERD_UNIT_OWNER=containerd.io-99.0.0- ;;
+  owner_whitespace) CONTAINERD_UNIT_OWNER="containerd.io-99.0.0-1.fc99.x86_64 other" ;;
+  owner_multiline) CONTAINERD_UNIT_OWNER="containerd.io-99.0.0-1.fc99.x86_64
+containerd.io-98.0.0-1.fc99.x86_64" ;;
+  owner_error) CONTAINERD_OWNER_RC=1 ;;
+  *) exit 2 ;;
+esac
+if module::install >/dev/null 2>&1; then exit 1; fi
+if [ "$marker_state" = absent ]; then
+  [ ! -e "$(_docker_marker)" ] || exit 1
+else
+  cmp -s "$HOME/marker.before" "$(_docker_marker)" || exit 1
+  [ "$(stat -c %i "$(_docker_marker)")" = "$marker_inode" ] || exit 1
+fi
+if [ -e "$HOME/repo.before" ]; then
+  cmp -s "$HOME/repo.before" "$(_docker_repo_file)" || exit 1
+else
+  [ ! -e "$(_docker_repo_file)" ] || exit 1
+fi
+[ ! -s "$DNF_LOG" ] && [ ! -s "$RPMKEYS_LOG" ] || exit 1
+if grep -Eq "^(enable|disable) --now docker.service$" "$SYSTEMCTL_LOG"; then exit 1; fi
+'
+
+assert_status "docker unmarked vendor containerd remains a conflict before mutation" 0 \
+  bash -c "$PRE; $RUNTIME_REFUSAL" _ absent unmarked
+
+for marker_state in installing installed detached; do
+  for fault in package_missing package_containerd package_crio package_kubelet \
+    active_crio active_kubelet fragment_custom fragment_runtime fragment_empty \
+    fragment_multiline fragment_error dropins dropins_error reload_needed \
+    reload_empty reload_multiline reload_error owner_empty owner_foreign \
+    owner_prefix owner_numeric_prefix owner_missing_release owner_empty_version \
+    owner_empty_release owner_whitespace owner_multiline owner_error; do
+    assert_status "docker $marker_state refuses runtime $fault before mutation" 0 \
+      bash -c "$PRE; $RUNTIME_REFUSAL" _ "$marker_state" "$fault"
+  done
+done

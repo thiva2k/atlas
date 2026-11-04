@@ -18,6 +18,52 @@ independent review.
 
 ## Active goal and current checkpoint
 
+Docker audit finding 13 is implemented and independently reviewed. Managed
+repair and detached re-enrollment allow an active containerd only with recorded
+Atlas intent, installed containerd.io, the exact loaded vendor unit, no effective
+drop-ins or pending reload, and an exact successful RPM package-owner response.
+Unmarked and foreign runtime cases still refuse before mutation. The change is
+module-local; repository ownership and package/service behavior are unchanged.
+
+Tests-first RED used unchanged Docker production at HEAD `34798f5` and passed
+**134 assertions with 3 predicted failures** (137 total, 51 existing + 86 new).
+Probe exited 0 (`cac57a`); session `57116` is terminal, exit 1 (`2c6d2b`).
+RED log SHA-256:
+`acbfea987839de9de2db7588177a874b0a2a241a7614c25f46a0973294139011`.
+Fresh connected Ponytail implementation review passed before GREEN; scoped gstack
+checklist and Karpathy guidance were applied. Root's full isolated GREEN passed
+**2,501 assertions, 0 failures**, including all 137 Docker assertions, recursive
+shell syntax and all 31 module contracts. Session `70766` is terminal, exit 0
+(`b09961`), with `FULL_SUITE_EXIT=0`; root independently counted passing/failing
+labels. The GREEN enclosure probe passed, exit 0 (`e3ec60`). Log SHA-256:
+`b9cd36e81e1febbc84c909c082beca5ce78ffec40df08d8fdb715bd266315e84`.
+Reviewed 403-file GREEN manifest SHA-256:
+`a4004751871818a81e8b8fcdb67a4ae27b9867f57d3049c4aeb9eac34b74b545`.
+Module SHA-256:
+`6f127864b93438c9dd833a4c0efc7146cdf0cade97b262f23645e46120bff038`.
+Reviewed tests unchanged from RED:
+`91954aca1368472608ece2f8b8a66b8adb1a48c0876e941c2d258f519b8f142a`.
+
+Validation used private HOME/XDG/Atlas configuration/GPG/runtime/temp paths,
+no desktop/session bus or network, and mocked Docker/package/service commands.
+The synthetic Git source excludes 51 historical .superpowers files and the two
+new public reports; it does not establish live-checkout ignore cleanliness.
+All workloads are terminal. Final independent and root report/evidence reviews
+accepted this runtime-only checkpoint. Verified author/committer identity is
+thiva2k; the reviewed seven-file local commit is next. No push, native Docker
+qualification or milestone completion is claimed.
+
+Next: independently review the separate Docker repository-ownership design,
+then tests-first fixes for historical-template marker coupling, edited/linked
+repository preservation, and repo_created flag preservation. The proposed
+pending-target metadata design is private and awaits independent/root review;
+no follow-up code or tests are implemented. RFC-0040/0041 remain pending.
+Unrelated changes remain preserved. Private work: `.local/state/atlas/ponytail-docker-fix-20261104/`.
+Public reports: `docs/reports/2026-11-04-docker-runtime-repair.md` and
+`docs/reports/2026-11-04-docker-runtime-review.md`.
+
+Previous reviewed checkpoint (2026-11-04):
+
 Claude audit finding 18 reproduced in root's isolated focused RED:
 **48 passed, 8 failed** across 56 assertions. All eight predicted source-upgrade
 regressions failed; the 44 existing tests and four new guard assertions passed.
@@ -49,10 +95,12 @@ The isolated source excludes 51 historical `.superpowers/sdd/` tracked files
 and the two new public reports. Its synthetic index does not establish live
 checkout ignore cleanliness. All workloads are terminal.
 Final independent and root evidence reviews accepted the source, logs and
-reports. Next: the seven-file local checkpoint using verified `thiva2k` identity.
-Afterwards assess Docker audit
-finding 13 and related repository-template consistency, then follow design and
-tests-first review before implementation.
+reports. The seven-file local checkpoint is committed as `34798f5`
+(`fix: recover Claude installations after template changes`) using verified
+`thiva2k` author and committer identity; the staged whitespace check passed.
+All workloads are terminal. Nothing is pushed. Next: assess Docker audit finding
+13 and related repository-template consistency, then follow design and
+tests-first review before implementation within the authorized goal.
 Private design/evidence:
 `.local/state/atlas/ponytail-claude-fix-20261104/`.
 No native qualification, milestone completion or publication is claimed.

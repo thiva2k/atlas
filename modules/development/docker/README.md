@@ -43,6 +43,14 @@ not run workload commands such as `docker run`, `pull`, `build`, or `prune`.
 healthy as an Atlas-managed installation. It fails only for broken
 Atlas-managed state.
 
+Repair and re-enrollment after safe detachment allow an active `containerd`
+service only when an existing Atlas marker records Docker CE intent,
+`containerd.io` is installed, and systemd reports its RPM-owned vendor unit with
+no drop-ins or pending daemon reload. Missing or ambiguous provenance is a
+conflict. An unmarked installation still refuses active containerd; foreign
+`containerd`, CRI-O, and Kubernetes packages or active CRI-O/Kubernetes services
+remain conflicts even when Atlas manages Docker.
+
 `backup` and `restore` are documented no-ops because Docker workloads and data
 are user-owned, large, non-portable, and unsafe for Atlas to restore over a live
 workstation.

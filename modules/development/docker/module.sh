@@ -376,11 +376,32 @@ _docker_external_docker_conflict_present() {
   return 1
 }
 
+_docker_containerd_provenance_valid() {
+  # A vendor unit supports existing Atlas intent; it never grants ownership.
+  case "${_DOCKER_MARKER_STATE:-absent}" in
+    installing|installed|detached) ;;
+    *) return 1 ;;
+  esac
+  _docker_pkg_present containerd.io || return 1
+  local fragment dropins reload owner
+  fragment="$(systemctl show --property=FragmentPath --value containerd.service 2>/dev/null)" || return 1
+  [ "$fragment" = /usr/lib/systemd/system/containerd.service ] || return 1
+  dropins="$(systemctl show --property=DropInPaths --value containerd.service 2>/dev/null)" || return 1
+  [ -z "$dropins" ] || return 1
+  reload="$(systemctl show --property=NeedDaemonReload --value containerd.service 2>/dev/null)" || return 1
+  [ "$reload" = no ] || return 1
+  owner="$(os::pkg_owner "$fragment")" || return 1
+  # RPM VERSION and RELEASE cannot contain hyphens: require the exact NAME.
+  [[ "$owner" =~ ^containerd\.io-[^-[:space:]]+-[^-[:space:]]+$ ]]
+}
+
 _docker_runtime_conflict_present() {
   _docker_pkg_present containerd && return 0
   _docker_pkg_present cri-o && return 0
   _docker_pkg_present kubelet && return 0
-  _docker_service_active_named containerd.service && return 0
+  if _docker_service_active_named containerd.service && ! _docker_containerd_provenance_valid; then
+    return 0
+  fi
   _docker_service_active_named crio.service && return 0
   _docker_service_active_named kubelet.service && return 0
   return 1
