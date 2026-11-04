@@ -220,6 +220,10 @@ _ghostty_binary_ok() {
       ghostty-*) ;;
       *) log::error "Ghostty binary is not owned by the ghostty RPM: $bin"; return 1 ;;
     esac
+  else
+    log::error "cannot establish Ghostty RPM ownership: $bin"
+    log::error "  fix: restore the Ghostty RPM installation and a working RPM database before retrying"
+    return 1
   fi
   "$bin" --version >/dev/null 2>&1 || { log::error "Ghostty binary is not runnable"; return 1; }
 }
@@ -243,6 +247,11 @@ _ghostty_preflight_unmanaged() {
   if [ -e "$(_ghostty_config_file)" ] || [ -L "$(_ghostty_config_file)" ]; then
     log::error "Ghostty config.ghostty already exists and is not Atlas-owned: $(_ghostty_config_file)"
     log::error "  fix: move it to user.ghostty or remove it before Atlas manages Ghostty"
+    return 1
+  fi
+  if [ -e "$(_ghostty_theme_file)" ] || [ -L "$(_ghostty_theme_file)" ]; then
+    log::error "Ghostty atlas-reference theme already exists and is not Atlas-owned: $(_ghostty_theme_file)"
+    log::error "  fix: move or rename it before Atlas manages Ghostty"
     return 1
   fi
   if _ghostty_unmanaged_present; then

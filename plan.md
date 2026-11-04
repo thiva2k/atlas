@@ -18,6 +18,41 @@ container results qualify only the behavior they exercise.
 
 Current execution (2026-11-04):
 
+Ghostty audit findings 9 and 19 reproduced in root's isolated focused RED:
+**49 passed, 17 failed** across 66 assertions. All five theme-conflict cases and
+all twelve owner-query-failure cases failed as predicted; the remaining controls
+and 38 existing assertions passed. The probe exited 0 (`1f4fba`); session `24817`
+is terminal, exit 1 (`464dde`). RED log SHA-256:
+`8df1b6b89c9b3dfc010e27481a3eed3248653ada6f506eee4fcba342a0dd1a66`.
+Root authorized the minimal implementation after reviewing actual RED evidence.
+The module now rejects existing first-enrollment theme paths before any mutation
+and returns on failed RPM ownership queries before binary execution. README
+safety/recovery guidance is updated. The 28 reviewed regressions are unchanged;
+PRE uses private HOME/XDG/GPG/runtime/temp paths, scrubs the desktop session,
+records binary execution and refuses unexpected privileged commands.
+Syntax and whitespace checks pass. Fresh connected Ponytail implementation
+review accepted the module, README and unchanged tests with no new findings.
+Root's full isolated GREEN passed **2,403 tests, 0 failures**, including all
+66 Ghostty assertions, Bash syntax and 31 module-contract checks. Session `90675`
+is terminal, exit 0 (`c9e18d`), with `FULL_SUITE_EXIT=0`; root independently
+counted all 2,403 passing assertion labels. GREEN log SHA-256:
+`5f6e2a8a90549b6bfa7dd69d3886df792f96297af7922e121bde1bd7c98cac29`.
+The GREEN enclosure probe passed, exit 0 (`5055e5`). Reviewed 399-file source
+manifest SHA-256:
+`2f0d2c855c3fe2619dc68a547ae54af818a4987022b1b594fd2b78d4baf08304`.
+The isolated source excludes 51 historical `.superpowers/sdd/` tracked files
+and the two new public reports; its synthetic index does not establish live
+checkout ignore cleanliness. All workloads are terminal. No author workloads
+run. Final independent and root evidence reviews accepted the source, logs and
+reports. The seven-file local checkpoint remains pending. No native
+qualification or milestone completion is claimed. Next: create the checkpoint,
+then assess Claude's source-upgrade marker failure (audit finding 18) separately;
+RFC-0040/0041 remain pending. Private design/evidence:
+`.local/state/atlas/ponytail-ghostty-fix-20261104/`.
+Public repair report: `docs/reports/2026-11-04-ghostty-ownership-repair.md`.
+
+Previous reviewed checkpoint (2026-11-04):
+
 Fastfetch audit finding 10 reproduced in root's isolated RED: **29 passed,
 5 failed**, covering all five detached-conflict regressions; clean reinstall
 and the 28 existing cases passed. Probe exited 0 (`684d87`); session `7706` is
@@ -37,9 +72,11 @@ The GREEN probe passed (exit 0, `84e3f1`); reviewed 397-file source manifest SHA
 The isolated source excludes 51 historical `.superpowers/sdd/` tracked files and
 the two new public reports; no live-checkout ignore-cleanliness claim is made.
 All workloads are terminal. Final independent evidence review and root review
-accepted the logs, reviewed source and reports. Next: a seven-file local
-checkpoint. No author workloads run. After that checkpoint, assess Ghostty's
-first-enrollment unowned-theme overwrite (audit finding 9) as a separate scope.
+accepted the logs, reviewed source and reports. The seven-file local
+checkpoint was completed as `19c4cde` (`fix: preserve user Fastfetch config after
+detach`) using `thiva2k`, with exactly seven reviewed files and a passing staged
+whitespace check. No author workloads run. Next: assess Ghostty's first-enrollment
+unowned-theme overwrite (audit finding 9) as a separate scope.
 Private evidence: `.local/state/atlas/ponytail-fastfetch-fix-20261103/`.
 Report: `docs/reports/2026-11-04-fastfetch-detached-reinstall-repair.md`.
 RFC-0040/0041 remain pending. Nothing is pushed; no milestone completion or

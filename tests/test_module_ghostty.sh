@@ -8,15 +8,23 @@ PRE='
 set -euo pipefail
 HOME="$(mktemp -d)"; export HOME
 trap "rm -rf \"$HOME\"" EXIT
-XDG_CONFIG_HOME="$HOME/.config"; export XDG_CONFIG_HOME
-ATLAS_CONFIG_HOME="$HOME/.config/atlas"; export ATLAS_CONFIG_HOME
+export XDG_CONFIG_HOME="$HOME/.config" XDG_STATE_HOME="$HOME/.local/state"
+export XDG_DATA_HOME="$HOME/.local/share" XDG_CACHE_HOME="$HOME/.cache"
+export XDG_CONFIG_DIRS="$HOME/system-config" XDG_DATA_DIRS="$HOME/system-data"
+export XDG_RUNTIME_DIR="$HOME/runtime" ATLAS_CONFIG_HOME="$HOME/.config/atlas"
+export GNUPGHOME="$HOME/gnupg" TMPDIR="$HOME/tmp"
+export DBUS_SESSION_BUS_ADDRESS="unix:path=$XDG_RUNTIME_DIR/no-session-bus"
+unset DBUS_STARTER_ADDRESS DBUS_STARTER_BUS_TYPE DISPLAY WAYLAND_DISPLAY
+mkdir -p "$XDG_CONFIG_HOME" "$XDG_STATE_HOME" "$XDG_DATA_HOME" "$XDG_CACHE_HOME" "$XDG_RUNTIME_DIR" "$XDG_CONFIG_DIRS" "$XDG_DATA_DIRS" "$GNUPGHOME" "$TMPDIR"
+chmod 700 "$XDG_RUNTIME_DIR"
 ATLAS_STATE_DIR="$HOME/.local/state/atlas"; export ATLAS_STATE_DIR
 GHOSTTY_CONFIG_DIR="$XDG_CONFIG_HOME/ghostty"; export GHOSTTY_CONFIG_DIR
 GHOSTTY_REPO_FILE="$HOME/etc/yum.repos.d/_copr:copr.fedorainfracloud.org:scottames:ghostty.repo"; export GHOSTTY_REPO_FILE
 GHOSTTY_DESKTOP_FILE="$HOME/share/applications/com.mitchellh.ghostty.desktop"; export GHOSTTY_DESKTOP_FILE
 GHOSTTY_BIN="$HOME/bin/ghostty"; export GHOSTTY_BIN
 DNF_LOG="$HOME/dnf.log"; export DNF_LOG
-: > "$DNF_LOG"
+GHOSTTY_ARGV_LOG="$HOME/ghostty.argv"; export GHOSTTY_ARGV_LOG
+: > "$DNF_LOG"; : > "$GHOSTTY_ARGV_LOG"
 mkdir -p "$HOME/bin" "$(dirname "$GHOSTTY_REPO_FILE")" "$(dirname "$GHOSTTY_DESKTOP_FILE")"
 
 source "$ATLAS_ROOT/internal/error.sh"
@@ -47,6 +55,7 @@ os::dnf_install() {
         GHOSTTY_RPM_OWNER=ghostty; export GHOSTTY_RPM_OWNER
         cat > "$GHOSTTY_BIN" <<EOF
 #!/usr/bin/env bash
+printf "%s\n" "\$*" >> "\$GHOSTTY_ARGV_LOG"
 [ "\${1:-}" = "--version" ] && { printf "Ghostty 1.2.3 (mock)\n"; exit 0; }
 exit 0
 EOF
@@ -63,13 +72,14 @@ _ghostty_run_privileged() {
       DNF_COPR=1; export DNF_COPR
       printf "[copr:copr.fedorainfracloud.org:scottames:ghostty]\nname=Copr repo for ghostty owned by scottames\nbaseurl=https://download.copr.fedorainfracloud.org/results/scottames/ghostty/fedora-\$releasever-\$basearch/\nenabled=1\ngpgcheck=1\n" > "$GHOSTTY_REPO_FILE"
       ;;
-    *) "$@" ;;
+    *) printf "unexpected privileged command\n" >&2; return 97 ;;
   esac
 }
 _ghostty_dnf_copr_available() { [ "${DNF_COPR:-0}" = 1 ]; }
 rpm() {
   case "$*" in
     "-qf $GHOSTTY_BIN")
+      [ "${GHOSTTY_RPM_QUERY_STATUS:-0}" = 0 ] || return "$GHOSTTY_RPM_QUERY_STATUS"
       [ "${GHOSTTY_RPM_OWNER:-}" = ghostty ] && printf "ghostty-1.2.3-1.fc99.x86_64\n" && return 0
       [ -n "${GHOSTTY_RPM_OWNER:-}" ] && printf "%s-1.0-1.fc99.x86_64\n" "$GHOSTTY_RPM_OWNER" && return 0
       return 1
@@ -197,3 +207,112 @@ assert_status "ghostty runner verify succeeds before install" 0 \
 
 assert_status "ghostty runner doctor uses verify contract" 0 \
   bash -c "$PRE; set +e; set -uo pipefail; source \"\$ATLAS_ROOT/internal/module.sh\"; source \"\$ATLAS_ROOT/internal/runner.sh\"; runner::run doctor development/ghostty"
+
+# First enrollment must reject every existing theme before acquiring ownership.
+# Hook conditions match the runner: errexit must not hide missing checks.
+for conflict in regular identical symlink dangling directory; do
+  assert_status "ghostty first install refuses $conflict theme before mutation" 0 \
+    bash -c "$PRE"'
+      theme="$(_ghostty_theme_file)"
+      mkdir -p "$(dirname "$theme")"
+      case "$1" in
+        regular) printf "user theme\n" > "$theme" ;;
+        identical) cp "$(_ghostty_theme_source)" "$theme" ;;
+        symlink)
+          printf "user target\n" > "$HOME/target"
+          cp "$HOME/target" "$HOME/target.before"
+          ln -s "$HOME/target" "$theme"
+          ;;
+        dangling) ln -s "$HOME/missing-target" "$theme" ;;
+        directory)
+          mkdir "$theme"
+          printf "user child\n" > "$theme/child"
+          ;;
+      esac
+      cp -a "$theme" "$HOME/theme.before"
+      if module::install; then exit 1; fi
+      [ ! -e "$(_ghostty_marker)" ]
+      [ ! -e "$GHOSTTY_REPO_FILE" ]
+      [ ! -s "$DNF_LOG" ]
+      [ ! -s "$GHOSTTY_ARGV_LOG" ]
+      [ ! -e "$GHOSTTY_BIN" ]
+      [ ! -e "$GHOSTTY_DESKTOP_FILE" ]
+      [ ! -e "$(_ghostty_config_file)" ]
+      [ "$(stat -c %a "$HOME/theme.before")" = "$(stat -c %a "$theme")" ]
+      case "$1" in
+        regular|identical) cmp -s "$HOME/theme.before" "$theme" ;;
+        directory)
+          [ -d "$theme" ]
+          [ ! -L "$theme" ]
+          cmp -s "$HOME/theme.before/child" "$theme/child"
+          ;;
+        symlink|dangling)
+          [ -L "$theme" ]
+          [ "$(readlink "$HOME/theme.before")" = "$(readlink "$theme")" ]
+          if [ "$1" = symlink ]; then
+            cmp -s "$HOME/target.before" "$HOME/target"
+          else
+            [ ! -e "$HOME/missing-target" ]
+          fi
+          ;;
+      esac
+      if ! module::verify; then exit 1; fi
+    ' bash "$conflict"
+done
+
+assert_status "ghostty clean first install creates healthy managed state" 0 \
+  bash -c "$PRE"'
+    if ! module::install; then exit 1; fi
+    grep -qxF state=installed "$(_ghostty_marker)"
+    cmp -s "$(_ghostty_config_source)" "$(_ghostty_config_file)"
+    cmp -s "$(_ghostty_theme_source)" "$(_ghostty_theme_file)"
+    grep -qxF ghostty "$DNF_LOG"
+    if ! module::check; then exit 1; fi
+    if ! module::verify; then exit 1; fi
+  '
+
+# Use the real legacy owner helper: it collapses no-owner, query errors and
+# unavailable RPM to failure. None may execute an unverified managed binary.
+for hook in check verify install update; do
+  for ownership in expected wrong no-owner backend-error unavailable; do
+    assert_status "ghostty $hook enforces $ownership RPM ownership before execution" 0 \
+      bash -c "$PRE"'
+        if ! module::install; then exit 1; fi
+        : > "$GHOSTTY_ARGV_LOG"
+        case "$2" in
+          expected) ;;
+          wrong)
+            rpm() { printf "other-package-1.0-1.fc99.x86_64\n"; }
+            ;;
+          no-owner) GHOSTTY_RPM_QUERY_STATUS=1 ;;
+          backend-error) GHOSTTY_RPM_QUERY_STATUS=2 ;;
+          unavailable) GHOSTTY_RPM_QUERY_STATUS=127 ;;
+        esac
+        if "module::$1"; then rc=0; else rc=$?; fi
+        if [ "$2" = expected ]; then
+          [ "$rc" = 0 ]
+          grep -qxF -- --version "$GHOSTTY_ARGV_LOG"
+        else
+          [ "$rc" != 0 ]
+          [ ! -s "$GHOSTTY_ARGV_LOG" ]
+        fi
+      ' bash "$hook" "$ownership"
+  done
+done
+
+for state in absent detached; do
+  assert_status "ghostty $state verify skips failed owner query and binary execution" 0 \
+    bash -c "$PRE"'
+      if ! module::install; then exit 1; fi
+      if [ "$1" = detached ]; then
+        if ! module::remove; then exit 1; fi
+      else
+        rm "$(_ghostty_marker)"
+      fi
+      : > "$GHOSTTY_ARGV_LOG"
+      rpm() { printf "unexpected query\n" >> "$HOME/rpm.log"; return 2; }
+      if ! module::verify; then exit 1; fi
+      [ ! -s "$GHOSTTY_ARGV_LOG" ]
+      [ ! -e "$HOME/rpm.log" ]
+    ' bash "$state"
+done

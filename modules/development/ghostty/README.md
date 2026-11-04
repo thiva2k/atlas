@@ -15,7 +15,17 @@ Fedora, then applies Atlas-owned Ghostty defaults.
 
 Atlas owns only the marker, the COPR/package intent it records, and the
 Ghostty config/theme files it creates. It does not adopt an existing
-`config.ghostty` or unmanaged Ghostty installation.
+`config.ghostty`, `themes/atlas-reference` or unmanaged Ghostty installation.
+First enrollment refuses an existing theme before changing the install marker,
+repository, packages or configuration, even when its contents match Atlas's
+theme. Move or rename that theme to preserve it before retrying.
+
+Managed binary health checks require a successful RPM ownership query with the
+expected Ghostty owner before running `ghostty --version`. An unowned binary,
+failed query or unavailable RPM backend fails verification without executing
+the binary. Restore the Ghostty RPM installation and a working RPM database
+before retrying. Unmanaged and detached installations still pass `verify`
+without asserting package health.
 
 Put user-specific Ghostty settings in:
 
