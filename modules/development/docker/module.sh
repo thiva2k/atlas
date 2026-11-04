@@ -10,6 +10,7 @@ MODULE_DEPENDS=()
 
 _DOCKER_MODULE_DIR="$(cd -P "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
+_DOCKER_REPO_PRIVILEGED=0
 _DOCKER_PACKAGES=(docker-ce docker-ce-cli containerd.io docker-compose-plugin)
 _DOCKER_REPO_ID="docker-ce-stable"
 _DOCKER_REPO_URL='https://download.docker.com/linux/fedora/$releasever/$basearch/stable'
@@ -46,118 +47,279 @@ _docker_marker_init() {
   _DOCKER_MARKER_SOURCE=
   _DOCKER_MARKER_REPO_CREATED=
   _DOCKER_MARKER_REPO_SHA=
+  _DOCKER_MARKER_REPO_PENDING=
+  _DOCKER_MARKER_REPO_WITNESS=
+}
+
+_docker_hash_valid() { [[ "$1" =~ ^[0-9a-f]{64}$ ]]; }
+_docker_witness_valid() { [[ "$1" =~ ^\.docker-ce\.repo\.[a-zA-Z0-9]{12}$ ]]; }
+
+_docker_marker_path_ok() {
+  local marker="$(_docker_marker)"
+  if [ -e "$marker" ] || [ -L "$marker" ]; then
+    [ ! -L "$marker" ] && [ -f "$marker" ] && [ -r "$marker" ] || {
+      log::error "Docker marker is not a readable regular file: $marker"; return 1; }
+  fi
 }
 
 _docker_marker_load() {
   _docker_marker_init
-  local marker line key val seen_schema=0 seen_state=0 seen_mode=0 seen_source=0 seen_created=0 seen_sha=0
+  local marker line key val marker_mode
+  local -A seen=()
   marker="$(_docker_marker)"
+  _docker_marker_path_ok || return 1
   [ -e "$marker" ] || return 0
-  if [ -L "$marker" ] || [ ! -f "$marker" ] || [ ! -r "$marker" ]; then
-    log::error "Docker marker is not a readable regular file: $marker"
-    return 1
-  fi
-  local marker_mode
   marker_mode="$(stat -c '%a' "$marker" 2>/dev/null)" || { log::error "cannot inspect Docker marker mode"; return 1; }
-  [ "$marker_mode" = "600" ] || { log::error "Docker marker mode must be 600: $marker"; return 1; }
+  [ "$marker_mode" = 600 ] || { log::error "Docker marker mode must be 600: $marker"; return 1; }
   while IFS= read -r line || [ -n "$line" ]; do
     line="${line%$'\r'}"
     [ -z "$line" ] && continue
     case "$line" in \#*) continue ;; esac
-    case "$line" in
-      *=*) key="${line%%=*}"; val="${line#*=}" ;;
-      *) log::error "Docker marker has an invalid line: $line"; return 1 ;;
-    esac
+    case "$line" in *=*) key="${line%%=*}"; val="${line#*=}" ;; *) log::error "Docker marker has an invalid line"; return 1 ;; esac
     case "$key" in
-      schema) [ "$val" = "1" ] || { log::error "Docker marker schema is unsupported: $val"; return 1; }; seen_schema=1 ;;
-      state)
-        case "$val" in installing|installed|detached) _DOCKER_MARKER_STATE="$val" ;; *) log::error "Docker marker state is invalid: $val"; return 1 ;; esac
-        seen_state=1
-        ;;
-      mode) _DOCKER_MARKER_MODE="$val"; seen_mode=1 ;;
-      package_source) _DOCKER_MARKER_SOURCE="$val"; seen_source=1 ;;
-      repo_created) case "$val" in 0|1) _DOCKER_MARKER_REPO_CREATED="$val" ;; *) log::error "Docker marker repo_created is invalid: $val"; return 1 ;; esac; seen_created=1 ;;
-      repo_sha256) case "$val" in [0-9a-f][0-9a-f]*) _DOCKER_MARKER_REPO_SHA="$val" ;; *) log::error "Docker marker repo_sha256 is invalid"; return 1 ;; esac; seen_sha=1 ;;
+      schema|state|mode|package_source|repo_created|repo_sha256|repo_pending_sha256|repo_pending_file) ;;
       *) log::error "Docker marker has an unknown key: $key"; return 1 ;;
     esac
+    [ -z "${seen[$key]:-}" ] || { log::error "Docker marker repeats $key"; return 1; }
+    seen[$key]=1
+    case "$key" in
+      schema) [ "$val" = 1 ] || { log::error "Docker marker schema is unsupported"; return 1; } ;;
+      state) case "$val" in installing|installed|detached) _DOCKER_MARKER_STATE="$val" ;; *) log::error "Docker marker state is invalid"; return 1 ;; esac ;;
+      mode) _DOCKER_MARKER_MODE="$val" ;;
+      package_source) _DOCKER_MARKER_SOURCE="$val" ;;
+      repo_created) case "$val" in 0|1) _DOCKER_MARKER_REPO_CREATED="$val" ;; *) log::error "Docker marker repo_created is invalid"; return 1 ;; esac ;;
+      repo_sha256) _docker_hash_valid "$val" || { log::error "Docker marker repo_sha256 is invalid"; return 1; }; _DOCKER_MARKER_REPO_SHA="$val" ;;
+      repo_pending_sha256) _docker_hash_valid "$val" || { log::error "Docker marker pending hash is invalid"; return 1; }; _DOCKER_MARKER_REPO_PENDING="$val" ;;
+      repo_pending_file) _docker_witness_valid "$val" || { log::error "Docker marker pending filename is invalid"; return 1; }; _DOCKER_MARKER_REPO_WITNESS="$val" ;;
+    esac
   done < "$marker"
-
-  [ "$seen_schema" -eq 1 ] || { log::error "Docker marker is missing schema"; return 1; }
-  [ "$seen_state" -eq 1 ] || { log::error "Docker marker is missing state"; return 1; }
-  [ "$seen_mode" -eq 1 ] || { log::error "Docker marker is missing mode"; return 1; }
-  [ "$seen_source" -eq 1 ] || { log::error "Docker marker is missing package_source"; return 1; }
-  [ "$seen_created" -eq 1 ] || { log::error "Docker marker is missing repo_created"; return 1; }
-  [ "$seen_sha" -eq 1 ] || { log::error "Docker marker is missing repo_sha256"; return 1; }
-  [ "$_DOCKER_MARKER_MODE" = "rootful-system" ] || { log::error "Docker marker mode is unsupported: $_DOCKER_MARKER_MODE"; return 1; }
-  [ "$_DOCKER_MARKER_SOURCE" = "$_DOCKER_REPO_ID" ] || { log::error "Docker marker package_source is unsupported: $_DOCKER_MARKER_SOURCE"; return 1; }
-  local expected_repo_sha
-  expected_repo_sha="$(_docker_sha256 "$(_docker_repo_source)")"
-  [ -n "$expected_repo_sha" ] || { log::error "cannot hash Docker repo source"; return 1; }
-  [ "$_DOCKER_MARKER_REPO_SHA" = "$expected_repo_sha" ] || { log::error "Docker marker repo_sha256 does not match Atlas source"; return 1; }
-  return 0
+  for key in schema state mode package_source repo_created repo_sha256; do
+    [ -n "${seen[$key]:-}" ] || { log::error "Docker marker is missing $key"; return 1; }
+  done
+  [ "$_DOCKER_MARKER_MODE" = rootful-system ] || { log::error "Docker marker mode is unsupported"; return 1; }
+  [ "$_DOCKER_MARKER_SOURCE" = "$_DOCKER_REPO_ID" ] || { log::error "Docker marker package source is unsupported"; return 1; }
+  if [ -n "$_DOCKER_MARKER_REPO_PENDING$_DOCKER_MARKER_REPO_WITNESS" ]; then
+    [ "$_DOCKER_MARKER_STATE" = installing ] && [ -n "$_DOCKER_MARKER_REPO_PENDING" ] && [ -n "$_DOCKER_MARKER_REPO_WITNESS" ] || {
+      log::error "Docker pending repository record is incomplete or outside installing state"; return 1; }
+  fi
 }
 
 _docker_marker_write() {
-  local state="$1" marker dir tmp repo_sha
-  marker="$(_docker_marker)"
-  dir="$(dirname "$marker")"
-  repo_sha="$(_docker_sha256 "$(_docker_repo_source)")"
-  [ -n "$repo_sha" ] || { log::error "cannot hash Docker repo source"; return 1; }
+  [ "$#" -eq 3 ] || [ "$#" -eq 5 ] || { log::error "Docker marker write requires explicit ownership fields"; return 1; }
+  local state="$1" created="$2" repo_sha="$3" pending="${4:-}" witness="${5:-}" marker dir tmp
+  case "$state" in installing|installed|detached) ;; *) return 1 ;; esac
+  case "$created" in 0|1) ;; *) return 1 ;; esac
+  _docker_hash_valid "$repo_sha" || return 1
+  if [ "$#" -eq 5 ]; then
+    [ "$state" = installing ] && _docker_hash_valid "$pending" && _docker_witness_valid "$witness" || return 1
+  fi
+  _docker_marker_path_ok || return 1
+  marker="$(_docker_marker)"; dir="$(dirname "$marker")"
   mkdir -p "$dir" || { log::error "cannot create $dir"; return 1; }
   chmod 700 "$dir" || { log::error "cannot secure $dir"; return 1; }
   tmp="$(mktemp "$dir/.development-docker.XXXXXX")" || { log::error "cannot create a marker temp file in $dir"; return 1; }
   {
-    printf 'schema=1\n'
-    printf 'state=%s\n' "$state"
-    printf 'mode=rootful-system\n'
-    printf 'package_source=%s\n' "$_DOCKER_REPO_ID"
-    printf 'repo_created=1\n'
-    printf 'repo_sha256=%s\n' "$repo_sha"
-  } > "$tmp" || { rm -f "$tmp"; log::error "cannot write $tmp"; return 1; }
-  chmod 600 "$tmp" || { rm -f "$tmp"; log::error "cannot secure $tmp"; return 1; }
-  mv -f "$tmp" "$marker" || { rm -f "$tmp"; log::error "cannot replace $marker"; return 1; }
+    printf 'schema=1\nstate=%s\nmode=rootful-system\npackage_source=%s\nrepo_created=%s\nrepo_sha256=%s\n' \
+      "$state" "$_DOCKER_REPO_ID" "$created" "$repo_sha"
+    if [ -n "$pending" ]; then printf 'repo_pending_sha256=%s\nrepo_pending_file=%s\n' "$pending" "$witness"; fi
+  } > "$tmp" || { rm -f -- "$tmp"; log::error "cannot write $tmp"; return 1; }
+  chmod 600 "$tmp" || { rm -f -- "$tmp"; log::error "cannot secure $tmp"; return 1; }
+  if ! _docker_marker_path_ok || ! mv -fT -- "$tmp" "$marker"; then
+    rm -f -- "$tmp"; log::error "cannot replace $marker"; return 1
+  fi
+  _DOCKER_MARKER_STATE="$state"
+  _DOCKER_MARKER_MODE=rootful-system
+  _DOCKER_MARKER_SOURCE="$_DOCKER_REPO_ID"
+  _DOCKER_MARKER_REPO_CREATED="$created"
+  _DOCKER_MARKER_REPO_SHA="$repo_sha"
+  _DOCKER_MARKER_REPO_PENDING="$pending"
+  _DOCKER_MARKER_REPO_WITNESS="$witness"
+}
+
+# Installation/removal select this privilege boundary once. Read-only health
+# hooks leave it unset and fail closed if the invoking user cannot inspect files.
+_docker_repo_command() {
+  if [ "${_DOCKER_REPO_PRIVILEGED:-0}" = 1 ]; then _docker_run_privileged "$@"; else "$@"; fi
 }
 
 _docker_repo_source_valid() {
-  local file="$(_docker_repo_source)"
-  [ -r "$file" ] || { log::error "Docker repo source missing: $file"; return 1; }
-  grep -qxF "[$_DOCKER_REPO_ID]" "$file" || { log::error "Docker repo source has wrong repo id"; return 1; }
-  grep -qxF "baseurl=$_DOCKER_REPO_URL" "$file" || { log::error "Docker repo source has wrong baseurl"; return 1; }
-  grep -qxF "gpgcheck=1" "$file" || { log::error "Docker repo source must enable gpgcheck"; return 1; }
-  grep -qxF "gpgkey=$_DOCKER_GPG_URL" "$file" || { log::error "Docker repo source has wrong gpgkey"; return 1; }
+  local file="${1:-$(_docker_repo_source)}"
+  _docker_repo_command test ! -L "$file" && _docker_repo_command test -f "$file" && _docker_repo_command test -r "$file" || {
+    log::error "Docker repository is not a readable regular file: $file"; return 1; }
+  _docker_repo_command grep -qxF "[$_DOCKER_REPO_ID]" "$file" || { log::error "Docker repository has wrong repo id"; return 1; }
+  _docker_repo_command grep -qxF "baseurl=$_DOCKER_REPO_URL" "$file" || { log::error "Docker repository has wrong baseurl"; return 1; }
+  _docker_repo_command grep -qxF "gpgcheck=1" "$file" || { log::error "Docker repository must enable gpgcheck"; return 1; }
+  _docker_repo_command grep -qxF "gpgkey=$_DOCKER_GPG_URL" "$file" || { log::error "Docker repository has wrong gpgkey"; return 1; }
+}
+
+_docker_repo_hash() {
+  local file="$1" result
+  _docker_repo_command test ! -L "$file" && _docker_repo_command test -f "$file" && _docker_repo_command test -r "$file" || return 1
+  result="$(_docker_repo_command sha256sum "$file")" || return 1
+  result="${result%% *}"
+  _docker_hash_valid "$result" || return 1
+  printf '%s\n' "$result"
+}
+
+_docker_repo_absent() {
+  _docker_repo_command test ! -e "$1" && _docker_repo_command test ! -L "$1"
+}
+
+_docker_repo_matches_record() {
+  local actual
+  [ "$_DOCKER_MARKER_REPO_CREATED" = 1 ] || return 1
+  actual="$(_docker_repo_hash "$(_docker_repo_file)")" || return 1
+  [ "$actual" = "$_DOCKER_MARKER_REPO_SHA" ]
 }
 
 _docker_repo_matches_source() {
-  local dest="$(_docker_repo_file)" src="$(_docker_repo_source)"
-  [ -f "$dest" ] || return 1
-  [ "$(_docker_sha256 "$dest")" = "$(_docker_sha256 "$src")" ]
+  local desired
+  _docker_repo_matches_record || return 1
+  _docker_repo_source_valid || return 1
+  desired="$(_docker_repo_hash "$(_docker_repo_source)")" || return 1
+  [ "$desired" = "$_DOCKER_MARKER_REPO_SHA" ]
 }
 
-_docker_write_repo() {
-  _docker_repo_source_valid || return 1
-  local src dest dir tmp
-  src="$(_docker_repo_source)"
-  dest="$(_docker_repo_file)"
-  if _docker_repo_matches_source; then
-    log::info "Docker CE repository already matches Atlas source"
-    return 0
-  fi
-  dir="$(dirname "$dest")"
-  if [ -d "$dir" ] && [ -w "$dir" ]; then
-    tmp="$(mktemp "$dir/.docker-ce.repo.XXXXXX")" || { log::error "cannot create repo temp file in $dir"; return 1; }
-    cp "$src" "$tmp" || { rm -f "$tmp"; log::error "cannot write $tmp"; return 1; }
-    chmod 644 "$tmp" || { rm -f "$tmp"; log::error "cannot chmod $tmp"; return 1; }
-    mv -f "$tmp" "$dest" || { rm -f "$tmp"; log::error "cannot replace $dest"; return 1; }
-  else
-    _docker_run_privileged mkdir -p "$dir" || { log::error "cannot create $dir"; return 1; }
-    tmp="$(_docker_run_privileged mktemp "$dir/.docker-ce.repo.XXXXXX")" || { log::error "cannot create privileged repo temp file in $dir"; return 1; }
-    if ! _docker_run_privileged cp "$src" "$tmp"; then _docker_run_privileged rm -f "$tmp" 2>/dev/null || true; log::error "cannot write $tmp"; return 1; fi
-    if ! _docker_run_privileged chmod 644 "$tmp"; then _docker_run_privileged rm -f "$tmp" 2>/dev/null || true; log::error "cannot chmod $tmp"; return 1; fi
-    if ! _docker_run_privileged mv -f "$tmp" "$dest"; then _docker_run_privileged rm -f "$tmp" 2>/dev/null || true; log::error "cannot replace $dest"; return 1; fi
-  fi
-  log::info "wrote Docker CE repository: $dest"
-  _docker_repo_matches_source || { log::error "Docker CE repository write did not match Atlas source"; return 1; }
+_docker_repo_inspectable() {
+  local dir
+  dir="$(dirname "$(_docker_repo_file)")"
+  if [ ! -e "$dir" ] && [ ! -L "$dir" ]; then dir="$(dirname "$dir")"; fi
+  [ -d "$dir" ] && [ -r "$dir" ] && [ -x "$dir" ] || {
+    log::error "cannot inspect Docker repository directory: $dir"; return 1; }
 }
+
+_docker_repo_preflight() {
+  _docker_repo_inspectable || return 1
+  if [ -n "$_DOCKER_MARKER_REPO_PENDING" ]; then return 0; fi
+  _docker_repo_absent "$(_docker_repo_file)" && return 0
+  _docker_repo_matches_record || {
+    log::error "Docker repository is changed, linked, unreadable, or not Atlas-owned"
+    log::error "  fix: review the existing repository manually; Atlas will not overwrite it"
+    return 1
+  }
+}
+
+_docker_repo_witness_hash_ok() {
+  local actual
+  actual="$(_docker_repo_hash "$1")" || return 1
+  [ "$actual" = "$_DOCKER_MARKER_REPO_PENDING" ]
+}
+
+_docker_repo_cleanup_pending() {
+  local dest="$(_docker_repo_file)" witness="$1" alias="$1.publish" same_as
+  # Ownership is committed before deleting the publication witness. A missing
+  # witness is recoverable only in this committed cleanup phase.
+  [ "$_DOCKER_MARKER_REPO_CREATED" = 1 ] && [ "$_DOCKER_MARKER_REPO_SHA" = "$_DOCKER_MARKER_REPO_PENDING" ] || return 1
+  if ! _docker_repo_absent "$dest"; then _docker_repo_matches_record || return 1; fi
+  if ! _docker_repo_absent "$witness"; then _docker_repo_witness_hash_ok "$witness" || return 1; fi
+  if ! _docker_repo_absent "$alias"; then
+    _docker_repo_witness_hash_ok "$alias" || return 1
+    same_as="$witness"
+    if _docker_repo_absent "$witness"; then same_as="$dest"; _docker_repo_witness_hash_ok "$dest" || return 1; fi
+    _docker_repo_command test "$alias" -ef "$same_as" || return 1
+    _docker_repo_command rm -f -- "$alias" && _docker_repo_absent "$alias" || return 1
+  fi
+  if ! _docker_repo_absent "$witness"; then
+    _docker_repo_command rm -f -- "$witness" && _docker_repo_absent "$witness" || return 1
+  fi
+  _docker_marker_write installing 1 "$_DOCKER_MARKER_REPO_SHA"
+}
+
+_docker_repo_resume() {
+  local dest="$(_docker_repo_file)" witness alias actual
+  witness="$(dirname "$dest")/$_DOCKER_MARKER_REPO_WITNESS"; alias="$witness.publish"
+  if [ "$_DOCKER_MARKER_REPO_CREATED" = 1 ] && [ "$_DOCKER_MARKER_REPO_SHA" = "$_DOCKER_MARKER_REPO_PENDING" ]; then
+    _docker_repo_cleanup_pending "$witness"
+    return
+  fi
+  _docker_repo_witness_hash_ok "$witness" && _docker_repo_source_valid "$witness" || {
+    log::error "Docker pending repository witness is missing, changed, or invalid: $witness"
+    log::error "  fix: inspect the interrupted installation manually; matching repository bytes alone cannot establish ownership"
+    return 1
+  }
+  if _docker_repo_absent "$dest"; then
+    [ "$_DOCKER_MARKER_REPO_CREATED" = 0 ] || return 1
+    _docker_repo_command ln -T -- "$witness" "$dest" || return 1
+  else
+    actual="$(_docker_repo_hash "$dest")" || return 1
+    if [ "$actual" = "$_DOCKER_MARKER_REPO_PENDING" ] && _docker_repo_command test "$dest" -ef "$witness"; then
+      : # A previous publication completed before its marker commit.
+    else
+      [ "$_DOCKER_MARKER_REPO_CREATED" = 1 ] && [ "$actual" = "$_DOCKER_MARKER_REPO_SHA" ] || return 1
+      if _docker_repo_absent "$alias"; then
+        _docker_repo_command ln -T -- "$witness" "$alias" || return 1
+      else
+        _docker_repo_witness_hash_ok "$alias" && _docker_repo_command test "$alias" -ef "$witness" || return 1
+      fi
+      _docker_repo_matches_record || return 1
+      _docker_repo_command mv -fT -- "$alias" "$dest" || return 1
+    fi
+  fi
+  _docker_repo_witness_hash_ok "$dest" && _docker_repo_command test "$dest" -ef "$witness" || return 1
+  _docker_marker_write installing 1 "$_DOCKER_MARKER_REPO_PENDING" "$_DOCKER_MARKER_REPO_PENDING" "$_DOCKER_MARKER_REPO_WITNESS" || return 1
+  _docker_repo_cleanup_pending "$witness"
+}
+
+_docker_write_repo() (
+  # This subshell confines its EXIT trap and privilege selection to repository
+  # preparation. Never put a recorded publication witness in this cleanup trap.
+  local src stage desired dir witness old_sha created
+  _docker_repo_preflight || return 1
+  src="$(_docker_repo_source)"
+  [ ! -L "$src" ] && [ -f "$src" ] && [ -r "$src" ] || { log::error "Docker repository source is not a readable regular file"; return 1; }
+  stage="$(mktemp -d "${TMPDIR:-/tmp}/atlas-docker-source.XXXXXX")" || { log::error "cannot stage Docker repository source"; return 1; }
+  [ -n "$stage" ] || return 1
+  _DOCKER_REPO_STAGE="$stage"
+  trap '
+    _DOCKER_REPO_EXIT_STATUS=$?
+    if ! rm -rf -- "$_DOCKER_REPO_STAGE"; then
+      log::error "cannot remove temporary Docker repository source directory: $_DOCKER_REPO_STAGE"
+      log::error "  fix: inspect its permissions and remove this temporary directory, then re-run atlasctl install development/docker"
+      [ "$_DOCKER_REPO_EXIT_STATUS" -ne 0 ] || _DOCKER_REPO_EXIT_STATUS=1
+    fi
+    exit "$_DOCKER_REPO_EXIT_STATUS"
+  ' EXIT
+  cp -- "$src" "$stage/source.repo" || return 1
+  _docker_repo_source_valid "$stage/source.repo" || return 1
+  desired="$(_docker_repo_hash "$stage/source.repo")" || return 1
+  dir="$(dirname "$(_docker_repo_file)")"
+  _DOCKER_REPO_PRIVILEGED=0
+  [ -w "$dir" ] || _DOCKER_REPO_PRIVILEGED=1
+  if [ -n "$_DOCKER_MARKER_REPO_PENDING" ]; then _docker_repo_resume || return 1; fi
+  _docker_repo_preflight || return 1
+  old_sha="${_DOCKER_MARKER_REPO_SHA:-$desired}"
+  created="${_DOCKER_MARKER_REPO_CREATED:-0}"
+  if _docker_repo_absent "$(_docker_repo_file)"; then
+    created=0
+  elif [ "$old_sha" = "$desired" ]; then
+    _docker_marker_write installing "$created" "$old_sha"
+    return
+  fi
+  _docker_marker_write installing "$created" "$old_sha" || return 1
+  _docker_repo_command mkdir -p "$dir" || return 1
+  witness="$(_docker_repo_command mktemp "$dir/.docker-ce.repo.XXXXXXXXXXXX")" || return 1
+  _docker_witness_valid "${witness##*/}" && [ "$witness" = "$dir/${witness##*/}" ] || {
+    log::error "Docker repository candidate has an unexpected path"; return 1; }
+  if ! _docker_repo_command cp -- "$stage/source.repo" "$witness" ||
+     ! _docker_repo_command chmod 644 "$witness" ||
+     ! _docker_repo_source_valid "$witness" ||
+     [ "$(_docker_repo_hash "$witness")" != "$desired" ]; then
+    _docker_repo_command rm -f -- "$witness" || log::error "cannot clean unrecorded Docker repository candidate: $witness"
+    return 1
+  fi
+  if ! _docker_marker_write installing "$created" "$old_sha" "$desired" "${witness##*/}"; then
+    # A failed write can have published its marker. Inspect before deleting W;
+    # ambiguous or unreadable state must retain the witness for safe recovery.
+    if _docker_marker_load && [ "$_DOCKER_MARKER_REPO_WITNESS" != "${witness##*/}" ]; then
+      _docker_repo_command rm -f -- "$witness" || log::error "cannot clean unrecorded Docker repository candidate: $witness"
+    else
+      log::error "retaining Docker repository witness after uncertain marker write: $witness"
+    fi
+    return 1
+  fi
+  _docker_repo_resume || return 1
+  log::info "Docker repository ownership is intact"
+)
 
 _docker_key_present() {
   local fp
@@ -409,7 +571,7 @@ _docker_runtime_conflict_present() {
 
 _docker_preflight_common() {
   os::is_fedora || { log::error "Docker module supports Fedora only"; return 1; }
-  if [ -e "$(_docker_repo_file)" ]; then
+  if [ -e "$(_docker_repo_file)" ] || [ -L "$(_docker_repo_file)" ]; then
     log::error "Docker repository file already exists and is not Atlas-owned: $(_docker_repo_file)"
     log::error "  fix: decide whether to remove or migrate the existing Docker repository manually, then re-run"
     return 1
@@ -503,8 +665,9 @@ _docker_verify_managed() {
       ;;
   esac
 
-  _docker_repo_source_valid || return 1
-  _docker_repo_matches_source || { log::error "Docker CE repository file is missing or changed: $(_docker_repo_file)"; return 1; }
+  [ -z "$_DOCKER_MARKER_REPO_PENDING" ] || { log::error "Docker repository installation or cleanup is pending; re-run install"; return 1; }
+  _docker_repo_matches_record || { log::error "Docker CE repository ownership is missing or changed: $(_docker_repo_file)"; return 1; }
+  _docker_repo_source_valid "$(_docker_repo_file)" || return 1
   _docker_key_present || { log::error "Docker RPM signing key is missing or unexpected"; return 1; }
   _docker_packages_installed || { log::error "Docker package set is incomplete"; return 1; }
   _docker_cli_present || { log::error "Docker CLI is missing or not executable: $(_docker_cli)"; return 1; }
@@ -553,8 +716,12 @@ module::install() {
     detached) _docker_preflight_detached || return 1 ;;
     installing|installed) _docker_preflight_managed_repair || return 1 ;;
   esac
-  _docker_marker_write installing || return 1
-  _docker_write_repo || return 1
+  if ! _docker_write_repo; then
+    log::error "Docker repository setup could not finish: $(_docker_repo_file)"
+    log::error "  fix: inspect the preserved files, earlier errors, and installation record at $(_docker_marker); resolve the cause, then re-run 'atlasctl install development/docker'"
+    return 1
+  fi
+  _docker_marker_load || return 1
   _docker_import_key || return 1
   os::dnf_install "${_DOCKER_PACKAGES[@]}" || return 1
   _docker_run_privileged systemctl enable --now docker.service || { log::error "cannot enable/start docker.service"; return 1; }
@@ -573,7 +740,7 @@ module::install() {
     log::error "Docker TCP listener detected after install"
     return 1
   fi
-  _docker_marker_write installed || return 1
+  _docker_marker_write installed "$_DOCKER_MARKER_REPO_CREATED" "$_DOCKER_MARKER_REPO_SHA" || return 1
   log::info "Docker Engine is installed and managed by Atlas"
 }
 
@@ -592,6 +759,8 @@ module::remove() {
     absent) log::info "Docker is not installed by Atlas; nothing to detach"; return 0 ;;
     detached) log::info "Docker is already detached from Atlas"; return 0 ;;
   esac
+  [ -z "$_DOCKER_MARKER_REPO_PENDING" ] || { log::error "Docker repository work is pending; re-run install before detaching"; return 1; }
+  _docker_repo_inspectable || return 1
   local containers
   containers="$(_docker_run_privileged env -u DOCKER_HOST -u DOCKER_CONTEXT -u DOCKER_CONFIG -u DOCKER_TLS \
     -u DOCKER_TLS_VERIFY -u DOCKER_CERT_PATH PATH=/usr/bin:/bin \
@@ -602,22 +771,25 @@ module::remove() {
     log::error "  fix: decide what to do with user workloads manually, then re-run remove"
     return 1
   fi
-  if [ "${_DOCKER_MARKER_REPO_CREATED:-0}" = "1" ] && [ -e "$(_docker_repo_file)" ]; then
-    if ! _docker_repo_matches_source; then
+  if [ "${_DOCKER_MARKER_REPO_CREATED:-0}" = "1" ] && { [ -e "$(_docker_repo_file)" ] || [ -L "$(_docker_repo_file)" ]; }; then
+    if ! _docker_repo_matches_record; then
       log::error "Docker repository file changed; refusing to remove it"
       return 1
     fi
   fi
+  local _DOCKER_REPO_PRIVILEGED=0
+  [ -w "$(dirname "$(_docker_repo_file)")" ] || _DOCKER_REPO_PRIVILEGED=1
+  if [ "$_DOCKER_MARKER_REPO_CREATED" = 1 ] && ! _docker_repo_absent "$(_docker_repo_file)"; then
+    _docker_repo_matches_record || return 1
+  fi
   _docker_run_privileged systemctl disable --now docker.service || { log::error "cannot disable/stop docker.service"; return 1; }
-  if [ "${_DOCKER_MARKER_REPO_CREATED:-0}" = "1" ] && [ -e "$(_docker_repo_file)" ]; then
-    if [ -w "$(dirname "$(_docker_repo_file)")" ]; then
-      rm -f "$(_docker_repo_file)" || { log::error "cannot remove $(_docker_repo_file)"; return 1; }
-    else
-      _docker_run_privileged rm -f "$(_docker_repo_file)" || { log::error "cannot remove $(_docker_repo_file)"; return 1; }
-    fi
+  if [ "$_DOCKER_MARKER_REPO_CREATED" = 1 ] && ! _docker_repo_absent "$(_docker_repo_file)"; then
+    _docker_repo_matches_record || return 1
+    _docker_repo_command rm -f -- "$(_docker_repo_file)" && _docker_repo_absent "$(_docker_repo_file)" || {
+      log::error "cannot remove $(_docker_repo_file)"; return 1; }
     log::info "removed Atlas-owned Docker repository file"
   fi
-  _docker_marker_write detached || return 1
+  _docker_marker_write detached "$_DOCKER_MARKER_REPO_CREATED" "$_DOCKER_MARKER_REPO_SHA" || return 1
   log::info "detached Docker from Atlas without uninstalling packages or touching workloads"
 }
 

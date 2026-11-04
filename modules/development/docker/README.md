@@ -51,6 +51,23 @@ conflict. An unmarked installation still refuses active containerd; foreign
 `containerd`, CRI-O, and Kubernetes packages or active CRI-O/Kubernetes services
 remain conflicts even when Atlas manages Docker.
 
+An Atlas source update does not invalidate an unchanged repository from an
+older installation. Verification checks the recorded repository and its approved
+Docker source policy. An explicit install can update that owned repository to
+the current template. Atlas refuses edited, linked, or unowned repositories and
+preserves them for your review; matching template bytes alone do not grant
+ownership.
+
+After an interrupted repository update, re-run
+`atlasctl install development/docker`. Atlas retains a temporary candidate until
+it has recorded successful publication, so it can distinguish its own file from
+a different file with identical contents. A missing or changed candidate requires
+manual review; Atlas will not guess ownership or discard the conflicting file.
+Safe detachment is refused until pending repository work is completed. Older
+Atlas versions may refuse the temporary recovery record; finish recovery with
+the current version before downgrading. This recovery covers process interruption
+and reported command failures, not a guarantee against power loss.
+
 `backup` and `restore` are documented no-ops because Docker workloads and data
 are user-owned, large, non-portable, and unsafe for Atlas to restore over a live
 workstation.

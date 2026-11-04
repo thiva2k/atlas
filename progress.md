@@ -18,6 +18,56 @@ independent review.
 
 ## Active goal and current checkpoint
 
+Docker repository ownership and interrupted recovery are implemented and
+independently reviewed. The change separates historical ownership from the
+current template, preserves edited/linked/unowned repositories and ownership
+flags, and retains a candidate to prove publication before committing ownership.
+The work stays inside RFC-0005; no engine or platform declarations changed.
+Review also caught and resolved missing recovery guidance and ignored private
+source-stage cleanup failure. The latter received its own tests-first regression.
+
+Completed evidence (2026-11-04):
+- Original RED against runtime checkpoint `4d2a2b2`: **169 passed / 79 expected
+  failures**, exact predicted labels; all 137 prior Docker assertions passed.
+- Cleanup RED against candidate `99ef0e6`: **248 passed / 1 expected failure**.
+  Probe exited 0 (`0ee74e`); session `41547` is terminal, exit 1 (`6698fd`).
+- Fresh connected Ponytail review and root review accepted the final correction.
+  Scoped gstack checks and Karpathy guidance were applied; this is not the full
+  milestone/release review.
+- Final isolated suite: **2,613 passed / 0 failed**, including all **249 Docker
+  assertions**, recursive shell syntax and all 31 module contracts. Probe exited
+  0 (`d7d52f`); session `86342` is terminal, exit 0 (`46cee9`),
+  `FULL_SUITE_EXIT=0`. Independent review verified the logs and source pins.
+
+Final module SHA-256:
+`bfdfc8a5eb28bcd129d63d5188988de0232bd98ed01b5ea0c17e2282c5bb09cc`.
+Final tests SHA-256 (unchanged between cleanup RED and GREEN):
+`beb61d7b02a3bd4f460fab81d38347f24eade6a41ca3f6c666d608a0f8253839`.
+GREEN 405-file manifest SHA-256:
+`7803a53084a9f271b4a29ca0c2cc29ec194032623d57a5bf53fef22801f69e7d`.
+Full-suite log SHA-256:
+`23f60a2f7f0644c7001bd530fd1ed17fad08d0ca709c2ffaefe070c23212207b`.
+Private evidence: `.local/state/atlas/ponytail-docker-repo-fix-20261104/`,
+with `red-r2/focused-r1.log` and `green-r2/full-suite-r1.log`. Earlier design
+records remain under `.local/state/atlas/ponytail-docker-fix-20261104/`.
+Public reports: `docs/reports/2026-11-04-docker-repository-recovery.md` and
+`docs/reports/2026-11-04-docker-repository-review.md`.
+
+Validation used private HOME/XDG/GPG/runtime/temp paths, no host session or
+network, and mocked Docker/package/service operations. The synthetic index
+excluded historical `.superpowers` files and private artifacts; it does not
+establish cleanliness of the real index or native Docker qualification.
+All validation workloads are terminal. No push, keys/backups upload or milestone
+completion is claimed. Unrelated changes remain preserved; RFC-0040/0041 remain
+pending. The full cross-distro objective remains active.
+
+Next concrete work: address whole-audit finding 4 (Plymouth's off-screen unlock
+prompt) through its existing RFC and a reviewed tests-first change, then continue
+remaining audit repairs and native module qualification. Exact distro support,
+the newcomer journey and final Cloudflare security audit remain release gates.
+
+Previous reviewed checkpoint (2026-11-04):
+
 Docker audit finding 13 is implemented and independently reviewed. Managed
 repair and detached re-enrollment allow an active containerd only with recorded
 Atlas intent, installed containerd.io, the exact loaded vendor unit, no effective
@@ -49,15 +99,14 @@ no desktop/session bus or network, and mocked Docker/package/service commands.
 The synthetic Git source excludes 51 historical .superpowers files and the two
 new public reports; it does not establish live-checkout ignore cleanliness.
 All workloads are terminal. Final independent and root report/evidence reviews
-accepted this runtime-only checkpoint. Verified author/committer identity is
-thiva2k; the reviewed seven-file local commit is next. No push, native Docker
-qualification or milestone completion is claimed.
+accepted this runtime-only checkpoint. The reviewed seven-file local commit is
+`4d2a2b2` (`fix: allow Docker repair with its managed containerd`), using verified
+thiva2k author and committer identity. The staged whitespace check passed. No
+push, native Docker qualification or milestone completion is claimed.
 
-Next: independently review the separate Docker repository-ownership design,
-then tests-first fixes for historical-template marker coupling, edited/linked
-repository preservation, and repo_created flag preservation. The proposed
-pending-target metadata design is private and awaits independent/root review;
-no follow-up code or tests are implemented. RFC-0040/0041 remain pending.
+The next action at that historical runtime checkpoint was the repository
+ownership follow-up. Its design, tests-first evidence and implementation review
+are now tracked in the active section above. RFC-0040/0041 remain pending.
 Unrelated changes remain preserved. Private work: `.local/state/atlas/ponytail-docker-fix-20261104/`.
 Public reports: `docs/reports/2026-11-04-docker-runtime-repair.md` and
 `docs/reports/2026-11-04-docker-runtime-review.md`.
