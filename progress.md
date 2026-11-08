@@ -1,5 +1,67 @@
 # Atlas work progress
 
+## Current cursor closeout — 2026-11-08
+
+The cursor portion of whole-audit finding 6 (read safety only) is validated.
+It is ready for root's scoped local checkpoint. Not committed yet; nothing has
+been pushed.
+
+- **Implementation:** module `7a0bb47b…52cf5a`, README `63e6ef17…522cf0`.
+  Argon `t6` turn14 accepted it independently. Root accepted the README
+  prerequisite correction.
+- **RED:** **65 passed / 88 failed**, as expected (session53304). Composed
+  syntax **153/0** (session63840). Manifest `abee0c56…f852`.
+- **GREEN focused:** **153 passed / 0 failed** (session1617, exit0). Tests are
+  byte-identical to RED. GREEN manifest `5b19b846…ef17`.
+- **Full isolated suite:** **2,884 passed / 0 failed**, `FULL_SUITE_EXIT=0`
+  (session6865, terminal `911624`). Log SHA `2ec83c57…4dfa`.
+- **Other checks:** the module contract passed within the suite; `bash -n` on
+  133 tracked `.sh` files plus `atlasctl`; scoped `git diff --check` passed.
+- **Receipt and processes:** receipt `green-r1/root-result.json`. No validation
+  process is live.
+- **Reports:** `docs/reports/2026-11-08-cursor-read-safety.md` and
+  `-review.md`.
+- **Not claimed:** live Plasma or next-login behaviour, distro or module tuple
+  qualification, or milestone completion. The `kwriteconfig6` `sync()` concern
+  remains open and separate.
+
+Next: root reviews the reports and creates the scoped local checkpoint as
+thiva2k, covering the module, README, cursor tests, reports and trackers. No
+push.
+
+## Parallel sync-fault work — 2026-11-08
+
+User authorized additional visible Claude implementers, not extra reviewers.
+
+- **Assignment:** Claude Opus5.5 `t10` (normal skills/plugins; parent t3,
+  pane `p765ff4051a0f0031a4caddb748866694`) implements isolated
+  `kwriteconfig6` sync-failure probe tooling.
+- **Status:** its design
+  `ponytail-cursor-read-fix-20261108/sync-fault/design.md` (SHA
+  `510304d3…`) is accepted by root; independent review by `t6` is pending.
+  Root authorized t10 to prepare private wrapper/worker/preparation files.
+  No execution is authorized before finished-helper review; no production
+  change has been made for this separate concern.
+- **Roles:** `t9` owns the cursor reports; `t6` remains the independent
+  reviewer.
+- **Layout:** the main pane layout is preserved. No push.
+
+
+## Historical: cursor RED handoff — 2026-11-08
+
+Argon t6 turn13 accepted the frozen cursor test draft and RED/GREEN helpers.
+Root froze 415 tracked source files at a14665e; manifest
+`abee0c561be340c42853c3a8a2a6d08b1168b47d1843b11dfeb037a8e97cf852`.
+Isolation probe passed. Composed-command syntax: **153 passed / 0 failed**
+(session63840, exit0). Focused RED: **65 passed / 88 failed**, exactly expected
+(session53304, exit1, terminal d42f4d). Private log:
+`.local/state/atlas/ponytail-cursor-read-fix-20261108/red-r1/focused.log`.
+No validation process remains live. Production was unchanged for RED.
+Next: Claude t9 implements accepted r3 design in cursor module and README only,
+with tests frozen; root and independent Ponytail review precede GREEN/full suite.
+Normal Claude Opus5.5 skills/plugins remain enabled. No push.
+
+
 Updated 2026-11-08. Current handoff for work on `feat/hyprland-source-build`.
 Local checkpoints `0fa5368` (CI/security), `1330832` (backup recovery and
 portability foundations), `780fb4d` (tracking/fixture closeout) and `0bf9c92`
@@ -17,10 +79,42 @@ Sol/Terra restriction; choose agents and tools according to the work and retain
 independent review.
 
 
+## Historical: cursor design, native probe and test authoring — 2026-11-08
+
+Design r2 SHA-256 `aab98aac84455a5a52e744a554462c0f24ea6a3cf87efac35c71478502dbc98f`
+is accepted in direction by root and Argon (`t6` turn10), pending native N1–N6
+evidence. All three r1 findings are addressed: saved-prior validation,
+separator-aware writer mock with exact argv checks, and anchored fixture cleanup.
+No new RFC/engine change; module-local helpers only. No cursor code/tests changed.
+
+Claude Opus5.5 `t9` now owns only private `native-r1/wrapper.sh`, `worker.sh`
+and `preparation.md` under `.local/state/atlas/ponytail-cursor-read-fix-20261108/`.
+Argon accepted wrapper `5443d6fb…` and worker `3a74f22d…`. Root executed
+the isolated native probe: **62 cases,95 reads,27 writes**, exit0, session72928
+terminal `4162bc`. Result SHA `025ddbcc2909839faba3889e4bf3fe25ce1f01aefb95d6cb37a986c4f6fbaf9c`.
+No timeout. Accepted `--` values round-trip; debugger=value forms refuse without
+writing; unreadable configs silently fall back; candidate/root rules confirmed.
+No native process is live. Argon `t6` accepted observations (turn12).
+Claude `t9` now owns cursor-only changes in tests/test_activation_look.sh and
+private test report plus mechanically adapted RED/GREEN validation helpers.
+Icons/fonts blocks and all existing lifecycle tests stay unchanged. Production
+and README edits are not authorized until observed RED. Next: review tests and
+helpers, check composed-command syntax inside isolation, freeze/probe/run RED.
+No Atlas lifecycle/distro qualification from the native probe.
+
+Theme checkpoint remains `a14665e`, full isolated suite2780/0. Nothing pushed.
+
+
+Additional source-only audit concern retained for later verification: upstream
+kwriteconfig ignores the return from sync(); a zero exit may not prove a write
+landed. The cursor probe did not trigger this failure. Do not mark it reproduced
+or repaired; assess with a separately reviewed isolated fault case before final
+milestone security/reliability sign-off. Current cursor repair stays read-safety.
+
 ## Theme read-safety evidence — 2026-11-08
 
-Theme portion of whole-audit finding 6 is validated. The repair is not
-committed yet. Reports: `docs/reports/2026-11-08-theme-read-safety.md` and
+Theme portion of whole-audit finding 6 is validated and committed locally as
+`a14665e` (thiva2k); nothing was pushed. Reports: `docs/reports/2026-11-08-theme-read-safety.md` and
 `-review.md`. Private evidence: `.local/state/atlas/ponytail-theme-read-fix-20261108/`.
 
 - **RED:** frozen tests r2 (`eb46ae4a…`) against unchanged production at
@@ -39,8 +133,47 @@ committed yet. Reports: `docs/reports/2026-11-08-theme-read-safety.md` and
 - **Not claimed:** no native Plasma lifecycle, distro qualification or milestone
   completion.
 
-Next: create the reviewed local checkpoint as thiva2k, then continue the
-remaining whole-audit findings. No push.
+Next: assess the cursor module portion of whole-audit finding 6, then finish
+its design/review/test cycle before implementation. No push.
+Claude `t9` is assigned the cursor design and matrix only under private
+`.local/state/atlas/ponytail-cursor-read-fix-20261108/`; no cursor code/tests
+may change before design review and regression evidence.
+Claude worker `t9` uses explicit `claude-opus-5-5` with normal user settings,
+skills and plugins enabled in the existing Claude pane. `t8` is the old
+restricted author and is idle. Argon remains `t6`. Preserve unrelated untracked
+`.swarm/`, `.claude-flow/` and `ruvector.db` data from the local setup; never stage it as Atlas source.
+
+
+Cursor design handoff: root read RFC-0019 and RFC-0030 §5.2 plus the live
+module. Cursor is a direct `kwriteconfig6` write to `kcminputrc` and takes
+effect at next login. Current upstream reader uses NoGlobals for this named
+file; writer parses positional values. Preserve this distinction from the
+theme apply-tool contract. Claude `t9` remains live working on source-grounded
+design (last status: pinning KConfig source lines); no design artifact yet.
+Use `hc wait t9 --timeout 50`, then inspect its two assigned private artifacts.
+Do not restart due to wait timeouts. No cursor code or tests are authorized yet.
+
+
+Cursor design r1 delivered by skill-enabled Opus `t9`; model and actual skill
+usage recorded in private design-report.md. Karpathy skill was invoked; gstack
+and Ponytail were read from Codex paths, not native Claude slash commands;
+full gstack preamble/reality checks were not run. Argon `t6` independently
+reviews the frozen r1 inputs in /tmp/herdr-agenttrail-20261108/atlas-cursor-review/.
+Root selected module-local access helpers (no engine extraction) and found
+a blocker: loaded recovery priors need the same value validation as fresh reads.
+Claude is revising that design and matrix only. Native kcminputrc/kwriteconfig
+probe remains necessary to settle exact values, -- handling and candidate roots.
+No cursor tests or production changes authorized; no new native results claimed.
+
+
+Argon completed cursor design r1 review (t6 turn9). Required corrections:
+validate saved priors before reads/writes; make the writer mock honor the bare
+`--` separator and assert exact restoration argv; anchor private fixtures and
+restore permissions for cleanup; cover both debugger-argument forms. Root
+accepted these concrete changes (with the clarification that the existing trap
+expands HOME when defined). Claude `t9` is revising the design; no cursor tests
+or implementation are authorized yet. Review retained privately as
+`ponytail-cursor-read-fix-20261108/design-review-r1-terminal.txt`.
 
 Waiting policy: use blocking Herdr waits when independent work is exhausted;
 avoid repeated screen reads and status-only goal turns. Parent is explicitly `t3`.

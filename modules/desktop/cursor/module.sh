@@ -38,8 +38,88 @@ module::restore() { log::info "nothing to restore: reinstall desktop/cursor to r
 # --- RFC-0030 activation (kcminputrc [Mouse] cursorTheme -> Adwaita) -------------
 _CURSOR_ACT_VALUE="Adwaita"
 _CURSOR_ACT_ABSENT="__ATLAS_ABSENT__"
+_CURSOR_ACT_CONFIRM_ABSENT="__ATLAS_CURSOR_CONFIRM_ABSENT__"
 _cursor_act_marker() { printf '%s\n' "${ATLAS_STATE_DIR:-${XDG_STATE_HOME:-$HOME/.local/state}/atlas}/activated/desktop-cursor"; }
-_cursor_read() { kreadconfig6 --file kcminputrc --group Mouse --key cursorTheme --default "$_CURSOR_ACT_ABSENT"; }
+_cursor_read() { kreadconfig6 --file kcminputrc --group Mouse --key cursorTheme --default "${1:-$_CURSOR_ACT_ABSENT}"; }
+# A recordable/restorable cursorTheme: one nonempty line; not a -qmljsdebugger=
+# argument, which QCoreApplication drops from kwriteconfig6's argv even after --.
+_cursor_value_valid() { case "$1" in ''|*$'\n'*|*$'\r'*|-qmljsdebugger=*|--qmljsdebugger=*) return 1 ;; esac; }
+
+# Ordinary-access preflight for the kcminputrc files the query may consult.
+# KConfig returns success with a default or lower-priority value after an
+# unreadable source, so the read status alone cannot prove what was read.
+# <absolute candidate path>: 0 for a readable regular file, or for positive
+# absence below searchable ancestors; 1 otherwise. No repair is attempted.
+_cursor_config_candidate_ok() {
+  local file="$1" dir="${1%/*}"
+  while [ -n "$dir" ] && [ "$dir" != / ]; do
+    if [ -e "$dir" ] || [ -L "$dir" ]; then
+      # Resolving this directory proves every ancestor was traversable.
+      [ -d "$dir" ] && [ -x "$dir" ] || return 1
+      break
+    fi
+    # A missing component before ".." is unresolved traversal, not absence.
+    case "$dir" in */..) return 1 ;; esac
+    dir="${dir%/*}"
+  done
+  if [ -e "$file" ]; then [ -f "$file" ] && [ -r "$file" ]; else [ ! -L "$file" ]; fi
+}
+# Roots follow Qt: an absolute XDG_CONFIG_HOME kept raw (the reader resolves it
+# physically), else $HOME/.config; absolute XDG_CONFIG_DIRS entries cleaned
+# lexically like QDir::cleanPath, else /etc/xdg. kreadconfig6 opens a named file
+# without the KDE global files, so only kcminputrc is a candidate.
+_cursor_config_access_ok() {
+  local home_root entry root found=0
+  local -a dirs=() roots=()
+  case "${XDG_CONFIG_HOME:-}" in
+    /*) home_root="$XDG_CONFIG_HOME" ;;
+    *) case "${HOME:-}" in
+         /*) home_root="$HOME/.config" ;;
+         *) log::error "cannot locate the KDE configuration: XDG_CONFIG_HOME is not an absolute path and HOME is not absolute; no settings/state changed — set HOME or XDG_CONFIG_HOME to an absolute directory and retry"; return 1 ;;
+       esac ;;
+  esac
+  case "$home_root${XDG_CONFIG_DIRS:-}" in *$'\n'*|*$'\r'*)
+    log::error "XDG_CONFIG_HOME, HOME or XDG_CONFIG_DIRS contains a line break; no settings/state changed — fix the environment and retry"; return 1 ;;
+  esac
+  roots+=("$home_root")
+  IFS=: read -r -a dirs <<< "${XDG_CONFIG_DIRS:-}"
+  for entry in "${dirs[@]}"; do
+    case "$entry" in /*) ;; *) continue ;; esac
+    root="$(realpath -ms -- "$entry")" || { log::error "cannot resolve XDG_CONFIG_DIRS entry $entry; no settings/state changed"; return 1; }
+    roots+=("$root"); found=1
+  done
+  [ "$found" = 1 ] || roots+=(/etc/xdg)
+  for root in "${roots[@]}"; do
+    _cursor_config_candidate_ok "$root/kcminputrc" || {
+      log::error "KDE configuration $root/kcminputrc cannot be read safely (unreadable, not a regular file, a dangling link, or below an inaccessible, non-directory or unresolved '..' path); no settings/state changed — make it a readable file or remove it, fix its parent directories, then retry"
+      return 1
+    }
+  done
+}
+# Prints the exact current cursorTheme (or the absent sentinel) with no trailing
+# newline; fails, before any decision or write, on any doubtful read.
+_cursor_capture() {
+  local value confirmed
+  _cursor_config_access_ok || return 1
+  # Preserve terminal value newlines until validation; strip only KConfig's own.
+  value="$(_cursor_read && printf '\034')" || {
+    log::error "failed to read the cursor theme; no settings/state changed — repair the read error, then retry"; return 1;
+  }
+  value="${value%$'\034'}"; value="${value%$'\n'}"
+  _cursor_value_valid "$value" || {
+    log::error "the current cursor theme name is empty, multi-line or a Qt debugger option, so Atlas cannot record or restore it; no settings/state changed — select another cursor theme, then retry"; return 1;
+  }
+  if [ "$value" = "$_CURSOR_ACT_ABSENT" ]; then
+    confirmed="$(_cursor_read "$_CURSOR_ACT_CONFIRM_ABSENT" && printf '\034')" || {
+      log::error "failed to confirm that no cursor theme is set; no settings/state changed — repair the read error, then retry"; return 1;
+    }
+    confirmed="${confirmed%$'\034'}"; confirmed="${confirmed%$'\n'}"
+    [ "$confirmed" = "$_CURSOR_ACT_CONFIRM_ABSENT" ] || {
+      log::error "the cursor theme uses the reserved name $_CURSOR_ACT_ABSENT or changed during the read; no settings/state changed — select another cursor theme or retry after the change finishes"; return 1;
+    }
+  fi
+  printf '%s' "$value"
+}
 _cursor_act_init() { _CURSOR_ACT_STATE=absent; _CURSOR_ACT_PRIOR=; }
 _cursor_act_load() {
   _cursor_act_init
@@ -60,7 +140,9 @@ _cursor_act_load() {
   [ "$seen_schema" -eq 1 ] && [ "$seen_state" -eq 1 ] || { log::error "cursor activation marker missing schema/state"; return 1; }
   case "$_CURSOR_ACT_STATE" in
     inactive) [ "$seen_prior" -eq 0 ] || { log::error "cursor activation marker has prior under inactive"; return 1; } ;;
-    activating|active) [ "$seen_prior" -eq 1 ] && [ -n "$_CURSOR_ACT_PRIOR" ] || { log::error "cursor activation marker missing prior under $_CURSOR_ACT_STATE"; return 1; } ;;
+    activating|active)
+      [ "$seen_prior" -eq 1 ] && [ -n "$_CURSOR_ACT_PRIOR" ] || { log::error "cursor activation marker missing prior under $_CURSOR_ACT_STATE"; return 1; }
+      _cursor_value_valid "$_CURSOR_ACT_PRIOR" || { log::error "cursor activation marker prior_cursortheme is not a restorable cursor theme name; the record was left unchanged — select a cursor theme yourself, then delete $marker to disown"; return 1; } ;;
   esac
 }
 _cursor_act_write() {
@@ -76,7 +158,7 @@ module::activate() {
   [ "$_CURSOR_MARKER_STATE" = installed ] || { log::error "desktop/cursor is not installed; run 'atlas install desktop/cursor' before activating"; return 1; }
   { command -v kreadconfig6 && command -v kwriteconfig6; } >/dev/null 2>&1 || { log::error "kreadconfig6/kwriteconfig6 not found"; return 1; }
   _cursor_act_load || return 1
-  local current; current="$(_cursor_read)"
+  local current; current="$(_cursor_capture)" || return 1
   if [ "$_CURSOR_ACT_STATE" = active ]; then
     [ "$current" = "$_CURSOR_ACT_VALUE" ] && { log::info "Adwaita cursor already active"; return 0; }
     log::error "cursor theme changed since activation (now: $current); refusing to clobber — delete $(_cursor_act_marker) to disown"; return 1
@@ -91,7 +173,7 @@ module::deactivate() {
   _cursor_act_load || return 1
   case "$_CURSOR_ACT_STATE" in absent|inactive) log::info "desktop/cursor is not activated by Atlas"; return 0 ;; esac
   command -v kwriteconfig6 >/dev/null 2>&1 || { log::error "kwriteconfig6 not found"; return 1; }
-  local current prior="$_CURSOR_ACT_PRIOR"; current="$(_cursor_read)"
+  local current prior="$_CURSOR_ACT_PRIOR"; current="$(_cursor_capture)" || return 1
   if [ "$_CURSOR_ACT_STATE" = active ] && [ "$current" != "$_CURSOR_ACT_VALUE" ]; then
     if [ "$current" = "$prior" ]; then _cursor_act_write inactive || return 1; log::info "cursor already restored to $prior; marked inactive"; return 0; fi
     log::error "cursor theme changed since activation (now: $current); refusing to restore — delete $(_cursor_act_marker) to disown"; return 1
@@ -99,7 +181,8 @@ module::deactivate() {
   if [ "$prior" = "$_CURSOR_ACT_ABSENT" ]; then
     kwriteconfig6 --file kcminputrc --group Mouse --key cursorTheme --delete "" >/dev/null 2>&1 || { log::error "failed to remove the cursorTheme key; state left unchanged"; return 1; }
   else
-    kwriteconfig6 --file kcminputrc --group Mouse --key cursorTheme "$prior" >/dev/null 2>&1 || { log::error "failed to restore prior cursor theme '$prior'; state left unchanged"; return 1; }
+    # "--" keeps option-like names (e.g. --delete, --help) a literal value.
+    kwriteconfig6 --file kcminputrc --group Mouse --key cursorTheme -- "$prior" >/dev/null 2>&1 || { log::error "failed to restore prior cursor theme '$prior'; state left unchanged"; return 1; }
   fi
   _cursor_act_write inactive || return 1
   log::info "desktop/cursor deactivated; restored $prior (applies at next login)"
