@@ -177,9 +177,28 @@ bullet_sprite = NULL;
 msg_sprite = NULL;
 prompt_x = 0;
 bullet_x = 0;
-prompt_y = oy + 1004;
-bullet_y = oy + 1044;
-msg_y = oy + 1044;
+prompt_height = 0;
+bullet_height = 0;
+msg_height = 0;
+# Reserve the empty entry row so the first masked character does not move it.
+entry_line_image = Image.Text("•", 0.949, 0.949, 0.949);
+entry_line_height = entry_line_image.GetHeight();
+
+fun layout_entry() {
+    lower_height = global.entry_line_height;
+    if (global.bullet_height > lower_height) lower_height = global.bullet_height;
+    if (global.msg_height > lower_height) lower_height = global.msg_height;
+    prompt_y = Window.GetHeight() - 16 - lower_height - 20 - global.prompt_height;
+    bullet_y = Window.GetHeight() - 16 - global.bullet_height;
+    msg_y = Window.GetHeight() - 16 - global.msg_height;
+    # Best effort when the text block is taller than the framebuffer.
+    if (prompt_y < 0) prompt_y = 0;
+    if (bullet_y < 0) bullet_y = 0;
+    if (msg_y < 0) msg_y = 0;
+    if (global.prompt_sprite) global.prompt_sprite.SetY(prompt_y);
+    if (global.bullet_sprite) global.bullet_sprite.SetY(bullet_y);
+    if (global.msg_sprite) global.msg_sprite.SetY(msg_y);
+}
 
 fun trigger_shake() {
     global.shake_active = 1;
@@ -190,9 +209,9 @@ fun display_password_callback(prompt_text, bullets) {
     if (prompt_text == "") prompt_text = "Enter passphrase to unlock";
     pimg = Image.Text(prompt_text, 0.949, 0.949, 0.949);
     global.prompt_sprite = Sprite(pimg);
+    global.prompt_height = pimg.GetHeight();
     global.prompt_x = global.W / 2 - pimg.GetWidth() / 2;
     global.prompt_sprite.SetX(global.prompt_x);
-    global.prompt_sprite.SetY(global.prompt_y);
     global.prompt_sprite.SetZ(10);
 
     if (bullets > 0) {
@@ -200,18 +219,22 @@ fun display_password_callback(prompt_text, bullets) {
         for (i = 0; i < bullets; i++) dots = dots + "•";
         bimg = Image.Text(dots, 0.949, 0.949, 0.949);
         global.bullet_sprite = Sprite(bimg);
+        global.bullet_height = bimg.GetHeight();
         global.bullet_x = global.W / 2 - bimg.GetWidth() / 2;
         global.bullet_sprite.SetX(global.bullet_x);
-        global.bullet_sprite.SetY(global.bullet_y);
         global.bullet_sprite.SetZ(10);
     } else {
         global.bullet_sprite = NULL;
+        global.bullet_height = 0;
     }
+    layout_entry();
 }
 
 fun display_normal_callback() {
     global.prompt_sprite = NULL;
     global.bullet_sprite = NULL;
+    global.prompt_height = 0;
+    global.bullet_height = 0;
 }
 
 fun display_message_callback(text) {
@@ -219,14 +242,17 @@ fun display_message_callback(text) {
     # the single system-wide accent colour, reserved for auth failure only.
     mimg = Image.Text(text, 0.898, 0.282, 0.302);
     global.msg_sprite = Sprite(mimg);
+    global.msg_height = mimg.GetHeight();
     global.msg_sprite.SetX(global.W / 2 - mimg.GetWidth() / 2);
-    global.msg_sprite.SetY(global.msg_y);
     global.msg_sprite.SetZ(10);
+    layout_entry();
     trigger_shake();
 }
 
 fun hide_message_callback(text) {
     global.msg_sprite = NULL;
+    global.msg_height = 0;
+    layout_entry();
 }
 
 Plymouth.SetDisplayPasswordFunction(display_password_callback);

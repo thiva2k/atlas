@@ -5,6 +5,14 @@ PRE='
 set -euo pipefail
 HOME="$(mktemp -d)"; export HOME
 trap "rm -rf \"$HOME\"" EXIT
+export XDG_CONFIG_HOME="$HOME/config" XDG_CONFIG_DIRS="$HOME/config-dirs"
+export XDG_DATA_HOME="$HOME/data" XDG_DATA_DIRS="$HOME/data-dirs" XDG_CACHE_HOME="$HOME/cache"
+export XDG_STATE_HOME="$HOME/state" XDG_RUNTIME_DIR="$HOME/runtime" TMPDIR="$HOME/tmp" GNUPGHOME="$HOME/gnupg"
+export ATLAS_CONFIG_HOME="$XDG_CONFIG_HOME/atlas"
+unset DBUS_SYSTEM_BUS_ADDRESS DBUS_STARTER_ADDRESS DBUS_STARTER_BUS_TYPE DISPLAY WAYLAND_DISPLAY XAUTHORITY SESSION_MANAGER SSH_AUTH_SOCK
+export DBUS_SESSION_BUS_ADDRESS="unix:path=$XDG_RUNTIME_DIR/no-session-bus"
+mkdir -p "$XDG_CONFIG_HOME" "$XDG_CONFIG_DIRS" "$XDG_DATA_HOME" "$XDG_DATA_DIRS" "$XDG_CACHE_HOME" "$XDG_STATE_HOME" "$XDG_RUNTIME_DIR" "$TMPDIR" "$GNUPGHOME"
+chmod 700 "$XDG_RUNTIME_DIR" "$GNUPGHOME"
 ATLAS_STATE_DIR="$HOME/.local/state/atlas"; export ATLAS_STATE_DIR
 PLYMOUTH_DIR="$HOME/usr/share/plymouth/themes/atlas"; export PLYMOUTH_DIR
 source "$ATLAS_ROOT/internal/error.sh"; source "$ATLAS_ROOT/internal/log.sh"; source "$ATLAS_ROOT/internal/os.sh"; source "$ATLAS_ROOT/modules/desktop/plymouth/module.sh"

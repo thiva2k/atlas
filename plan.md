@@ -16,7 +16,67 @@ Do not claim that Atlas installs Linux itself or automatically migrates Windows
 data. Desktop/session validation must use an appropriate real system; headless
 container results qualify only the behavior they exercise.
 
-Current execution (2026-11-04):
+Current execution (2026-11-08):
+
+Plymouth audit finding 4 is implemented and has completed RED, GREEN and the
+isolated native rendering matrix. Independent review verified all three heights;
+root accepted the repair and finding 4 evidence for a local checkpoint. The commit
+remains pending. The committed
+baseline remains `a0d7826`; no Plymouth commit or push is claimed yet. Preserve
+the user's unrelated `.superpowers/sdd/` changes.
+
+The asset-only fix anchors interactive text to the actual framebuffer using
+measured image heights, with 16px bottom padding and a 20px prompt gap above the
+tallest lower row. Empty-entry space keeps the first masked character from moving
+the prompt. Artwork, masking, colors, activation and ownership remain unchanged.
+The README explains layout limits and the separate initramfs refresh for boot.
+
+Completed evidence (2026-11-08):
+- Independent review accepted the tests before RED: **16 passed / 7 expected
+  failures** on unchanged production. All 13 lifecycle assertions passed; the
+  six framebuffer matrices and origin-clamp regression failed as predicted.
+- Fresh connected review accepted implementation/tests. The unchanged tests and
+  full isolated suite then passed **2,623 / 0**, with `FULL_SUITE_EXIT=0`, all 10
+  new layout assertions, recursive shell syntax and module contract checks.
+- Actual Plymouth/X11 previews at **1920x600, 1920x768 and 1920x1080** completed
+  blank/masked entry, message, hide and normal-state callbacks. Root's raw-PNG
+  checks find visible prompt/masked/message pixels and cleared normal states.
+  Independent decoded-PNG review verified all six states at all three heights,
+  including identical artwork/prompts, exactly five glyphs and exact hide restore.
+- Sessions `91424` (600px), `57675` (768px) and `34783` (1080px) are terminal,
+  exit 0 (`3aae60`, `d18e6f`, `4e1e3d`). All ask clients, Plymouth and Xvfb exited
+  0 in the completed matrix. No live workload or process handle remains.
+
+Private evidence is under `.local/state/atlas/ponytail-plymouth-fix-20261104/`:
+`red-r1/`, `green-r1/`, `acquisition-r1/`, and `preview-{600,768,1080}-r3/`.
+Exact source/log/package pins, pixel bounds and limitations are recorded in
+`docs/reports/2026-11-08-plymouth-layout.md`. The RPM was authenticated and its
+renderer privately extracted, never installed as a package. Validation used
+private HOME/XDG, device/network/session isolation and software-only X11; it did
+not change host theme/boot settings, credentials or crash reporting.
+
+Earlier preview failures remain documented: r1 Xvfb crashed in NVIDIA EGL before
+Plymouth launched; reviewed r2 excluded GLX/GPU drivers and exited Xvfb cleanly,
+but the callback run timed out and required daemon cleanup. Reviewed r3 drained
+the debug PTY and completed without increasing timeouts. An initial misleading
+image presentation suggested missing artwork; independently repeated raw-PNG
+analysis disproved that inference, which is retracted. The unused r4 variant was
+never executed. These helper corrections required no production/test changes.
+
+This proves the tested isolated X11 callback/layout behavior, not encrypted boot,
+initramfs propagation, arbitrary text or an exact distro/module support tuple.
+RFC-0024b/c remain Proposed; no architecture or RFC status changed. RFC-0040/0041,
+full native module qualification, newcomer-journey checks and the final security
+audit remain milestone work. Publication remains pending user milestone review.
+
+Next: commit only the independently reviewed, root-accepted
+Plymouth files locally as thiva2k, without pushing. Then stay on Plymouth and
+design a tests-first repair for its unchecked prior-default-theme read (the
+Plymouth portion of audit finding 6), preserving RFC-0032 ownership and recovery.
+No implementation of that next repair has started. Root alone executes workloads
+and commits; this checkpoint does not complete the broader cross-distro goal.
+
+Previous reviewed Docker repository checkpoint (2026-11-04):
 
 Docker repository ownership and interrupted recovery are implemented and
 independently reviewed. The change separates historical ownership from the
