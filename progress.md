@@ -1,10 +1,181 @@
 # Atlas work progress
 
+## Cursor verified-save checkpoint ready — 2026-11-08
+
+Full suite session50047 completed exit0: 2904passed/0failed, including module
+contracts; log SHA77248ba06ad38e3b76dab69b472146ce11d0292e6aabfebf305c45cc9a5d750f.
+Focused173/0, syntax134entry points, independent Ponytail review accepted.
+Production/tests still match frozen GREEN. No validation process remains live.
+Evidence report finalized and root-reviewed. Final README wording now distinguishes
+active/activating retry paths; this docs-only correction does not change frozen
+code/tests or rewrite validation evidence. Ready for scoped local commit with
+verified thiva2k identity. Plymouth host-crash erratum reviewed.
+Gemini t15 completed separate Herdr cursor investigation: settings lack a
+shape/blink option; inspected master does not render blinking, not a proof of
+installed binary internals. No further host changes made.
+Remaining: finish audit finding6 connected desktop readers, other open audit
+findings, exact module/distro qualification, newcomer journey and final audits.
+Milestone publication still awaits user review; no push.
+
+## Cursor save verification GREEN — 2026-11-08
+
+Plymouth evidence correction has now been applied by Claude t9 to both the
+layout report and its review, and root reviewed the exact diff. It accurately
+records systemd-coredump and DrKonqi involvement, with notification visibility
+unconfirmed; no private host identifiers were added. Full-suite session50047
+remains live (last observed SSH divergence checks). All134shell entry points
+passed bash-n; scoped whitespace check passed.
+
+Root reviewed production and connected tests; independent Gemini t6 accepted
+under Ponytail review. Frozen417files manifest c3d92b71…1ff7d5; tests remain
+identical to the observed RED. Namespace enclosure probe passed. Composed
+syntax173/0 and focusedGREEN173/0 both exit0 (focused session94626).
+Full suite is RUNNING, exec session50047; observe this handle, do not restart.
+Private evidence: sync-fault/green-r1/{preparation.json,root-result.json,
+syntax.log,focused.log,full-suite.log}. Full-suite result is not yet claimed.
+Claude t9 is preparing private Plymouth erratum; t15 investigates Herdr cursor
+appearance in its own tab. Next: observe suite, review erratum, finalize report
+and meaningful local checkpoint after all checks. No push or distro qualification.
+
+## Separate Gemini cursor investigation — 2026-11-08
+
+User requested a separate Gemini investigation and an uncluttered workspace.
+Herdr t15 (gemini-herdr-cursor) now has a dedicated Ghostty cursor tab; Atlas
+focus restored without rearranging its panes. Investigation is read-only: no
+build, restart, terminal escape injection or host configuration changes.
+Existing t6 independently reviews cursor save verification; individual external
+file-read approvals are being handled, not blanket filesystem permission.
+Production implementation exists; GREEN remains pending review acceptance.
+
+## Herdr appearance and agent handoff — 2026-11-08
+
+Applied the operator-requested Atlas Ghostty palette and installed JetBrainsMono
+Nerd Font (16px, ligatures off) using Herdr personal settings and a custom theme.
+Screenshot confirmed black terminal appearance; no configuration error files.
+No pane/session restructuring. Cursor color matches, but default blinking-bar
+shape is not exposed by documented Herdr settings; no unsupported keys or
+terminal-input injection used. This is a personal configuration, not Atlas code.
+Claude t10 reported its evidence draft saved before the API interruption;
+t13 exited129 after private host diagnostics. Neither was restarted.
+Next Atlas action remains review t9 implementation and run the accepted GREEN
+validation gate; finalize the evidence draft only after observed results.
+Also pending: correct the earlier Plymouth report with the Xvfb coredump evidence.
+
+## Verified-save RED passed its gate — 2026-11-08
+
+Root reviewed testdiff, connected fixtures and mechanical helper adaptations;
+icons/fonts byte-identical. Independent t6 accepted tests/helpers. Initial
+crash triage identified Cursor desktop; no evidence of Atlas validation link,
+so root resumed only isolated ordinary-nonzero tests, not Cursor workloads.
+Frozen417files at ebb2c84, manifest
+`9f03f5820ae976bc1a666dc5d51240cae91f0292ed66ff3d6a8a1f4abc151c6a`.
+Enclosure passed; composed syntax173/0; focused RED153/20 exit1, session10038
+terminal20e0e0. All20failurelabels exactly match reviewed authorreport. Private
+red-r1/root-result.json records log SHA4fddf843…abc89. No validation live.
+Claude t9 now authorized cursor module/README only + private implementation
+report per r2; testSHA545963ef…5aeaa immutable. Next independent code review,
+GREEN173/0 and fullsuite (expected2904/0, not yet observed). Host diagnostics
+t13 remain separate/read-only; no hostfix or push.
+
+
+## Initial host triage — 2026-11-08
+
+Dedicated Claude t13 report is private at /tmp/atlas-host-health-20261108/findings.md.
+Recent notification maps to Cursor desktop main-process SIGTRAP at15:19:59;
+shutdown hypothesis unproven. Cursor CLI models succeeded; no plain cursor
+launch by root. No evidence found linking current Cursor crash to Atlas tests.
+Earlier head SIGXFSZ reports end October30; historical output-limit connection
+is plausible, not proven. Namespaces/privateHOME do NOT isolate host core_pattern;
+ordinary non-crashing fault rules remain essential. No host repairs applied.
+User clarification about opening/closing Cursor pending. t13 performs bounded
+read-only Xvfb/failed-input-method follow-up. Do not launch Cursor workloads yet.
+Atlas20regressions/helpers accepted by t6; root preliminary testdiff reviewed,
+no new validation executed during initialtriage. Next review helperdiffs/pins,
+then resume isolated ordinary-nonzero RED path after triage assessment.
+
+
+## System notification triage and resumed goal — 2026-11-08
+
+User resumed the goal and authenticated Cursor. cursor-agent models succeeded
+(exit0); user then identified a fresh Cursor tray crash notification. Do not
+launch Cursor tasks or new Atlas validation until initial triage identifies
+the failing process. Continue read-only code review meanwhile.
+User requested Claude diagnostics: dedicated Opus5.5 t13, System health tab
+`tbbee02d6b837f760236dc3488bf0bac22`, private reports only under
+/tmp/atlas-host-health-20261108. Read-only logs/metadata; no crashes, stress,
+host changes, notification suppression or credential access. First t12 exited
+at temporary-folder trust prompt before diagnostics; t13 runs from trusted
+Atlas cwd with no repo write authorization. Cursor models timing is correlation
+only, not established causation.
+Atlas t10 delivered20regressions and isolation helpers; t6 reviews copied
+save-tests inputs. Test SHA545963ef…5aeaa. No RED run or production change yet.
+
+
+## Verified-save regression implementation — 2026-11-08
+
+Root accepted corrected repair design r2 SHA
+`dba7fc6c9bd1b7abaded88a4e0f646344bc59d871f2dcc0625faa50e88596026`;
+Gemini t6 independent design review pending. Gemini turn16 separately confirmed
+the native result interpretation; saved native-observations-review.txt.
+Claude t10 now owns cursor-only test fixture/20 regressions plus private
+sync-fault RED/GREEN helpers and test-author-report.md. Expected counts only:
+RED153/20, GREEN173/0, full2904/0, syntax173/0. No new run yet.
+Claude t9 owns production/README after observed RED only; no production edits
+authorized now. Preserve icons/fonts and lifecycle tests, private isolation
+and frozen test bytes. Next: review tests/helpers, freeze, syntax then RED.
+
+
+## Verified-save design review — 2026-11-08
+
+Root reviewed t9 sync-fault/repair-design.md r1: outcome readback before
+terminal record is the accepted direction. Two concrete corrections requested
+before tests: shared capture/access diagnostics must not claim no settings
+changed after a write; retry documentation must distinguish silent no-op from
+wrong-value drift and successful write with failed readback. Add regression
+for truthful post-write errors; limit claims to one effective read, not atomic
+edit/durability guarantees. t9 owns r2 design; t10 will implement regressions
+after acceptance; t9 production only after observed RED. Existing read-safety
+checkpoint ebb2c84 unchanged. Gemini accepted probe design/helpers after the
+separate t9 peer-review-led execution; runtime observation review pending.
+Root accepted t10 observations against raw log and checked recovery bytes.
+
+
+## Native save failure reproduced — 2026-11-08
+
+Root executed sync-fault after independent t9 peer review (peer-review.md)
+and verification of script/native-tool pins, under umask077. Exit0, terminal
+`b283f6`; result `sync-fault/result-20261108T091821Z.log`, SHA
+`cf180c3516c8d7eb96ce475963b4b179dcc71cb3490dc786dbe16051fbfa03e1`.
+Five cases/five writes/ten reads. Normal control saved; all three existing-file
+fault writer forms exited0 with unchanged bytes and old readback, empty stderr.
+Missing-file fault exited2 and remained absent. No timeout; no live probe.
+This upgrades the previously source-only sync concern to tool-level observed
+false success, not an Atlas lifecycle run or distro qualification. t10 now owns
+private observations.md; t9 owns private repair-design.md and regression matrix.
+No production/test edits authorized before design review and RED. Gemini t6
+review still pending; Claude t9 supplied the independent accepted helper review.
+Cursor read-safety checkpoint ebb2c84 remains separate. Next: review design,
+add regressions, observe RED, implement and review verified-write repair.
+
+
+## Sync-failure probe preparation — 2026-11-08
+
+Claude implementer t10 completed private sync-fault wrapper/worker/preparation.
+Root reviewed scripts and bash-n passed; a writer-status overwrite found by
+root was fixed before freeze. Wrapper SHA `cd5fc5a4…a61d9`; worker
+`30ceac86…b1970`; design `510304d3…24af7`. Five cases, five native writes,
+ten reads; private non-writable directories only, no host config/session.
+Gemini t6 remains live working on design review; exact final helpers copied
+to /tmp/herdr-agenttrail-20261108/atlas-cursor-review/sync-fault and review
+queued. No probe executed. Next: collect independent review, resolve findings,
+then root executes wrapper with umask077. Cursor checkpoint remains ebb2c84.
+
+
 ## Current cursor closeout — 2026-11-08
 
 The cursor portion of whole-audit finding 6 (read safety only) is validated.
-It is ready for root's scoped local checkpoint. Not committed yet; nothing has
-been pushed.
+Committed locally as `ebb2c84` by thiva2k after root's final review; nothing
+has been pushed.
 
 - **Implementation:** module `7a0bb47b…52cf5a`, README `63e6ef17…522cf0`.
   Argon `t6` turn14 accepted it independently. Root accepted the README
@@ -25,9 +196,8 @@ been pushed.
   qualification, or milestone completion. The `kwriteconfig6` `sync()` concern
   remains open and separate.
 
-Next: root reviews the reports and creates the scoped local checkpoint as
-thiva2k, covering the module, README, cursor tests, reports and trackers. No
-push.
+Next: review t10's isolated sync-failure probe helpers, resolve independent
+review findings, then execute only after enclosure acceptance. No push.
 
 ## Parallel sync-fault work — 2026-11-08
 

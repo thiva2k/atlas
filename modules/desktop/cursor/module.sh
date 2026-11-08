@@ -75,50 +75,59 @@ _cursor_config_access_ok() {
     /*) home_root="$XDG_CONFIG_HOME" ;;
     *) case "${HOME:-}" in
          /*) home_root="$HOME/.config" ;;
-         *) log::error "cannot locate the KDE configuration: XDG_CONFIG_HOME is not an absolute path and HOME is not absolute; no settings/state changed — set HOME or XDG_CONFIG_HOME to an absolute directory and retry"; return 1 ;;
+         *) log::error "cannot locate the KDE configuration: XDG_CONFIG_HOME is not an absolute path and HOME is not absolute — set HOME or XDG_CONFIG_HOME to an absolute directory and retry"; return 1 ;;
        esac ;;
   esac
   case "$home_root${XDG_CONFIG_DIRS:-}" in *$'\n'*|*$'\r'*)
-    log::error "XDG_CONFIG_HOME, HOME or XDG_CONFIG_DIRS contains a line break; no settings/state changed — fix the environment and retry"; return 1 ;;
+    log::error "XDG_CONFIG_HOME, HOME or XDG_CONFIG_DIRS contains a line break — fix the environment and retry"; return 1 ;;
   esac
   roots+=("$home_root")
   IFS=: read -r -a dirs <<< "${XDG_CONFIG_DIRS:-}"
   for entry in "${dirs[@]}"; do
     case "$entry" in /*) ;; *) continue ;; esac
-    root="$(realpath -ms -- "$entry")" || { log::error "cannot resolve XDG_CONFIG_DIRS entry $entry; no settings/state changed"; return 1; }
+    root="$(realpath -ms -- "$entry")" || { log::error "cannot resolve XDG_CONFIG_DIRS entry $entry — fix XDG_CONFIG_DIRS, then retry"; return 1; }
     roots+=("$root"); found=1
   done
   [ "$found" = 1 ] || roots+=(/etc/xdg)
   for root in "${roots[@]}"; do
     _cursor_config_candidate_ok "$root/kcminputrc" || {
-      log::error "KDE configuration $root/kcminputrc cannot be read safely (unreadable, not a regular file, a dangling link, or below an inaccessible, non-directory or unresolved '..' path); no settings/state changed — make it a readable file or remove it, fix its parent directories, then retry"
+      log::error "KDE configuration $root/kcminputrc cannot be read safely (unreadable, not a regular file, a dangling link, or below an inaccessible, non-directory or unresolved '..' path) — make it a readable file or remove it, fix its parent directories, then retry"
       return 1
     }
   done
 }
 # Prints the exact current cursorTheme (or the absent sentinel) with no trailing
-# newline; fails, before any decision or write, on any doubtful read.
+# newline; fails on any doubtful read. Messages stay neutral about what changed:
+# callers say whether a write already happened.
 _cursor_capture() {
   local value confirmed
   _cursor_config_access_ok || return 1
   # Preserve terminal value newlines until validation; strip only KConfig's own.
   value="$(_cursor_read && printf '\034')" || {
-    log::error "failed to read the cursor theme; no settings/state changed — repair the read error, then retry"; return 1;
+    log::error "failed to read the cursor theme — repair the read error, then retry"; return 1;
   }
   value="${value%$'\034'}"; value="${value%$'\n'}"
   _cursor_value_valid "$value" || {
-    log::error "the current cursor theme name is empty, multi-line or a Qt debugger option, so Atlas cannot record or restore it; no settings/state changed — select another cursor theme, then retry"; return 1;
+    log::error "the current cursor theme name is empty, multi-line or a Qt debugger option, so Atlas cannot record or restore it — select another cursor theme, then retry"; return 1;
   }
   if [ "$value" = "$_CURSOR_ACT_ABSENT" ]; then
     confirmed="$(_cursor_read "$_CURSOR_ACT_CONFIRM_ABSENT" && printf '\034')" || {
-      log::error "failed to confirm that no cursor theme is set; no settings/state changed — repair the read error, then retry"; return 1;
+      log::error "failed to confirm that no cursor theme is set — repair the read error, then retry"; return 1;
     }
     confirmed="${confirmed%$'\034'}"; confirmed="${confirmed%$'\n'}"
     [ "$confirmed" = "$_CURSOR_ACT_CONFIRM_ABSENT" ] || {
-      log::error "the cursor theme uses the reserved name $_CURSOR_ACT_ABSENT or changed during the read; no settings/state changed — select another cursor theme or retry after the change finishes"; return 1;
+      log::error "the cursor theme uses the reserved name $_CURSOR_ACT_ABSENT or changed during the read — select another cursor theme or retry after the change finishes"; return 1;
     }
   fi
   printf '%s' "$value"
+}
+# kwriteconfig6 can exit 0 without saving (observed natively), so read the
+# effective value back once before any terminal record. $2 is the record state
+# kept on failure. One read at one moment: not a durability or atomic guarantee.
+_cursor_verify_saved() {
+  local saved
+  saved="$(_cursor_capture)" || { log::error "could not confirm the cursor theme after writing it; the setting may already have been written, and the activation record was kept in state $2 with the recorded prior — fix the reported problem, then rerun the same command"; return 1; }
+  [ "$saved" = "$1" ] || { log::error "KDE reported success, but the cursor theme reads back as '$saved' instead of '$1'; the setting may already have been written, and the activation record was kept in state $2 with the recorded prior — make sure the directory holding kcminputrc is writable, then rerun the same command"; return 1; }
 }
 _cursor_act_init() { _CURSOR_ACT_STATE=absent; _CURSOR_ACT_PRIOR=; }
 _cursor_act_load() {
@@ -158,7 +167,7 @@ module::activate() {
   [ "$_CURSOR_MARKER_STATE" = installed ] || { log::error "desktop/cursor is not installed; run 'atlas install desktop/cursor' before activating"; return 1; }
   { command -v kreadconfig6 && command -v kwriteconfig6; } >/dev/null 2>&1 || { log::error "kreadconfig6/kwriteconfig6 not found"; return 1; }
   _cursor_act_load || return 1
-  local current; current="$(_cursor_capture)" || return 1
+  local current; current="$(_cursor_capture)" || { log::error "no cursor setting or activation record was changed"; return 1; }
   if [ "$_CURSOR_ACT_STATE" = active ]; then
     [ "$current" = "$_CURSOR_ACT_VALUE" ] && { log::info "Adwaita cursor already active"; return 0; }
     log::error "cursor theme changed since activation (now: $current); refusing to clobber — delete $(_cursor_act_marker) to disown"; return 1
@@ -166,6 +175,7 @@ module::activate() {
   local prior="$_CURSOR_ACT_PRIOR"; [ -n "$prior" ] || prior="$current"
   _cursor_act_write activating "$prior" || return 1
   kwriteconfig6 --file kcminputrc --group Mouse --key cursorTheme "$_CURSOR_ACT_VALUE" >/dev/null 2>&1 || { log::error "failed to set the cursor theme"; return 1; }
+  _cursor_verify_saved "$_CURSOR_ACT_VALUE" activating || return 1
   _cursor_act_write active "$prior" || return 1
   log::info "Adwaita cursor activated (applies at next login; prior recorded: $prior)"
 }
@@ -173,7 +183,7 @@ module::deactivate() {
   _cursor_act_load || return 1
   case "$_CURSOR_ACT_STATE" in absent|inactive) log::info "desktop/cursor is not activated by Atlas"; return 0 ;; esac
   command -v kwriteconfig6 >/dev/null 2>&1 || { log::error "kwriteconfig6 not found"; return 1; }
-  local current prior="$_CURSOR_ACT_PRIOR"; current="$(_cursor_capture)" || return 1
+  local current prior="$_CURSOR_ACT_PRIOR"; current="$(_cursor_capture)" || { log::error "no cursor setting or activation record was changed"; return 1; }
   if [ "$_CURSOR_ACT_STATE" = active ] && [ "$current" != "$_CURSOR_ACT_VALUE" ]; then
     if [ "$current" = "$prior" ]; then _cursor_act_write inactive || return 1; log::info "cursor already restored to $prior; marked inactive"; return 0; fi
     log::error "cursor theme changed since activation (now: $current); refusing to restore — delete $(_cursor_act_marker) to disown"; return 1
@@ -184,6 +194,7 @@ module::deactivate() {
     # "--" keeps option-like names (e.g. --delete, --help) a literal value.
     kwriteconfig6 --file kcminputrc --group Mouse --key cursorTheme -- "$prior" >/dev/null 2>&1 || { log::error "failed to restore prior cursor theme '$prior'; state left unchanged"; return 1; }
   fi
+  _cursor_verify_saved "$prior" "$_CURSOR_ACT_STATE" || return 1
   _cursor_act_write inactive || return 1
   log::info "desktop/cursor deactivated; restored $prior (applies at next login)"
 }

@@ -39,14 +39,24 @@ printf breeze_cursors > "$KEY_FILE"
 READ_LOG="$FIXTURE/read.log"; MUTATION_LOG="$FIXTURE/mutation.log"; ARGV_LOG="$FIXTURE/argv.log"
 WRITE_LOG="$FIXTURE/marker-write.log"; ETC_LOG="$FIXTURE/etc-check.log"
 : > "$READ_LOG"; : > "$MUTATION_LOG"; : > "$ARGV_LOG"; : > "$WRITE_LOG"; : > "$ETC_LOG"
-# READ_MODE=fault replaces the primary (absent-default) read; CONFIRM_MODE faults any other default.
+# READ_MODE=fault replaces the primary (absent-default) read before any writer
+# call; CONFIRM_MODE faults any other default. After a writer call (WROTE=1),
+# POST_WRITE_READ=fail returns status 23 with the stored value or default, and
+# malformed adds an extra trailing newline; healthy reads the key file.
 READ_MODE=healthy; READ_RESPONSE=; READ_STATUS=0; CONFIRM_MODE=healthy
+WROTE=0; WRITER_MODE=healthy; POST_WRITE_READ=healthy
 kreadconfig6() {
   local d=""
   while [ $# -gt 0 ]; do case "$1" in --default) d="$2"; shift 2 ;; *) shift ;; esac; done
   printf "read %s\n" "$d" >> "$READ_LOG"
+  if [ "$WROTE" = 1 ]; then
+    case "$POST_WRITE_READ" in
+      fail) if [ -e "$KEY_FILE" ]; then cat "$KEY_FILE"; printf "\n"; else printf "%s\n" "$d"; fi; return 23 ;;
+      malformed) if [ -e "$KEY_FILE" ]; then cat "$KEY_FILE"; printf "\n\n"; else printf "%s\n\n" "$d"; fi; return 0 ;;
+    esac
+  fi
   if [ "$d" = "$_CURSOR_ACT_ABSENT" ]; then
-    if [ "$READ_MODE" = fault ]; then printf "%s" "$READ_RESPONSE"; return "$READ_STATUS"; fi
+    if [ "$READ_MODE" = fault ] && [ "$WROTE" = 0 ]; then printf "%s" "$READ_RESPONSE"; return "$READ_STATUS"; fi
   else
     case "$CONFIRM_MODE" in
       fail) printf "%s\n" "$d"; return 23 ;;
@@ -60,9 +70,12 @@ kreadconfig6() {
 # -qmljsdebugger=/--qmljsdebugger= anywhere; options stop at a bare --, so a later
 # --delete is a literal value; help exits 0 without writing; the value is the
 # first positional. Every call argv is logged NUL-delimited for exact comparison.
+# Every call sets WROTE=1. WRITER_MODE=silent exits 0 without saving (native
+# sync-fault F1); wrong exits 0 and stores Oxygen, even for --delete.
 kwriteconfig6() {
   local opts=1 del=0 have=0 val=
   { printf "CALL\0"; printf "%s\0" "$@"; } >> "$ARGV_LOG"
+  WROTE=1
   while [ $# -gt 0 ]; do
     case "$1" in -qmljsdebugger=*|--qmljsdebugger=*) shift; continue ;; esac
     if [ "$opts" = 1 ]; then
@@ -77,6 +90,10 @@ kwriteconfig6() {
     [ "$have" = 1 ] || { val="$1"; have=1; }
     shift
   done
+  case "$WRITER_MODE" in
+    silent) return 0 ;;
+    wrong) printf "wrong\n" >> "$MUTATION_LOG"; printf Oxygen > "$KEY_FILE"; return 0 ;;
+  esac
   if [ "$del" = 1 ]; then printf "delete\n" >> "$MUTATION_LOG"; rm -f "$KEY_FILE"; return 0; fi
   [ "$have" = 1 ] || return 1
   printf "write\n" >> "$MUTATION_LOG"; printf "%s" "$val" > "$KEY_FILE"
@@ -333,7 +350,8 @@ _cur_valid_prior_case() {
   _cursor_act_load || return 1
   [ "$_CURSOR_ACT_STATE" = active ] && [ "$_CURSOR_ACT_PRIOR" = "$prior" ] || return 1
   cp "$(ACT)" "$FIXTURE/active.before" || return 1
-  READ_RESPONSE="Adwaita$suffix"
+  # Re-arm the pre-write fault response so this framing still reaches the hooks.
+  WROTE=0; READ_RESPONSE="Adwaita$suffix"
   _run_hook activate; [ "$HOOK_STATUS" = 0 ] || return 1
   cmp -s "$(ACT)" "$FIXTURE/active.before" || return 1
   _run_hook deactivate; [ "$HOOK_STATUS" = 0 ] || return 1
@@ -458,6 +476,126 @@ for cursor_state in absent inactive; do
   assert_status "cursor deactivate $cursor_state does not consult the failing reader" 0 \
     bash -c "$CUR_READ_PRE; _cur_inactive_noop \"\$@\"" _ "$cursor_state"
 done
+
+# --- cursor save verification: kwriteconfig6 can exit 0 without saving (native sync-fault) ---
+CUR_SAVE_PRE="$CUR_READ_PRE"'
+# "-" means the cursorTheme key is absent.
+_cur_key_is() { if [ "$1" = - ]; then [ ! -e "$KEY_FILE" ]; else printf "%s" "$1" | cmp -s - "$KEY_FILE"; fi; }
+# One faulted hook call: the writer runs once, then no terminal record is written.
+# $1 hook, $2 record state, $3 prior, $4 WRITER_MODE, $5 POST_WRITE_READ, $6 CONFIRM_MODE.
+_cur_save_case() {
+  local hook="$1" state="$2" prior="$3" key=Adwaita want
+  [ "$hook" = deactivate ] || key="$prior"
+  _cur_setup "$state" "$key" "$prior" || return 1
+  _cur_snapshot || return 1
+  : > "$FIXTURE/hook.err"
+  WROTE=0; WRITER_MODE="$4"; POST_WRITE_READ="$5"; CONFIRM_MODE="$6"
+  _run_hook "$hook"
+  [ "$HOOK_STATUS" -ne 0 ] || return 1
+  case "$4" in
+    silent) want="$key" ;;
+    wrong) want=Oxygen ;;
+    *) want=Adwaita; [ "$hook" = activate ] || want="$prior"; [ "$want" != __ATLAS_ABSENT__ ] || want=- ;;
+  esac
+  _cur_key_is "$want" || return 1
+  if [ "$hook" = activate ]; then
+    _argv Adwaita | cmp -s - "$ARGV_LOG" || return 1
+    printf "write activating\n" | cmp -s - "$WRITE_LOG" || return 1
+    _cursor_act_load && [ "$_CURSOR_ACT_STATE" = activating ] && [ "$_CURSOR_ACT_PRIOR" = "$prior" ]
+  else
+    if [ "$prior" = __ATLAS_ABSENT__ ]; then _argv --delete "" | cmp -s - "$ARGV_LOG" || return 1
+    else _argv -- "$prior" | cmp -s - "$ARGV_LOG" || return 1; fi
+    [ ! -s "$WRITE_LOG" ] && cmp -s "$(ACT)" "$FIXTURE/marker.before" && [ "$(stat -c "%a %i" "$(ACT)")" = "$MARKER_BEFORE_ID" ]
+  fi
+}
+# A healthy write whose post-write read fails must not claim that nothing changed.
+_cur_save_message_case() {
+  _cur_save_case activate absent breeze_cursors healthy fail healthy || return 1
+  ! grep -qF "no cursor setting or activation record was changed" "$FIXTURE/hook.err" &&
+    ! grep -qF "no settings/state changed" "$FIXTURE/hook.err" &&
+    grep -qF "may already have been written" "$FIXTURE/hook.err"
+}
+# Retry after a faulted call; fault switches reset between hook calls.
+_cur_save_retry_case() {
+  local hook="$1" prior="$2" mode="$3" post="$4" state=active
+  [ "$hook" = deactivate ] || state=absent
+  _cur_save_case "$hook" "$state" "$prior" "$mode" "$post" healthy || return 1
+  cp "$ARGV_LOG" "$FIXTURE/argv.first" || return 1
+  : > "$FIXTURE/hook.err"
+  WROTE=0; WRITER_MODE=healthy; POST_WRITE_READ=healthy
+  _run_hook "$hook"
+  case "$hook:$mode:$post" in
+    activate:silent:healthy)
+      [ "$HOOK_STATUS" = 0 ] && _cur_key_is Adwaita || return 1
+      _cursor_act_load && [ "$_CURSOR_ACT_STATE" = active ] && [ "$_CURSOR_ACT_PRIOR" = "$prior" ] || return 1
+      { _argv Adwaita; _argv Adwaita; } | cmp -s - "$ARGV_LOG" &&
+        printf "write %s\n" activating activating active | cmp -s - "$WRITE_LOG" ;;
+    deactivate:silent:healthy)
+      [ "$HOOK_STATUS" = 0 ] && grep -qxF state=inactive "$(ACT)" && ! grep -q prior_cursortheme "$(ACT)" || return 1
+      printf "write inactive\n" | cmp -s - "$WRITE_LOG" || return 1
+      if [ "$prior" = __ATLAS_ABSENT__ ]; then
+        _cur_key_is - && { _argv --delete ""; _argv --delete ""; } | cmp -s - "$ARGV_LOG"
+      else
+        _cur_key_is "$prior" && { _argv -- "$prior"; _argv -- "$prior"; } | cmp -s - "$ARGV_LOG"
+      fi ;;
+    deactivate:healthy:fail)
+      # Already restored: finalize from the read, with no second writer call.
+      [ "$HOOK_STATUS" = 0 ] && grep -qxF state=inactive "$(ACT)" && _cur_key_is "$prior" || return 1
+      cmp -s "$FIXTURE/argv.first" "$ARGV_LOG" && printf "write inactive\n" | cmp -s - "$WRITE_LOG" ;;
+    deactivate:wrong:healthy)
+      # Neither Adwaita nor the prior: refuse as drift, with no second writer call.
+      [ "$HOOK_STATUS" -ne 0 ] && _cur_key_is Oxygen && [ ! -s "$WRITE_LOG" ] || return 1
+      cmp -s "$(ACT)" "$FIXTURE/marker.before" && [ "$(stat -c "%a %i" "$(ACT)")" = "$MARKER_BEFORE_ID" ] || return 1
+      cmp -s "$FIXTURE/argv.first" "$ARGV_LOG" && grep -qF "changed since activation" "$FIXTURE/hook.err" ;;
+    *) return 1 ;;
+  esac
+}
+'
+CUR_SAVE_PRE="${CUR_SAVE_PRE%$'\n'}"
+
+# A1-A3, A4-A6: activate, record stays activating with the original prior.
+for cursor_state in absent activating inactive; do
+  assert_status "cursor save activate $cursor_state silent write keeps activating record" 0 \
+    bash -c "$CUR_SAVE_PRE; _cur_save_case \"\$@\"" _ activate "$cursor_state" breeze_cursors silent healthy healthy
+done
+assert_status "cursor save activate wrong write keeps activating record" 0 \
+  bash -c "$CUR_SAVE_PRE; _cur_save_case \"\$@\"" _ activate absent breeze_cursors wrong healthy healthy
+for cursor_post in fail malformed; do
+  assert_status "cursor save activate $cursor_post post-write read keeps activating record" 0 \
+    bash -c "$CUR_SAVE_PRE; _cur_save_case \"\$@\"" _ activate absent breeze_cursors healthy "$cursor_post" healthy
+done
+# D1-D4: named restore, record unchanged.
+assert_status "cursor save named restore silent write keeps active record" 0 \
+  bash -c "$CUR_SAVE_PRE; _cur_save_case \"\$@\"" _ deactivate active breeze_cursors silent healthy healthy
+assert_status "cursor save named restore wrong write keeps active record" 0 \
+  bash -c "$CUR_SAVE_PRE; _cur_save_case \"\$@\"" _ deactivate active breeze_cursors wrong healthy healthy
+assert_status "cursor save named restore fail post-write read keeps active record" 0 \
+  bash -c "$CUR_SAVE_PRE; _cur_save_case \"\$@\"" _ deactivate active breeze_cursors healthy fail healthy
+assert_status "cursor save interrupted named restore silent write keeps activating record" 0 \
+  bash -c "$CUR_SAVE_PRE; _cur_save_case \"\$@\"" _ deactivate activating breeze_cursors silent healthy healthy
+# X1-X4: absent restore by delete, record unchanged.
+assert_status "cursor save absent restore silent delete keeps active record" 0 \
+  bash -c "$CUR_SAVE_PRE; _cur_save_case \"\$@\"" _ deactivate active __ATLAS_ABSENT__ silent healthy healthy
+assert_status "cursor save absent restore wrong delete keeps active record" 0 \
+  bash -c "$CUR_SAVE_PRE; _cur_save_case \"\$@\"" _ deactivate active __ATLAS_ABSENT__ wrong healthy healthy
+assert_status "cursor save absent restore fail post-write read keeps active record" 0 \
+  bash -c "$CUR_SAVE_PRE; _cur_save_case \"\$@\"" _ deactivate active __ATLAS_ABSENT__ healthy fail healthy
+assert_status "cursor save absent restore failed post-write confirmation keeps active record" 0 \
+  bash -c "$CUR_SAVE_PRE; _cur_save_case \"\$@\"" _ deactivate active __ATLAS_ABSENT__ healthy healthy fail
+# P1: message truth after a write.
+assert_status "cursor save post-write read failure does not claim nothing changed" 0 \
+  bash -c "$CUR_SAVE_PRE; _cur_save_message_case"
+# R1-R5: retries.
+assert_status "cursor save activate retries silent write to active with original prior" 0 \
+  bash -c "$CUR_SAVE_PRE; _cur_save_retry_case \"\$@\"" _ activate breeze_cursors silent healthy
+assert_status "cursor save named restore retries silent write to inactive" 0 \
+  bash -c "$CUR_SAVE_PRE; _cur_save_retry_case \"\$@\"" _ deactivate breeze_cursors silent healthy
+assert_status "cursor save absent restore retries silent delete to inactive" 0 \
+  bash -c "$CUR_SAVE_PRE; _cur_save_retry_case \"\$@\"" _ deactivate __ATLAS_ABSENT__ silent healthy
+assert_status "cursor save unconfirmed named restore finalizes without another write" 0 \
+  bash -c "$CUR_SAVE_PRE; _cur_save_retry_case \"\$@\"" _ deactivate breeze_cursors healthy fail
+assert_status "cursor save wrong restore value then refuses as drift without another write" 0 \
+  bash -c "$CUR_SAVE_PRE; _cur_save_retry_case \"\$@\"" _ deactivate breeze_cursors wrong healthy
 
 # =============================================================================
 # desktop/icons  (kdeglobals [Icons] Theme -> Papirus-Dark; tool via override)

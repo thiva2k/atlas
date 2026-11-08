@@ -51,6 +51,19 @@ cannot be read. A failed check means one of these:
 
 Spaces, accents, `/`, `=` and names that start with `-` are fine.
 
+### Save check
+
+KDE's `kwriteconfig6` can report success without saving, for example when
+the directory holding `kcminputrc` is not writable. After each write, Atlas
+reads the setting back once. It records `active` or `inactive` only if the
+setting reads back as the value Atlas wrote. If the read fails or shows a
+different value, Atlas reports it and keeps its record:
+
+- an activation stays `activating`, with your recorded prior;
+- a deactivation keeps the record unchanged.
+
+The setting itself may already have been written.
+
 ### Recovery
 
 - **Read refusal:** follow the logged guidance, then rerun the same command.
@@ -58,6 +71,18 @@ Spaces, accents, `/`, `=` and names that start with `-` are fine.
   directories, or pick a different cursor theme. Atlas never changes file
   permissions or paths itself. Nothing was written, so a retry starts from
   the original state.
+- **Save not confirmed:** make sure the directory holding `kcminputrc`
+  (normally `~/.config`) is writable and readable, then rerun the same
+  command.
+  - **Activate** writes again.
+  - **Deactivate** with an `active` record behaves as follows:
+    - if the setting still shows `Adwaita`, it restores again;
+    - if the restore already landed, it marks the record `inactive` without
+      writing again;
+    - if the setting now shows some other value, it refuses, as for a changed
+      cursor below.
+  - **Deactivate** with an interrupted `activating` record retries the
+    recorded restore, whatever the setting currently shows.
 - **Unusable record:** if the activation record holds a name Atlas cannot
   restore, Atlas refuses and leaves the record untouched. Choose a cursor in
   System Settings, then delete the record file to disown it.
@@ -73,5 +98,9 @@ Spaces, accents, `/`, `=` and names that start with `-` are fine.
   installed, KDE falls back to a default cursor.
 - The recorded name is the effective value, which may come from a system-wide
   `kcminputrc`.
-- KDE's writer reports success even if saving fails, so Atlas cannot detect
-  that case.
+- The save check is one read at one moment. It does not guarantee that the
+  file was durably saved or written atomically, and it does not protect
+  against concurrent edits.
+- If a system-wide `kcminputrc` gained a cursor theme after activation, an
+  "absent" restore cannot read back as absent. Atlas then keeps the record.
+  Choose a cursor yourself and delete the record file to disown it.

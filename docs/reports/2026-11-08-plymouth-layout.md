@@ -79,10 +79,13 @@ then aborted with return code -6; the preview command exited 1. Private artifact
 `callbacks_completed=false`. That attempt never loaded the renderer. GREEN
 remains 2,623/0.
 
-Root stopped the initial attempts and informed the user. Reviewed r2 graphics
-isolation then passed its probe and an Xvfb-only check: GLX was absent, no GPU
-driver mappings were found and Xvfb exited cleanly. No host crash notification
-was reported during these attempts; host crash reporting remains unchanged.
+Root stopped the initial attempts and informed the user. The r1 abort was not
+contained by the preview isolation, because crash handling is host-wide: the
+host's systemd-coredump recorded the r1 crash and KDE DrKonqi processing
+started. Whether a desktop crash notification was displayed is not confirmed.
+Host crash reporting was not changed. Reviewed r2 graphics isolation then passed
+its probe and an Xvfb-only check: GLX was absent, no GPU driver mappings were
+found and Xvfb exited cleanly. Host crash records show no later Xvfb crash.
 
 The r2 600px attempt launched Plymouth and produced a visible empty-entry prompt
 in `preview-600-r2/empty.png`. It captured states through the message, but the

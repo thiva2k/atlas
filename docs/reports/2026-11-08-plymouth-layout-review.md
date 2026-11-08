@@ -88,9 +88,11 @@ Private native result receipts, under
 The unit suite used mocked package/desktop operations and private source/state.
 Native validation used isolated devices, network, processes, HOME/XDG paths,
 configuration, display and synthetic input, with no host session or boot changes.
-The initial Xvfb GPU-driver crash was stopped and its discovery path isolated;
-the later daemon stall was repaired by draining its private PTY. Host crash
-reporting was never disabled. Both corrections received fresh review before
+The initial Xvfb GPU-driver crash was stopped and its discovery path isolated.
+The host's systemd-coredump recorded that crash and KDE DrKonqi processing
+started; whether a desktop notification was displayed is unconfirmed. The later
+daemon stall was repaired by draining its private PTY. Host crash reporting was
+never disabled. Both corrections received fresh review before
 execution, and their failure artifacts remain separate from successful evidence.
 
 The final theme SHA-256 is
