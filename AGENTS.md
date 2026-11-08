@@ -20,6 +20,21 @@ Use this purpose when prioritizing and reviewing work:
 - Keep the existing lifecycle architecture and security boundaries. This product
   purpose does not make Atlas an automatic Windows-data migration tool.
 
+## Herdr collaboration
+
+The user communicates with the orchestrator. Delegate coding and writing to
+visible workers, including Claude Code and Gemini through `agy`; independently
+review their results before acceptance. Launch Claude with the explicit
+`claude-opus-5-5` model and the user's normal installed skills, plugins and
+settings enabled; do not use `--restricted` or `--disable-slash-commands` by
+default. Apply task-specific ownership and validation limits in each assignment. Give each worker explicit file ownership
+and prevent overlapping edits. Workers must not delegate further unless assigned.
+Keep Herdr's standard `main` layout: the orchestrator on the left, with the other
+agents stacked on the right. Preserve the user's approved pane sizes; do not
+replace the layout. All architecture, validation, review and publication rules
+below still apply. AgentTrail is advisory; `plan.md` and `progress.md` remain the
+canonical goal records.
+
 ## Durable goal tracking
 
 Keep `plan.md` and `progress.md` current throughout the active goal. Update them

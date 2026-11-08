@@ -10,8 +10,93 @@ _theme_marker() { printf '%s\n' "${ATLAS_STATE_DIR:-${XDG_STATE_HOME:-$HOME/.loc
 # RFC-0029: activation state (reversible, opt-in switch of kdeglobals ColorScheme).
 _THEME_SCHEME_NAME="Atlas"
 _THEME_ACT_ABSENT="__ATLAS_ABSENT__"
+_THEME_ACT_CONFIRM_ABSENT="__ATLAS_THEME_CONFIRM_ABSENT__"
 _theme_act_marker() { printf '%s\n' "${ATLAS_STATE_DIR:-${XDG_STATE_HOME:-$HOME/.local/state}/atlas}/activated/desktop-theme"; }
-_theme_read_colorscheme() { kreadconfig6 --file kdeglobals --group General --key ColorScheme --default "$_THEME_ACT_ABSENT"; }
+_theme_read_colorscheme() { kreadconfig6 --file kdeglobals --group General --key ColorScheme --default "${1:-$_THEME_ACT_ABSENT}"; }
+# A recordable/restorable scheme name: one nonempty line; no slash (the apply tool
+# reduces paths to a basename) and no leading hyphen (it would become an option).
+_theme_scheme_valid() { case "$1" in ''|*$'\n'*|*$'\r'*|*/*|-*) return 1 ;; esac; }
+
+# Ordinary-access preflight for the files the kdeglobals query may consult.
+# KConfig returns success with a default or lower-priority value after an
+# unreadable source, so the read status alone cannot prove what was read.
+# <absolute candidate path>: 0 for a readable regular file, or for positive
+# absence below searchable ancestors; 1 otherwise. No repair is attempted.
+_theme_config_candidate_ok() {
+  local file="$1" dir="${1%/*}"
+  while [ -n "$dir" ] && [ "$dir" != / ]; do
+    if [ -e "$dir" ] || [ -L "$dir" ]; then
+      # Resolving this directory proves every ancestor was traversable.
+      [ -d "$dir" ] && [ -x "$dir" ] || return 1
+      break
+    fi
+    # A missing component before ".." is unresolved traversal, not absence.
+    case "$dir" in */..) return 1 ;; esac
+    dir="${dir%/*}"
+  done
+  if [ -e "$file" ]; then [ -f "$file" ] && [ -r "$file" ]; else [ ! -L "$file" ]; fi
+}
+# Roots follow Qt: an absolute XDG_CONFIG_HOME kept raw (the reader resolves it
+# physically), else $HOME/.config; absolute XDG_CONFIG_DIRS entries cleaned
+# lexically like QDir::cleanPath, else /etc/xdg. /etc/kde5rc unless KDE_SKIP_KDERC
+# is set at all (KConfig tests presence, so an empty value also skips it).
+_theme_config_access_ok() {
+  local home_root entry root file found=0
+  local -a dirs=() roots=()
+  case "${XDG_CONFIG_HOME:-}" in
+    /*) home_root="$XDG_CONFIG_HOME" ;;
+    *) case "${HOME:-}" in
+         /*) home_root="$HOME/.config" ;;
+         *) log::error "cannot locate the KDE configuration: XDG_CONFIG_HOME is not an absolute path and HOME is not absolute; no settings/state changed — set HOME or XDG_CONFIG_HOME to an absolute directory and retry"; return 1 ;;
+       esac ;;
+  esac
+  case "$home_root${XDG_CONFIG_DIRS:-}" in *$'\n'*|*$'\r'*)
+    log::error "XDG_CONFIG_HOME, HOME or XDG_CONFIG_DIRS contains a line break; no settings/state changed — fix the environment and retry"; return 1 ;;
+  esac
+  roots+=("$home_root")
+  IFS=: read -r -a dirs <<< "${XDG_CONFIG_DIRS:-}"
+  for entry in "${dirs[@]}"; do
+    case "$entry" in /*) ;; *) continue ;; esac
+    root="$(realpath -ms -- "$entry")" || { log::error "cannot resolve XDG_CONFIG_DIRS entry $entry; no settings/state changed"; return 1; }
+    roots+=("$root"); found=1
+  done
+  [ "$found" = 1 ] || roots+=(/etc/xdg)
+  for root in "${roots[@]}"; do
+    for file in "$root/kdeglobals" "$root/system.kdeglobals"; do
+      _theme_config_candidate_ok "$file" || {
+        log::error "KDE configuration $file cannot be read safely (unreadable, not a regular file, a dangling link, or below an inaccessible, non-directory or unresolved '..' path); no settings/state changed — make it a readable file or remove it, fix its parent directories, then retry"
+        return 1
+      }
+    done
+  done
+  if [ -z "${KDE_SKIP_KDERC+set}" ]; then
+    _theme_config_candidate_ok /etc/kde5rc || { log::error "KDE configuration /etc/kde5rc cannot be read safely; no settings/state changed — ask an administrator to fix it, then retry"; return 1; }
+  fi
+}
+# Prints the exact current ColorScheme name (or the absent sentinel) with no
+# trailing newline; fails, before any decision or write, on any doubtful read.
+_theme_capture_colorscheme() {
+  local value confirmed
+  _theme_config_access_ok || return 1
+  # Preserve terminal value newlines until validation; strip only KConfig's own.
+  value="$(_theme_read_colorscheme && printf '\034')" || {
+    log::error "failed to read the KDE color scheme; no settings/state changed — repair the read error, then retry"; return 1;
+  }
+  value="${value%$'\034'}"; value="${value%$'\n'}"
+  _theme_scheme_valid "$value" || {
+    log::error "the current color scheme name is empty, multi-line, contains '/' or starts with '-', so Atlas cannot record or restore it; no settings/state changed — select another color scheme, then retry"; return 1;
+  }
+  if [ "$value" = "$_THEME_ACT_ABSENT" ]; then
+    confirmed="$(_theme_read_colorscheme "$_THEME_ACT_CONFIRM_ABSENT" && printf '\034')" || {
+      log::error "failed to confirm that no color scheme is set; no settings/state changed — repair the read error, then retry"; return 1;
+    }
+    confirmed="${confirmed%$'\034'}"; confirmed="${confirmed%$'\n'}"
+    [ "$confirmed" = "$_THEME_ACT_CONFIRM_ABSENT" ] || {
+      log::error "the color scheme uses the reserved name $_THEME_ACT_ABSENT or changed during the read; no settings/state changed — select another color scheme or retry after the change finishes"; return 1;
+    }
+  fi
+  printf '%s' "$value"
+}
 _theme_asset_source() { printf '%s\n' "$_THEME_MODULE_DIR/assets/Atlas.colors"; }
 _theme_asset_file() { printf '%s\n' "${XDG_DATA_HOME:-$HOME/.local/share}/color-schemes/Atlas.colors"; }
 _theme_sha256() { sha256sum "$1" 2>/dev/null | awk '{print $1}'; }
@@ -118,7 +203,9 @@ _theme_act_load() {
   # §5.2: prior_* present iff state is activating|active.
   case "$_THEME_ACT_STATE" in
     inactive) [ "$seen_prior" -eq 0 ] || { log::error "Theme activation marker has prior_* under inactive state"; return 1; } ;;
-    activating|active) [ "$seen_prior" -eq 1 ] && [ -n "$_THEME_ACT_PRIOR" ] || { log::error "Theme activation marker is missing prior_colorscheme under $_THEME_ACT_STATE"; return 1; } ;;
+    activating|active)
+      [ "$seen_prior" -eq 1 ] && [ -n "$_THEME_ACT_PRIOR" ] || { log::error "Theme activation marker is missing prior_colorscheme under $_THEME_ACT_STATE"; return 1; }
+      _theme_scheme_valid "$_THEME_ACT_PRIOR" || { log::error "Theme activation marker prior_colorscheme is not a restorable scheme name; the record was left unchanged — select a color scheme yourself, then delete $marker to disown"; return 1; } ;;
   esac
 }
 _theme_act_write() {
@@ -140,7 +227,7 @@ module::activate() {
   command -v plasma-apply-colorscheme >/dev/null 2>&1 || { log::error "plasma-apply-colorscheme not found; cannot activate the Atlas color scheme"; return 1; }
   { command -v kreadconfig6 && command -v kwriteconfig6; } >/dev/null 2>&1 || { log::error "kreadconfig6/kwriteconfig6 not found; cannot manage the color scheme"; return 1; }
   _theme_act_load || return 1
-  local current; current="$(_theme_read_colorscheme)"
+  local current; current="$(_theme_capture_colorscheme)" || return 1
   if [ "$_THEME_ACT_STATE" = "active" ]; then
     [ "$current" = "$_THEME_SCHEME_NAME" ] && { log::info "Atlas color scheme is already active"; return 0; }
     log::error "color scheme changed since activation (now: $current); refusing to clobber — delete $(_theme_act_marker) to disown"; return 1
@@ -156,7 +243,7 @@ module::deactivate() {
   _theme_act_load || return 1
   case "$_THEME_ACT_STATE" in absent|inactive) log::info "desktop/theme is not activated by Atlas"; return 0 ;; esac
   command -v kwriteconfig6 >/dev/null 2>&1 || { log::error "kwriteconfig6 not found; cannot restore the color scheme"; return 1; }
-  local current prior="$_THEME_ACT_PRIOR"; current="$(_theme_read_colorscheme)"
+  local current prior="$_THEME_ACT_PRIOR"; current="$(_theme_capture_colorscheme)" || return 1
   if [ "$_THEME_ACT_STATE" = "active" ] && [ "$current" != "$_THEME_SCHEME_NAME" ]; then
     if [ "$current" = "$prior" ]; then _theme_act_write inactive || return 1; log::info "desktop/theme already restored to $prior; marked inactive"; return 0; fi
     log::error "color scheme changed since activation (now: $current); refusing to restore — delete $(_theme_act_marker) to disown"; return 1

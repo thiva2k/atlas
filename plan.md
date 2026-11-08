@@ -1,5 +1,35 @@
 # Backup verification and Linux portability execution plan
 
+
+## Theme read-safety evidence — 2026-11-08
+
+Theme portion of whole-audit finding 6 is validated. The repair is not
+committed yet. Reports: `docs/reports/2026-11-08-theme-read-safety.md` and
+`-review.md`. Private evidence: `.local/state/atlas/ponytail-theme-read-fix-20261108/`.
+
+- **RED:** frozen tests r2 (`eb46ae4a…`) against unchanged production at
+  `23abacb` gave **52 passed / 68 failed** (session 34795, exit 1). All 120
+  assertions completed and the counts matched the expected baseline. The
+  composed-command precheck was omitted; this is recorded as a deviation.
+- **Fix:** root and Argon found that a set-but-empty `KDE_SKIP_KDERC` was
+  wrongly treated as unset (primary KConfig source). It was fixed, with one
+  authorized regression assertion. Argon accepted module r2 and tests r3.
+- **GREEN:** focused run **121 passed / 0 failed** (session 11660). Full isolated
+  suite **2,780 passed / 0 failed**, `FULL_SUITE_EXIT=0` (session 56426, terminal
+  `3aabd3`). The module contract check passed, all 134 tracked shell files passed
+  `bash -n`, and the scoped `git diff --check` passed.
+- **Pins:** module `356b524a…`, tests r3 `41cf5ab2…`.
+- **Processes:** all validation processes are terminal; no workload is live.
+- **Not claimed:** no native Plasma lifecycle, distro qualification or milestone
+  completion.
+
+Next: create the reviewed local checkpoint as thiva2k, then continue the
+remaining whole-audit findings. No push.
+
+Waiting policy: use blocking Herdr waits when independent work is exhausted;
+avoid repeated screen reads and status-only goal turns. Parent is explicitly `t3`.
+A notification waking a fully ended Codex turn is not yet verified.
+
 ## Active goal and product direction
 
 Prepare a verified cross-distro compatibility milestone for the user's review
@@ -17,6 +47,81 @@ data. Desktop/session validation must use an appropriate real system; headless
 container results qualify only the behavior they exercise.
 
 Current execution (2026-11-08):
+
+Herdr setup is complete for the user's current scope: AgentTrail's 16 upstream
+mod files were reviewed, matched to Git blob hashes, installed without overwrite,
+and passed `herdr-app check` plus live rendering. Claude and Gemini (`agy`) both
+completed scoped reviews in visible panes. The user approved the standard `main`
+layout with the orchestrator on the left and workers stacked on the right;
+the experimental personal layout was rejected and is not active. Preserve this
+arrangement. Atlas code remains at the checkpoint below. Next Atlas action:
+delegate theme regression-test authoring against the accepted design, then run
+the reviewed isolated RED enclosure before authorizing production changes.
+
+Independent review preparation found the existing first activation precondition
+assertion ends with unconditional `exit 1`; it can pass without proving hook
+refusal. Root verified this in the test source and assigned a scoped correction
+to the current author, preserving its intent and count. No execution evidence
+is claimed for that finding.
+
+Root reviewed the first theme test draft and completed outer `bash -n` and
+scoped whitespace checks. No behavioral tests ran. Two missing design cases
+are assigned back to Claude `t8`: the confirmation-default literal as a valid
+scheme name, and empty/relative fallback HOME refusal with anchored cleanup.
+The private `root-test-review-r1.md` records these findings. Gemini `t6` continues
+reviewing the original fixed snapshot; re-review revised bytes before RED.
+
+Theme test draft is written: `tests/test_activation.sh` snapshot SHA-256
+`4cd7f5ddf272f00f37684aa3f6ef7714b4476eaa3bef3e0733d1121b51a67d8a`.
+Gemini `t6` is reviewing the fixed copy at
+`/tmp/herdr-agenttrail-20261108/atlas-theme-review/candidate-test_activation.sh`.
+Claude `t8` is finishing its author report. Recheck the final source hash before
+acceptance; no validation has run and production remains unchanged.
+
+Theme test authoring resumed in Herdr terminal `t8` (`atlas-theme-tests`),
+parent `t3`, displayed in the existing Claude pane without resizing it. The
+worker owns only `tests/test_activation.sh` and its private author report;
+production edits and execution are prohibited. Root rechecked design acceptance
+and the prepared RED enclosure. Next: collect the author report, independently
+review connected tests, then freeze and execute the isolated RED. No new test
+result or production fix is claimed.
+
+Theme's portion of audit finding 6 has an accepted design. The proposed
+module-local repair checks both current-value reads, rejects unrestorable values,
+confirms absence separately from a literal sentinel, and checks ordinary access
+to the known KDE configuration layers before capture. The actual KConfig merge,
+activation lifecycle, ownership and marker schema remain unchanged. Private design:
+`.local/state/atlas/ponytail-theme-read-fix-20261108/design.md`.
+
+The first isolated native KConfig probe completed 12 cases / 24 reads before the
+inaccessible-parent case unexpectedly spawned an offscreen `kdialog` and blocked.
+The completed observations distinguish missing/empty values and literal sentinel
+values, preserve Unicode/control characters, and show that an unreadable local
+file can return status 0 with a default or named global fallback. These are
+partial reader observations, not completed probe or module validation.
+
+Root verified the private worker/network/PID namespaces and terminated the held
+worker with pidfd-directed TERM. Session `8872` is terminal, exit 143 (`49030f`);
+no host desktop/session was exposed and no workload remains live. Preserve all
+`native-read-r1/` evidence under the private theme work directory.
+
+The reviewed r2 probe completed **28 cases / 56 reads**, terminal exit 0
+(`ed3b72`), with every reader status 0 and no stderr/timeouts. `kdialog` was masked;
+all HOME/XDG/etc inputs were synthetic and private. It confirms the access/default
+behavior and resolves the path question: preserve raw XDG_CONFIG_HOME paths,
+including symlink/`..` and missing-component/`..`; clean only XDG_CONFIG_DIRS
+entries lexically. The exact result log pin is in the private design. This proves
+installed reader semantics under that enclosure, not module or distro support.
+
+Root and independent review accepted the corrected design (`1dcfd9d8`); the
+private `design-review.md` records the resolved path and safety boundaries.
+The earlier Herdr installation hold is lifted for test authoring only. Claude
+terminal `t8` is live; Gemini `t6` is preparing the independent Ponytail review
+checklist from scoped connected-code snapshots. Neither worker may execute
+validation. Production still requires reviewed tests and observed isolated RED. The last completed checkpoint is Plymouth `23abacb`, full
+isolated suite **2,689 / 0**; no push.
+
+Previous completed Plymouth read-safety checkpoint (2026-11-08):
 
 The Plymouth portion of audit finding 6 is repaired and accepted by root after
 review and completed GREEN: failed or invalid default-theme reads now refuse
@@ -49,11 +154,17 @@ Session `72177` is terminal, exit 0 (`14eb0b`); no live workload remains. The pr
 passed (`ce51b5`). GREEN's 411-file manifest and exact log SHA are recorded in the
 engineering report and private `green-r2/` evidence. Code/tests remain frozen.
 
-Next: finalize the reviewed seven-file local checkpoint as thiva2k, without a
-push; the committed baseline is still `43c5d72` until that commit succeeds. Then
-proceed sequentially to the theme module's portion of finding 6, beginning with
-its design and tests-first review. Other portions remain open. This isolated
-hook evidence does not qualify native boot or an exact distro/module tuple.
+The exact seven reviewed files are committed locally as
+`23abacbb00ec3b5a36639bb101de2a11e4777fe5`
+(`fix: reject unsafe Plymouth recovery theme reads`), with verified thiva2k author
+and committer identity (`178917250+thiva2k@users.noreply.github.com`). No push
+occurred. Post-commit inspection showed only the ten unrelated `.superpowers/sdd/`
+files dirty; preserve them. These subsequent tracker updates are retained working
+handoff changes, with no extra documentation-only commit.
+
+This completed checkpoint led to the theme module's design review described
+above. Other portions of finding 6 remain open. The accepted Plymouth evidence
+covers isolated hooks, not native boot or an exact distro/module tuple.
 
 Previous reviewed Plymouth layout checkpoint (2026-11-08):
 
