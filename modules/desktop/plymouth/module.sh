@@ -36,6 +36,24 @@ _PLYMOUTH_ACT_THEME="atlas"
 _plymouth_act_marker() { printf '%s\n' "${ATLAS_STATE_DIR:-${XDG_STATE_HOME:-$HOME/.local/state}/atlas}/activated/desktop-plymouth"; }
 # Unprivileged read of the current system default theme name (wrapper so tests can mock).
 _plymouth_read_default() { plymouth-set-default-theme; }
+_plymouth_theme_name_valid() {
+  local LC_ALL=C
+  case "$1" in ''|.|..|default|-*|*[!A-Za-z0-9_.-]*) return 1 ;; esac
+}
+_plymouth_capture_default() {
+  local value
+  # Preserve trailing value newlines; remove only the tool's output newline.
+  value="$(_plymouth_read_default && printf '\034')" || {
+    log::error "failed to read the default Plymouth theme; no settings/state changed, repair the read error before retrying"
+    return 1
+  }
+  value="${value%$'\034'}"; value="${value%$'\n'}"
+  _plymouth_theme_name_valid "$value" || {
+    log::error "default Plymouth theme is not a restorable theme name; use letters, digits, dot, underscore or hyphen, not '.', '..', 'default' or a leading hyphen, and fix the theme configuration before retrying"
+    return 1
+  }
+  printf '%s\n' "$value"
+}
 _plymouth_act_init() { _PLYMOUTH_ACT_STATE=absent; _PLYMOUTH_ACT_PRIOR=; }
 _plymouth_act_load() {
   _plymouth_act_init
@@ -59,7 +77,10 @@ _plymouth_act_load() {
   # §5.2: prior_default_theme present and non-empty iff state is activating|active.
   case "$_PLYMOUTH_ACT_STATE" in
     inactive) [ "$seen_prior" -eq 0 ] || { log::error "Plymouth activation marker has prior_default_theme under inactive state"; return 1; } ;;
-    activating|active) [ "$seen_prior" -eq 1 ] && [ -n "$_PLYMOUTH_ACT_PRIOR" ] || { log::error "Plymouth activation marker is missing/empty prior_default_theme under $_PLYMOUTH_ACT_STATE"; return 1; } ;;
+    activating|active)
+      [ "$seen_prior" -eq 1 ] && [ -n "$_PLYMOUTH_ACT_PRIOR" ] || { log::error "Plymouth activation marker is missing/empty prior_default_theme under $_PLYMOUTH_ACT_STATE"; return 1; }
+      _plymouth_theme_name_valid "$_PLYMOUTH_ACT_PRIOR" || { log::error "recorded prior Plymouth theme is not restorable; preserve the activation record and correct its prior_default_theme before retrying"; return 1; }
+      ;;
   esac
 }
 _plymouth_act_write() {
@@ -91,7 +112,7 @@ module::activate() {
   _plymouth_privilege_ok || { _plymouth_sudo_guidance; return 1; }
   # §5.4 step 2: load activation state; read current default (unprivileged, never empty).
   _plymouth_act_load || return 1
-  local current; current="$(_plymouth_read_default)"
+  local current; current="$(_plymouth_capture_default)" || return 1
   # §5.4 step 3: already active.
   if [ "$_PLYMOUTH_ACT_STATE" = "active" ]; then
     [ "$current" = "$_PLYMOUTH_ACT_THEME" ] && { log::info "Atlas boot splash is already active"; return 0; }
@@ -115,7 +136,7 @@ module::deactivate() {
   # §5.5 step 3: refuse-to-clobber user drift under state=active. If current==prior the
   # restore's config write already landed (interrupted-deactivate finalize) — not drift;
   # fall through to step 4 and re-run -R <prior> to earn `inactive` (no no-rebuild path).
-  local current prior="$_PLYMOUTH_ACT_PRIOR"; current="$(_plymouth_read_default)"
+  local current prior="$_PLYMOUTH_ACT_PRIOR"; current="$(_plymouth_capture_default)" || return 1
   if [ "$_PLYMOUTH_ACT_STATE" = "active" ] && [ "$current" != "$_PLYMOUTH_ACT_THEME" ] && [ "$current" != "$prior" ]; then
     log::error "the default plymouth theme changed since activation (now: $current); not restoring — delete $(_plymouth_act_marker) to disown"; return 1
   fi

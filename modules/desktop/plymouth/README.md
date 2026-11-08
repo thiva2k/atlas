@@ -14,3 +14,10 @@ change to appear at boot (for example, `sudo plymouth-set-default-theme -R atlas
 on Fedora). Repeating Atlas activation when it is already active does not rebuild
 the initramfs. Theme verification checks installed files and the plugin, not the
 boot image or a successful disk unlock.
+
+Activation and deactivation refuse a failed or invalid default-theme read before
+changing settings or the activation record. Correct the read/configuration error
+and retry; the saved prior remains intact. A restorable theme name uses ASCII
+letters, digits, dots, underscores or hyphens; `.`, `..`, `default` and names
+starting with `-` are refused. Invalid saved priors are also refused without
+rewriting the record, so inspect and correct the recorded prior before retrying.

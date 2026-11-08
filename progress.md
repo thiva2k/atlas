@@ -18,12 +18,53 @@ independent review.
 
 ## Active goal and current checkpoint
 
+The Plymouth portion of audit finding 6 is repaired and accepted by root after
+review and completed GREEN: failed or invalid default-theme reads now refuse
+before activation state or boot-setting changes. The design preserves RFC-0032.
+
+Root observed the intended RED after the fixture correction: **52 passed / 49
+failed**, exactly the predicted 49 labels and order (101 total). All 22 existing
+activation and 13 lifecycle assertions passed. Session `18576` is terminal,
+exit 1 (`078c60`); the isolation probe passed, exit 0 (`1ef625`). The frozen
+411-file source manifest and exact log pins are recorded in
+`docs/reports/2026-11-08-plymouth-read-safety.md`. Private evidence is under
+`.local/state/atlas/ponytail-plymouth-read-fix-20261108/red-r2/`.
+
+The earlier r1 result remains preserved: **35 passed / 66 failed**, all new cases
+exit 2 because READ_PRE retained a final newline before an appended semicolon.
+The independently reviewed one-line trim fixed the fixture. This was not a
+production regression result and is not substituted for accepted r2 evidence.
+
+After observed RED, root authorized the minimal module/README repair. It adds
+checked, framed read capture; ASCII-safe restorable-name validation for both the
+current value and saved prior; and explicit failure propagation in activate and
+deactivate. Invalid records are preserved, never rewritten. No assets, engine,
+schema or architecture change. Tests remain frozen at accepted r2. Static shell
+syntax and scoped whitespace checks pass.
+
+Root accepted the reviewed repair after the full isolated suite completed
+**2,689 passed / 0 failed**, `FULL_SUITE_EXIT=0`: all 88 activation, 13 lifecycle
+and 10 layout assertions passed, along with recursive syntax and module contracts.
+Session `72177` is terminal, exit 0 (`14eb0b`); no live workload remains. The probe
+passed (`ce51b5`). GREEN's 411-file manifest and exact log SHA are recorded in the
+engineering report and private `green-r2/` evidence. Code/tests remain frozen.
+
+Next: finalize the reviewed seven-file local checkpoint as thiva2k, without a
+push; the committed baseline is still `43c5d72` until that commit succeeds. Then
+proceed sequentially to the theme module's portion of finding 6, beginning with
+its design and tests-first review. Other portions remain open. This isolated
+hook evidence does not qualify native boot or an exact distro/module tuple.
+
+Previous reviewed Plymouth layout checkpoint (2026-11-08):
+
 Plymouth audit finding 4 is implemented and has completed RED, GREEN and the
 isolated native rendering matrix. Independent review verified all three heights;
-root accepted the repair and finding 4 evidence for a local checkpoint. The commit
-remains pending. The committed
-baseline remains `a0d7826`; no Plymouth commit or push is claimed yet. Preserve
-the user's unrelated `.superpowers/sdd/` changes.
+root accepted the repair and finding 4 evidence. The exact nine reviewed files
+are committed locally as `43c5d724e4e3f6cc886849b8f0fbd32e23724ae5`
+(`fix: keep Plymouth unlock text within the framebuffer`), with verified thiva2k
+author and committer identity. No push occurred. Post-commit inspection showed
+only the user's ten unrelated `.superpowers/sdd/` files dirty; preserve them.
+These subsequent tracker updates remain working changes for the next checkpoint.
 
 The asset-only fix anchors interactive text to the actual framebuffer using
 measured image heights, with 16px bottom padding and a 20px prompt gap above the
@@ -69,12 +110,11 @@ RFC-0024b/c remain Proposed; no architecture or RFC status changed. RFC-0040/004
 full native module qualification, newcomer-journey checks and the final security
 audit remain milestone work. Publication remains pending user milestone review.
 
-Next: commit only the independently reviewed, root-accepted
-Plymouth files locally as thiva2k, without pushing. Then stay on Plymouth and
-design a tests-first repair for its unchecked prior-default-theme read (the
-Plymouth portion of audit finding 6), preserving RFC-0032 ownership and recovery.
-No implementation of that next repair has started. Root alone executes workloads
-and commits; this checkpoint does not complete the broader cross-distro goal.
+The next work identified at this historical checkpoint was Plymouth's unchecked
+prior-default-theme read (the Plymouth portion of audit finding 6), preserving
+RFC-0032 ownership and recovery. That design, observed RED and implementation are
+now recorded in the active section above. Root alone executes workloads and
+commits; this layout checkpoint did not complete the broader cross-distro goal.
 
 Previous reviewed Docker repository checkpoint (2026-11-04):
 
@@ -121,10 +161,10 @@ All validation workloads are terminal. No push, keys/backups upload or milestone
 completion is claimed. Unrelated changes remain preserved; RFC-0040/0041 remain
 pending. The full cross-distro objective remains active.
 
-Next concrete work: address whole-audit finding 4 (Plymouth's off-screen unlock
-prompt) through its existing RFC and a reviewed tests-first change, then continue
-remaining audit repairs and native module qualification. Exact distro support,
-the newcomer journey and final Cloudflare security audit remain release gates.
+The next work identified at this historical Docker checkpoint was Plymouth's
+off-screen unlock prompt (finding 4), subsequently repaired and committed as
+`43c5d72` above. Remaining audit repairs, exact distro/module qualification, the
+newcomer journey and final Cloudflare security audit remain release gates.
 
 Previous reviewed checkpoint (2026-11-04):
 
@@ -2514,8 +2554,10 @@ They are adapter research evidence, not module qualification.
 
 ## Final validation, CI and security
 
-Latest completed full suite: the reviewed Git candidate and GitHub CLI dependency
-fixture correction passed **2,030/0**. The earlier isolated post-repair bootstrap
+Historical Git checkpoint: the reviewed Git candidate and GitHub CLI dependency
+fixture correction passed **2,030/0**. Newer completed validation is recorded in
+the active/checkpoint sections above, including Plymouth layout **2,623/0** and
+Plymouth read safety **2,689/0**. The earlier isolated post-repair bootstrap
 snapshot passed **1,942/0**, with targeted188/0 and independent closeout PASS.
 Historical pre-promotion bootstrap validation passed1,931/0, focused378/0 and
 34 independent credential/control probes. Exact promotion is complete.
