@@ -1,5 +1,422 @@
 # Backup verification and Linux portability execution plan
 
+## Current status — 2026-11-27
+
+**Icons exact recovery (RFC-0042): closed.** The scoped icons read and restore
+findings are closed within the limits in
+`docs/reports/2026-11-08-icons-recovery.md`.
+
+- **Final full isolated suite.** Herdr job `t1j` ran the reviewed green-r2
+  snapshot (418 files, manifest `214778e0…68f9`). Exit 0: **3,028 passed /
+  0 failed**, `FULL_SUITE_EXIT=0`. The private log is
+  `green-r2/suite-herdr-20261127.log`, SHA-256 `e9265d10…59bd`.
+- **Earlier evidence is kept below:**
+  - RED 195 / 104 and focused GREEN 299 / 0;
+  - the first full suite, 3,027 / 1. Its one SSH failure is consistent with
+    the proven fixture flaw, which was corrected in the test only. The
+    failing input was not captured;
+  - the focused SSH check, 1 / 0;
+  - two interrupted reruns (sessions 74782 and 66464), with no result and
+    their logs preserved.
+- **Working tree matches the snapshot.** The icons `module.sh` and README,
+  `tests/test_activation_look.sh`, `tests/test_ssh_recovery_archive.sh` and
+  RFC-0042 match the snapshot hashes.
+- **Commits.** The SSH fixture correction is already its own local commit,
+  `13587f0`. Root commits the icons changes as a separate local checkpoint,
+  then the metadata report and trackers. No push.
+- **Not covered:** no distro or module tuple is qualified, and there is no
+  live Plasma or next-login check.
+
+**Git native qualification, Ubuntu 24.04: metadata stage.**
+
+- **Fetch.** The corrected four-anchor InRelease fetch completed: exit 0, 4
+  files, 634,275 bytes. It used helper v3 `ef63543a…059ab`, plan
+  `94cfc1a2…78641` and gate `4c2f9670…8dd1`.
+  - t1h's read-only independent review is a PASS for the fetch claim only;
+    see `docs/reports/2026-11-27-ubuntu2404-release-metadata.md`.
+  - The failed v1 fetch (exit 65) is preserved.
+- **Anchors ISO.** Root built the private `ubuntu2404-anchors-iso-v1/anchors.iso`
+  (SHA-256 `d1b2eca9…1d2e`, 1,013,760 bytes).
+  - Root reports that xorriso extraction verified exactly five readable files,
+    the four payloads plus the manifest, and every hash.
+  - t1h confirmed only the ISO's hash and size.
+  - The ISO has not been attached or booted.
+- **Limits:**
+  - unauthenticated: there was no keyring signature check;
+  - metadata only: no `Packages` indexes, archives, APT, VM or package run;
+  - a moving snapshot with no `Valid-Until`;
+  - Ubuntu 24.04 and Git on Ubuntu are not qualified.
+- **Next.** Integrate the validated ISO and a static, guest-only transport.
+  Then run native APT with its default authentication. The review covers the
+  integrated harness and a host resource preflight.
+  - Root measured about 4.3 GiB `MemAvailable` and 75 GiB free on the host.
+    The existing runner needs 6.5 GiB and 90 GiB, so no VM has been started.
+  - Do not refetch the anchors or rerun the capture.
+
+The cross-distro milestone remains pending the user's review.
+
+## Historical: RFC-0042 icons implementation — 2026-11-08 to 2026-11-27
+
+Superseded by the current status above. This section is kept as the record.
+
+### RFC-0042 accepted; bounded icons implementation resumes — 2026-11-08
+
+The maintainer explicitly approved RFC-0042 on 2026-11-08, after the root and
+independent reviews, and asked to keep the icons work short. The RFC status is
+now Accepted. Its behaviour text is unchanged; only the status line changed,
+so the reviewed hash below no longer matches the file. The accepted file's
+SHA-256 is `9e2bbe49f1d7339e0ca78b5eb9ed75e352a0f85a974add720d012353a55604c3`.
+
+Steps, in order (all complete):
+
+1. t5 owns the icons test block and the tests-first preparation.
+2. Root reviews the test isolation before RED.
+3. Production implementation of `desktop/icons` only.
+4. Ponytail review and the required checks.
+5. Return to the core cross-distro work.
+
+There is no new design work and no other module is in scope.
+
+Ownership at the time (historical; the t5, t6 and t10 work has finished):
+
+- **t5 (Claude):** the icons `module.sh` and README implementation only. The
+  tests are frozen.
+- **t6 (Gemini):** the private implementation and harness scripts that adapt the
+  existing isolation enclosure. The user welcomes a larger Gemini contribution to
+  the implementation.
+
+**RED result.** These steps ran in the isolated harness; the logs are the
+private `implementation/harness/syntax.log` and `red.log`.
+
+- Root's isolated probe passed (418 files).
+- The syntax check reported 299 passed and 0 failed. The earlier prediction
+  of 297 was off by 2.
+- The focused RED run had 195 passed and 104 failed, with exit status 1. All
+  104 failures are in icons.
+- The frozen test manifest's SHA-256 is
+  `bb35fb5fe4098a4cd51343bb5c158cc387ade1302fcb552e7112c031c95e6aec`.
+- Gemini's Ponytail test review accepted the tests.
+- Root independently confirmed the cursor and fonts test bytes are unchanged.
+
+**GREEN status.**
+
+- Focused GREEN: 299 passed, 0 failed, exit 0.
+- `bash -n` passed on all 134 frozen shell files.
+- Snapshot: 418 files, manifest
+  `fed6d1b84946288ee1b950c82d3186e864ea26911d173abead7fb2e44458cbca`. The
+  pinned `module.sh` (`3573b4da…`) and tests (`1904c074…`) are unchanged.
+- t10's final ponytail review found no blockers (private
+  `implementation/final-review.md`).
+- After the snapshot, t5 applied the review's nice-to-have to the README. It
+  is a docs-only wording change ("may apply live"). The README hash moved from
+  `08339cc2…` to
+  `03f6524a591caea221917d86e344f1636bdfd928f01b718fc455b2a79cb7c6db`, and that
+  version was not re-run.
+- **Full isolated suite** (session 10295, private
+  `implementation/green/suite.log`): exit 1, 3,027 passed and 1 failed.
+  - The one failure is the SSH recovery archive validation, with diagnostic
+    "FAIL parser mode" (suite.log line 3157).
+  - All icons rows passed.
+  - Root is investigating the frozen-test cause. No production change is
+    authorized.
+- **The icons commit and closeout were held** until the reruns completed
+  (superseded: closed after the 3,028 / 0 suite). Focused GREEN stays at
+  299/0.
+- **SSH failure diagnosis.** The fixture flaw is proven: the old mutation
+  could rewrite a random hash that contained `600` and leave the mode
+  unchanged. The original failure is consistent with that flaw, but its
+  failing input and hash were not captured.
+- **Fixture correction, test only.** `tests/test_ssh_recovery_archive.sh` is now
+  `e99e6ab8…543e`. t5's independent fixture review accepted it with no blockers
+  (private `ssh-fixture-independent-review.md`, `2f2230e…`).
+- **green-r2 freeze (root).** 418 files, manifest
+  `214778e0f105b36517c17f352723a684ac833ce1f81188929973d979eb3968f9`.
+  - Production code is unchanged.
+  - Changed: the SSH fixture, the docs-only README and the trackers.
+- **Focused isolated SSH check.** 1 passed, 0 failed, exit 0. The log is private
+  `implementation/green-r2/ssh.log`.
+- **First full-suite rerun: interrupted, no result** (session 74782, private
+  `implementation/green-r2/suite.log`). That session no longer exists. Its log
+  ends partway through the SSH tests with no summary or exit status, so it is
+  neither a pass nor a failure. The first run's 3,027 passed / 1 failed is
+  preserved.
+- **Second rerun, 2026-11-27: interrupted, no result** (session 66464, private
+  `implementation/green-r2/suite-resume-20261127.log`). The terminal runtime
+  restarted. Root verified that the session disappeared and no Atlas
+  bubblewrap process remained. The log stops partway through the Git tests
+  with no summary or exit status. Both interrupted logs are preserved.
+- **Third rerun, 2026-11-27: passed.** It ran as durable Herdr job `t1j`
+  (private `implementation/green-r2/suite-herdr-20261127.log`, SHA-256
+  `e9265d10…59bd`) on the same reviewed, immutable green-r2 snapshot. Exit 0:
+  3,028 passed / 0 failed, `FULL_SUITE_EXIT=0`, confirmed by root. Source
+  hashes and reviews are unchanged.
+- All production and test files are now frozen.
+
+t10 drafted `docs/reports/2026-11-08-icons-recovery.md`. It records this
+result. Its recommendation is now Closed.
+
+**Core action after the icons checkpoint (historical; see the current status
+for the next step).** This was resumed from t5's
+private `git-resume-20261108.md` (final `8b1e712f…`).
+
+- Native request capture is already complete and was reviewed on
+  2026-11-02 (52 URLs).
+- Done 2026-11-27: the fresh fetch of the corrected 4 InRelease anchors, using
+  the reviewed `acquire_batch-v3.py`, into a new v2 destination. Root ran it
+  ahead of the icons checkpoint. See the top section and
+  `docs/reports/2026-11-27-ubuntu2404-release-metadata.md`.
+- Root binds readiness and execution; an independent reviewer checks the
+  receipt.
+- No VM or package work yet.
+- The Git native qualification was prepared in the private
+  `git-fetch-resume-20261108.md` (`a2e6f6e3…`). Its fetch step is now done.
+  Its next step is native APT authentication and cache integration. Native
+  request capture is not rerun, and the anchors are not refetched.
+
+The old "next implement/review native request capture" statement in the
+core plan is marked superseded.
+
+## Icons preparation complete; awaiting maintainer decision — 2026-11-08
+
+Root verified the corrected private test-binding.md, SHA-256
+`bc938a903e62e370f29e5ca17c660312f5c7ed37f9fc5b8b5dd691c7382348fa`.
+The plan contains 124 proposed new cases plus 14 existing activation cases;
+10 lifecycle cases remain separate. Counts are predictions, not executed results.
+Fixture isolation, the vacuous assertion replacement, and direct caller-environment
+checks are specified. Manual test review was performed; gstack test-audit was
+not invoked. t5 and t10 have completed their assigned preparation work.
+
+This entry is superseded by the entry above: the maintainer approved RFC-0042
+on 2026-11-08, and tests-first implementation is now authorized.
+No production/test changes or native validation occurred during this preparation.
+
+## RFC-0042 review record — 2026-11-08
+
+t10 delivered `docs/rfcs/RFC-0042-icons-exact-recovery.md` (Status: Proposed,
+untracked). Its SHA-256 is
+`977f617764c10b4546c2c819f4646538cfbac4b4a6e58db7121bc91e71330148`.
+
+The root review and the independent t6 review are both complete. t6 accepted
+this exact hash with no blockers. The receipt is
+`.local/state/atlas/ponytail-icons-read-fix-20261108/rfc-review.txt`, a
+verbatim, read-only copy of t6's terminal output. The file stays frozen. Its
+scope:
+
+- It amends RFC-0030 §5.1, §8 and §9 decision 3 without editing RFC-0030.
+- Named restore goes through `kwriteconfig6 -- "$prior"` and applies at next
+  login.
+- Activation runs the tool with command-scoped `QT_QPA_PLATFORM=offscreen` and
+  `QT_QPA_OFFSCREEN_NO_GLX=1`. The documented limits: no guarantee against
+  crashes or GPU access, and inherited theme and input-method plugins sit
+  outside the guarantee.
+- Post-write verification is exact, with state-specific retries.
+- The schema and ownership are unchanged, and the identifier is corrected to
+  `prior_icontheme`.
+- It claims no qualification.
+
+The pre-write/post-write correction is complete:
+
+- A failed pre-write read refuses with no change.
+- A failed or mismatched post-write readback refuses and says the setting may
+  already have changed. The record is kept as `activating` or `active` (§3 and
+  §6).
+
+The draft is 219 lines; the line target is editorial and is not a gate.
+
+Frozen design r3 is unchanged:
+`8a6a14ceb203f4864725646ca03dc6cc322fddc4adc991435b8574ec0358276b`.
+
+The maintainer approved both decisions:
+
+- exact named restore that applies at next login, which gives up live
+  restore;
+- the command-scoped offscreen + `NO_GLX` apply, with its stated limits.
+
+While that decision is pending, t5 delivered the private `test-binding.md`.
+It maps rows R1–R14 to the existing test fixtures, and root has reviewed it.
+
+Root accepted:
+
+- a test-only `KDE_SKIP_KDERC=1` default, with an explicit unset in the
+  cases that need it, and a synthetic `/etc` spy;
+- a correction to a second misleading test label and comment;
+- a meaningful replacement of an existing row.
+
+Root asked for these report corrections:
+
+- describe the existing-row replacement as a replacement, not an extra
+  test;
+- attribute the manual workflow correctly;
+- remove any claim that RED was executed;
+- check the caller's environment directly for R14.
+
+t5 corrected the report before the maintainer's decision. That work ran no
+code, test or native validation, and edited no production, test or RFC file.
+
+Nothing has been implemented yet. Implementation follows the tests-first order
+above.
+
+## Frozen icons design accepted; RFC draft review — 2026-11-08
+
+Independent t6 accepted design r3 digest8a6a14ce…58276b with no blockers;
+receipt design-review-r3.txt. This permits RFC drafting only, not implementation.
+RFC0042 draft now exists, Status Proposed. Root found misleading generic
+no-change statements for read failures; t10 must restrict these to pre-write
+reads and preserve truthful post-write state/setting uncertainty. Editorial
+line target is not a correctness gate; author instructed to stop shortening
+passes and deliver coherent corrected draft. Next final root and independent
+RFC review, then concrete user decision under repository approved-RFC rule.
+No module/test changes or native probe authorized.
+
+## Icons final design frozen; RFC draft assigned — 2026-11-08
+
+Claude completed design r3, SHA8a6a14ceb203f4864725646ca03dc6cc322fddc4adc991435b8574ec0358276b.
+Root checked predicate consistency, command-scoped QPA pair, state-specific
+retries, write-flag reset, absence-confirmation cases and provisional counts.
+t6 independently reviews this fixed digest; design must not change meanwhile.
+t10 now exclusively drafts docs/rfcs/RFC-0042-icons-exact-recovery.md, Status
+Proposed, concise concrete amendment; no edits to original RFC0030 or code.
+Tradeoff: exact named restore via kwriteconfig6 applies at next login. No
+acceptance or implementation claimed; user decision follows reviewable draft
+and independent review. t5 finishes private evidence wording corrections.
+
+## Offscreen proposal independently accepted — 2026-11-08
+
+Gemini t6 accepted offscreen-evidence.md and the two command-scoped QPA
+assignments with no blockers, limited to source-backed integration avoidance.
+Private receipt offscreen-review.txt. Neither runtime behavior, no-crash nor
+no-GPU guarantees were established. Root notified t10; final coherent design
+and digest are next, then frozen independent design review and RFC drafting.
+No new code/test/native validation run; proposal acceptance is not milestone
+or module qualification. t5 continues evidence wording corrections.
+
+## Offscreen source evidence received — 2026-11-08
+
+Private offscreen-evidence.md identifies installed Qt6.11.2 offscreen plugin
+as X11/GLX-capable. Source selects plain integration when
+QT_QPA_OFFSCREEN_NO_GLX is nonempty; DISPLAY access is lazy otherwise. Fedora
+patch list was checked for these relevant source targets. No native execution.
+Root proposes command-scoped offscreen + NO_GLX=1, retaining bus/session and
+plugin preferences, with no no-crash/no-GPU guarantee. t10 integrates into
+final design and mock scope tests; t6 independently reviews this source-based
+choice. t5 now exclusively corrects tool-evidence.md using confirmed review
+findings; host-contamination finding was withdrawn. Next freeze final design
+for review, then concise RFC0042 proposal for exact restore/activation behavior.
+No production edits or native probe authorized yet.
+
+## Icons independent design review follow-up — 2026-11-08
+
+Preserved Gemini findings in private design-review-r2.txt. Concrete additions
+requested: interrupted activating restore with silent writer, absent-delete
+wrong value, failed post-delete absence confirmation, and absent-delete retry.
+File-backed wrote flag must reset before every hook/pre-read; retain newline-
+less framing coverage. Some predicate comments may reflect concurrent old
+design; root requires reconciliation against final snapshot. RED counts remain
+provisional until concrete test labels/assertions are authored and reviewed.
+t10 is making design-only corrections; t5 source-only offscreen report remains
+live and unsaved. No implementation/RFC/native probe gate has passed.
+
+## Icons r2 reviewed; corrections pending — 2026-11-08
+
+Offscreen prerequisite delegated to existing t5 fish pane: launched normal
+Claude Opus5.5 for a narrow source-only investigation. Sole ownership is
+private offscreen-evidence.md; no Qt execution, native tests, builds, settings,
+agents/advisors or commits. Determine Qt6.11.2 offscreen X/GLX initialization
+with DISPLAY set and minimal supported command-scoped mitigation; no no-crash
+guarantee. t10 retains design.md ownership; t6 independent review continues.
+Root clarified gstack skill is available on disk even if absent from Claude's
+Skill catalog; the report must not call it uninstalled without that distinction.
+
+Recovered author saved design r2. Proposed RFC0030 revision uses exact
+kwriteconfig6 named restore (next-login behavior) and command-scoped offscreen
+activation. Root found conflicting predicate/tests: all-hyphen refusal versus
+accepted -dash/--help cases and cursor-equivalent claims. Returned for one
+consistent writer-based predicate. Offscreen X/GLX behavior when DISPLAY is
+set must be resolved source-only before a safety claim or native probe.
+Gemini evidence findings preserved in private evidence-review.txt. Root
+challenged its host-global contamination claim: existing wrapper already has
+synthetic /etc and private XDG_CONFIG_DIRS; reviewer must verify before keeping
+that finding. Genuine kdeglobals cascade semantic wording remains to reconcile.
+t6 now independently reviews saved design r2; t10 corrects design only.
+No production/test/RFC changes or native executions authorized.
+
+## Independent icons evidence review — 2026-11-08
+
+Gemini t6 completed review with six findings; verdict fix1/2/3 and account
+for4/5/6 in design/RFC. Root verified finding1: Qt startup options can take
+effect before argc rejection, so claiming every option prior fails safely
+is wrong. This was relayed to design author t10. Terminal rendering corrupted
+parts of remaining findings; t6 is restating them plainly before root accepts
+or assigns fixes. Do not treat unreadable findings as reviewed or resolved.
+t10 remains live writing design r2; saved file is still r1.1. No production,
+test or native probe execution is authorized until design/RFC gate is settled.
+
+## Icons design worker recovered after Herdr restart — 2026-11-08
+
+Independent reviewer recovered in existing t6 pane using agy/Gemini4Argon,
+working directory Atlas. It advanced past the sign-in warning to a requested
+Ponytail skill-file read, which root approved individually. Do not classify
+that warning alone as a hard authentication failure. t6 reviews tool-evidence
+r2 only; t10 still authors design r2 (last bounded wait confirmed working).
+No production changes or validation workload authorized.
+
+Authoritative hc inventory: t9 and obsolete t8 finished stopped_by_restart;
+t6/t10/t15 returned as fish shells, not live agent work. Saved design remained
+r1.1; tool-evidence r2 survived. Root launched explicit claude-opus-5-5 with
+normal settings in existing t10 shell pane and verified foreground Claude PID5529,
+status working. No pane/layout restructuring; main layout confirmed. t10 now
+owns ONLY private icons design.md to finish r2; old evidence task is complete.
+Assignment includes exact-restore, QPA/bus distinction, no unsafe Qt probes,
+no production/tests/RFC edits or native executions, and no further delegation.
+Next: inspect r2, independent review, then concrete RFC proposal if required.
+No Atlas validation process is running; last code checkpoint remains c76d6ac.
+
+## Herdr control unavailable during session shutdown — 2026-11-08
+
+Latest hc read failed: systemd exit.target has a start job queued and starting
+hc-serve would be destructive. Root did not retry/restart core or launch agents.
+Last authoritative t9 status was working on icons r2; t10 evidence r2 is saved.
+Do not assume either agent finished or was killed solely from this IPC failure.
+On resume check hc availability/status before sending or restarting work.
+Root additional design feedback: QPA offscreen and D-Bus notifications are
+independent; env display presence is not proof of working display. Do not
+complete this repair by merely refusing common breeze restoration; prepare a
+concrete exact-restore contract proposal and review any necessary RFC change.
+Private tool-evidence r2 now corrects base c76d6ac and withdraws the unsupported
+claim that removal necessarily leaves effective breeze. No native icons probe,
+production or test edit has been authorized. Next inspect saved design revision,
+reconcile evidence, and obtain independent review before implementation.
+
+## Icons design review findings — 2026-11-08
+
+Reviewed private design r1 and tool-evidence from t9/t10. Primary-source
+evidence identifies basename normalization, Qt argument consumption, ignored
+save status and KConfigSkeleton default-key reversion. These are not native
+observations; Fedora patches have not been checked. Root rejected accepting
+absence alone as exact restoration, and rejected native probes with Qt startup
+options. Offscreen avoids a known display-init failure but cannot guarantee
+crash isolation. t9 prepares r2; t10 corrects base metadata and fallback/default
+inference. Both are existing live tasks; no production/test changes or probe
+runs authorized. Next review r2 against exact restore contract; any necessary
+RFC0030 behavior change must be presented concretely before implementation.
+Broader Git qualification still holds promotion pending native policy/labels;
+headless four-distro evidence remains recorded in its 2026-10-31 closeout.
+
+## Icons recovery design started — 2026-11-08
+
+Cursor checkpoint c76d6ac complete locally (2904/0); no push. Next module is
+desktop/icons, continuing whole-code audit finding6 before module qualification.
+Claude t9 owns private ponytail-icons-read-fix-20261108/design.md; Claude t10
+owns tool-evidence.md in the same private state directory. Both tasks are
+design/source inspection only: no production/tests changes or native tool runs.
+Root confirmed unchecked reads in activate/deactivate, stale README claiming
+no settings changes, and an existing not-installed assertion with unconditional
+exit1 that does not prove refusal. Design must cover read safety, restore
+representation, absence, save verification and truthful state-specific retries.
+Do not assume plasma-changeicons argument/bus behavior matches kwriteconfig6.
+Next: inspect tool evidence and design, independent review, then failing tests
+before implementation. All native validation requires reviewed isolation.
+
 ## Cursor verified-save checkpoint ready — 2026-11-08
 
 Full suite session50047 completed exit0: 2904passed/0failed, including module
@@ -8,8 +425,8 @@ Focused173/0, syntax134entry points, independent Ponytail review accepted.
 Production/tests still match frozen GREEN. No validation process remains live.
 Evidence report finalized and root-reviewed. Final README wording now distinguishes
 active/activating retry paths; this docs-only correction does not change frozen
-code/tests or rewrite validation evidence. Ready for scoped local commit with
-verified thiva2k identity. Plymouth host-crash erratum reviewed.
+code/tests or rewrite validation evidence. Committed locally as `c76d6ac` with
+verified thiva2k identity; nothing pushed. Plymouth host-crash erratum reviewed.
 Gemini t15 completed separate Herdr cursor investigation: settings lack a
 shape/blink option; inspected master does not render blinking, not a proof of
 installed binary internals. No further host changes made.
@@ -1021,8 +1438,10 @@ pending, native qualification is held, and nothing is pushed.
   actual-result review passed; root accepted all60 final checkpoint bindings and
   original supervisor exit0. No live guest/observer remains. Host HTTPS batch
   helper also passed scoped review after a tested IPv6 guard correction; no
-  network fetch occurred. Next implement/review native request capture and the
-  concrete cache-media/native-APT integration. Preserve native APT background
+  network fetch occurred. [Superseded 2026-11-08: native request capture was
+  completed and passed review on 2026-11-02 (52 URLs). See the current next
+  core action in the top entry.] The concrete cache-media/native-APT
+  integration remains open. Preserve native APT background
   update hooks and account for their observed completion; do not disable defaults.
   Native acquisition/authentication/cache reuse and Git installation remain open.
 
