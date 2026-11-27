@@ -69,12 +69,10 @@ findings are closed within the limits in
 - **Next.** Run native APT with its default authentication. That
   authentication is still pending, and this harness scope authenticates no
   metadata and launches no VM.
-  - Runtime prerequisites: a new owned fixture with bound vendor acquisition,
-    reconciliation of the terminal global claim, and the separate guest stage,
-    owned by t1n.
-  - Latest preflight: about 8.9 GiB `MemAvailable`, which clears the 6.5 GiB
-    floor, and 75 GiB free disk, below the 90 GiB minimum. No VM may start
-    until there is enough disk.
+  - Runtime prerequisites are now handled by the round-1 controller below.
+  - Latest preflight (20:49): about 7.7 GiB `MemAvailable`, which clears the
+    6.5 GiB floor, and 74.6 GiB free disk, below the 90 GiB minimum. No VM
+    may start until there is enough disk.
   - Do not refetch the anchors or rerun the capture.
 
 - **Guest round-1 discovery entry point (private, simulated only).**
@@ -86,7 +84,9 @@ findings are closed within the limits in
   - It classifies `discovery` only when all of these hold: exit 100; every
     bound anchor received a complete GET at its manifest length; every 404
     receipt is bound to its URL; stderr contains only those 404s plus APT's
-    summary; and nothing changed outside `/var/lib/apt/lists/`.
+    summary; and no measured baseline field changed outside
+    `/var/lib/apt/lists/`. `pkgcache.bin` and `srcpkgcache.bin` are not
+    observed.
   - Every other outcome is `review`. That includes exit 0, a signature or
     validity diagnostic, HEAD requests, partial anchors and unrelated errors.
     `native_authentication_performed` is always false.
@@ -96,15 +96,47 @@ findings are closed within the limits in
   - Focused synthetic tests: 21 / 0 with exit 0 and no warnings. Mutation
     checks killed 23 of 23 mutants. Nothing ran: no VM, APT, sudo, socket or
     network.
-  - Controller wiring (encoded bootstrap, serving stages, post-stop receipt
-    rehash) remains for the adapter. The real VM round and native
-    authentication remain pending the resource preflight.
+  - The real VM round and native authentication remain pending the
+    resource preflight.
   - t1g's scoped independent Ponytail review, after root reviewed source
     `e25fc16a…`, tests `ce0fbb5d…` and the connected `cache_prep`/transport
     paths, accepts synthetic guest discovery only. `discovery` requires a
     complete GET of every bound anchor at its exact length, the recognized
     exit 100, and only the bounded 404 diagnostics; every other outcome is
     kept for review. Native behaviour is unverified.
+- **Round-1 controller (private, simulated only).**
+  `apt-round-controller-20261127/apt_round_controller.py` (`2fbe71c0…ab00`)
+  runs one fresh discovery guest from one reviewed master approval:
+  - resource floor, pins, master and read-only claim checks, and a fresh run
+    root;
+  - fixture copy from `ubuntu2404-media-v1`, then the reviewed media-adapter
+    prepare;
+  - archive of the closed `ubuntu2404-cache-v1` claim, then a detached launch
+    supervisor;
+  - login, cloud-init and provision, with the seed mounted by label;
+  - a read-only `ATLAS_APT_META` mount, the nonroot listener, source-bound
+    root discovery, an orderly stop and a receipt hash match;
+  - graceful shutdown and terminal proof.
+
+  Frozen consumers get derived gates under `ROOT/gates`.
+  - Shutdown happens only when there is a bound terminal record, a clean
+    listener stop and verified package state.
+  - After launch it never kills, retries or claims an exit without
+    launch/terminal receipts bound to this guest's UUID and PID. An unproven
+    lifetime is reported as `reconciliation_required`.
+  - Tests `739caec9…fbf3`: 24 / 0 with exit 0 and no warnings, every external
+    action injected. The generated shell and Python bootstrap was checked
+    with `bash -n` and `compile` only. 30 of 32 mutants were killed; the 2
+    survivors are redundant duplicate guards.
+  - t1g's final local review accepts the simulated scope.
+  - Root ran only the read-only `check` on the final bytes. It returned exit
+    65, `stopped_before_launch`, with 74.64 GiB free. No run root, claim
+    archive or records directory exists, and the global claim bytes are
+    unchanged.
+  - **Next real operation, once `check` reports `ready` at 90 GiB or more
+    free:** root reviews the printed `expected_master`, saves it as a private
+    0600 approval, and runs
+    `python3 -B -I apt-round-controller-20261127/apt_round_controller.py run --approval <master>`.
 
 The cross-distro milestone remains pending the user's review.
 
