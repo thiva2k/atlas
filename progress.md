@@ -133,6 +133,25 @@ findings are closed within the limits in
     65, `stopped_before_launch`, with 74.64 GiB free. No run root, claim
     archive or records directory exists, and the global claim bytes are
     unchanged.
+  - The maintainer tested the Codex Cloud runner for `thiva2k/simpl-calculator`.
+    Opening `/dev/kvm` failed
+    with `ENOENT` before VM creation, and the probe found no installed QEMU
+    or other VM runner among those it checked. The workspace had 59.73 GiB
+    free (90 GiB required). Effective available RAM was about 31.93 GiB
+    (6.5 GiB required). This runner cannot host the Ubuntu check as configured.
+  - On the workstation, the host check opened `/dev/kvm` and
+    `KVM_GET_API_VERSION` returned 12. The host has
+    `qemu-system-x86_64` installed. Before cleanup the workspace had 74.67 GiB free.
+  - The authorized cache cleaners completed without errors. The uv cleaner
+    reported 12.2 GiB and the system dnf5 cleaner reported 7 GiB. After
+    cleanup the workspace measured 82.41 GiB free, about 7.6 GiB below the
+    90 GiB requirement. Available RAM was about 7.8 GiB. The native controller
+    check exited 65 with `stopped_before_launch`. No guest started.
+  - For laptop-independent work, prepare a personal Atlas cloud workspace for
+    coding and review once the maintainer approves the private handoff. Stage
+    the Ubuntu harness on a separate persistent KVM-capable Linux runner and
+    run its readiness check. The milestone remains unpublished on
+    `thiva2k/atlas`. No private fixture data was sent.
   - **Next real operation, once `check` reports `ready` at 90 GiB or more
     free:** root reviews the printed `expected_master`, saves it as a private
     0600 approval, and runs
