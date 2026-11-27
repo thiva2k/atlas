@@ -31,7 +31,8 @@ default. Apply task-specific ownership and validation limits in each assignment.
 and prevent overlapping edits. Workers must not delegate further unless assigned.
 Keep Herdr's standard `main` layout: the orchestrator on the left, with the other
 agents stacked on the right. Preserve the user's approved pane sizes; do not
-replace the layout. All architecture, validation, review and publication rules
+replace the layout. Close the panes you opened once their task and handoff are
+finished; leave all other panes alone. All architecture, validation, review and publication rules
 below still apply. AgentTrail is advisory; `plan.md` and `progress.md` remain the
 canonical goal records.
 

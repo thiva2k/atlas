@@ -46,11 +46,35 @@ findings are closed within the limits in
   - metadata only: no `Packages` indexes, archives, APT, VM or package run;
   - a moving snapshot with no `Valid-Until`;
   - Ubuntu 24.04 and Git on Ubuntu are not qualified.
-- **Next.** Integrate the validated ISO and a static, guest-only transport.
-  Then run native APT with its default authentication. The review covers the
-  integrated harness and a host resource preflight.
-  - Root measured about 4.3 GiB `MemAvailable` and 75 GiB free on the host.
-    The existing runner needs 6.5 GiB and 90 GiB, so no VM has been started.
+- **APT media harness (private, simulated only).** The adapter
+  `apt-integration-20261127/host_media.py` (now `7b919ca8…7413`) attaches the
+  anchors ISO as a second read-only CD through the frozen `host.py`.
+  - Review follow-up: the adapter now pins `apt_media.py` (`e9425319…78be`)
+    and executes only the hashed bytes, so the gate's adapter hash binds the
+    helper. Any future prepare or launch gate must bind the new adapter hash.
+  - Tests now use one private base per test for HOME/XDG, firmware, claim and
+    the socket directory, with QEMU, subprocess and `/dev/kvm` stubbed. The run
+    used a short private TMPDIR, needed by the UNIX socket path limit.
+  - Evidence: RED 9 tests with only the new changed-helper test failing; GREEN
+    adapter 9 / 0 and staging 9 / 0, both exit 0. The private bases were
+    removed empty. No `/tmp/atlas-policy-*` path, bytecode or frozen input
+    changed.
+  - t1g verified these results. Its independent Ponytail review accepts the
+    host-media simulation at single-operator load. No new commit was made for
+    this private work. The latest local commit is `1ac0d68`.
+- **Source bundle.** `source-refresh-20261127/source.json` is `dc3c8c42…07bf`,
+  refreshed from `1ac0d68`. It keeps the same 11-file allowlist for both
+  production and candidate. The only difference is the candidate-only tuple
+  declaration in `modules/core/git/module.sh`. It has not been run in a guest.
+- **Next.** Run native APT with its default authentication. That
+  authentication is still pending, and this harness scope authenticates no
+  metadata and launches no VM.
+  - Runtime prerequisites: a new owned fixture with bound vendor acquisition,
+    reconciliation of the terminal global claim, and the separate guest stage,
+    owned by t1n.
+  - Latest preflight: about 8.9 GiB `MemAvailable`, which clears the 6.5 GiB
+    floor, and 75 GiB free disk, below the 90 GiB minimum. No VM may start
+    until there is enough disk.
   - Do not refetch the anchors or rerun the capture.
 
 The cross-distro milestone remains pending the user's review.
