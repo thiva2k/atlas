@@ -77,6 +77,35 @@ findings are closed within the limits in
     until there is enough disk.
   - Do not refetch the anchors or rerun the capture.
 
+- **Guest round-1 discovery entry point (private, simulated only).**
+  `git-native-policy-20261031/guest-apt-round-20261127/apt_round.py`
+  (`e25fc16a…0547`) provides `run('proxy-update-r1', uuid, gate, baseline,
+  prep, collector, transport, pins)`. It reuses the unchanged `cache_prep-v2`
+  (`c4da1fb2…2756`) and `static_cache` (`c01bef58…6083`) and runs the exact
+  two-origin loopback `apt-get --error-on=any … update`.
+  - It classifies `discovery` only when all of these hold: exit 100; every
+    bound anchor received a complete GET at its manifest length; every 404
+    receipt is bound to its URL; stderr contains only those 404s plus APT's
+    summary; and nothing changed outside `/var/lib/apt/lists/`.
+  - Every other outcome is `review`. That includes exit 0, a signature or
+    validity diagnostic, HEAD requests, partial anchors and unrelated errors.
+    `native_authentication_performed` is always false.
+  - It refuses, before invoking `apt-get update`, a wrong gate, pins, UUID, machine
+    identity or media mount; a listener that does not belong to the expected
+    user; and an unsafe or stale receipt log.
+  - Focused synthetic tests: 21 / 0 with exit 0 and no warnings. Mutation
+    checks killed 23 of 23 mutants. Nothing ran: no VM, APT, sudo, socket or
+    network.
+  - Controller wiring (encoded bootstrap, serving stages, post-stop receipt
+    rehash) remains for the adapter. The real VM round and native
+    authentication remain pending the resource preflight.
+  - t1g's scoped independent Ponytail review, after root reviewed source
+    `e25fc16a…`, tests `ce0fbb5d…` and the connected `cache_prep`/transport
+    paths, accepts synthetic guest discovery only. `discovery` requires a
+    complete GET of every bound anchor at its exact length, the recognized
+    exit 100, and only the bounded 404 diagnostics; every other outcome is
+    kept for review. Native behaviour is unverified.
+
 The cross-distro milestone remains pending the user's review.
 
 ## Historical: RFC-0042 icons implementation — 2026-11-08 to 2026-11-27
