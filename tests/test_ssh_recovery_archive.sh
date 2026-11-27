@@ -94,7 +94,13 @@
       header) sed -i '1d' "$t/manifest" ;;
       origin) sed -i s/generated/unknown/ "$t/manifest" ;;
       hash) sed -i "s/$hash/abc/" "$t/manifest" ;;
-      mode) sed -i s/600/644/ "$t/manifest" ;;
+      mode)
+        hash600="600${hash:3}"
+        sed -i "s/$hash/$hash600/" "$t/manifest" || exit 1
+        _ssh_manifest_parse "$t/manifest" '' || exit 1
+        sed -i '/^key /s/ 600$/ 644/' "$t/manifest" || exit 1
+        grep -qxF "key generated .ssh/key $fp $hash600 644" "$t/manifest" || exit 1
+        ;;
       orphan) sed -i '3d' "$t/manifest" ;;
       fields) printf 'key generated\n' >> "$t/manifest" ;;
       collision) printf 'key imported .ssh/key.pub %s %s 600\n' "$fp" "$hash" >> "$t/manifest" ;;
