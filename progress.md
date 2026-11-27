@@ -1,5 +1,31 @@
 # Atlas work progress
 
+## Cloud agent handoff
+
+The maintainer approved publishing work in progress on the existing public
+`thiva2k/atlas` branch `feat/hyprland-source-build`. Merging into `main`
+and releasing the milestone still require the maintainer's review.
+
+**Goal.** Give someone moving from Windows a verified path to set up Git
+with Atlas on Ubuntu 24.04, check the result, repeat setup safely, and recover
+while preserving their Git settings and credentials.
+
+1. Start from the feature branch. Confirm `git merge-base --is-ancestor
+   d042969 HEAD` succeeds and record the full checkout commit in `progress.md`.
+2. Walk through `modules/core/git/README.md` against the published module and
+   tests as a newcomer. Fix one missing setup, verification, or recovery
+   instruction. If all three are covered, record the exact instructions and
+   supporting evidence. Have an independent reviewer check the result.
+3. Continue the support matrix and newcomer walkthrough while native testing
+   is blocked. The reviewed isolated suite had 3,028 passes and zero failures.
+   Ubuntu qualification still needs a disposable Ubuntu 24.04 guest on a
+   runner with working KVM, 90 GiB free disk and 6.5 GiB available RAM. Use
+   the discovery and native authentication steps below before exercising the
+   Git lifecycle. Keep SSH material, backups and private VM artifacts local.
+4. Record evidence, remaining gaps and the next action in both trackers. The
+   milestone review needs the verified support matrix, repeat-run and recovery
+   evidence, independent review and the final security audit.
+
 ## Current status — 2026-11-27
 
 **Icons exact recovery (RFC-0042): closed.** The scoped icons read and restore
@@ -147,11 +173,8 @@ findings are closed within the limits in
     cleanup the workspace measured 82.41 GiB free, about 7.6 GiB below the
     90 GiB requirement. Available RAM was about 7.8 GiB. The native controller
     check exited 65 with `stopped_before_launch`. No guest started.
-  - For laptop-independent work, prepare a personal Atlas cloud workspace for
-    coding and review once the maintainer approves the private handoff. Stage
-    the Ubuntu harness on a separate persistent KVM-capable Linux runner and
-    run its readiness check. The milestone remains unpublished on
-    `thiva2k/atlas`. No private fixture data was sent.
+  - Stage the Ubuntu harness on a persistent KVM-capable Linux runner and
+    run its readiness check. The cloud documentation work can proceed in parallel.
   - **Next real operation, once `check` reports `ready` at 90 GiB or more
     free:** root reviews the printed `expected_master`, saves it as a private
     0600 approval, and runs
