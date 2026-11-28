@@ -26,6 +26,20 @@ while preserving their Git settings and credentials.
    milestone review needs the verified support matrix, repeat-run and recovery
    evidence, independent review and the final security audit.
 
+## Cloud checkpoint — 2026-11-28
+
+The Ubuntu newcomer walkthrough now starts with a Git availability check and
+explains how to handle Atlas's platform refusal. See the
+[Git module guide](modules/core/git/README.md) and the
+[checkout, CLI observations and support matrix](progress.md#cloud-checkpoint--2026-11-28).
+Independent review accepted the README with no required corrections.
+
+Native qualification remains open. This cloud runner has no `/dev/kvm` and
+about 60 GiB free. On a persistent runner with working KVM, at least 90 GiB
+free and 6.5 GiB available RAM, run the private controller readiness check,
+then follow the discovery and native APT authentication steps below before the
+Ubuntu Git lifecycle rehearsal.
+
 ## Current status — 2026-11-27
 
 **Icons exact recovery (RFC-0042): closed.** The scoped icons read and restore

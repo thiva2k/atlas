@@ -26,6 +26,51 @@ while preserving their Git settings and credentials.
    milestone review needs the verified support matrix, repeat-run and recovery
    evidence, independent review and the final security audit.
 
+## Cloud checkpoint — 2026-11-28
+
+Feature branch `feat/hyprland-source-build` started this assignment at
+`a987ff66f027f156dc4477ef78aba8bc3c5fe563`. Both
+`git merge-base --is-ancestor a987ff6 HEAD` and
+`git merge-base --is-ancestor d042969 HEAD` exited 0.
+
+The [Git guide](modules/core/git/README.md) previously opened with an install
+command before explaining the Ubuntu restriction. It now starts Ubuntu 24.04
+users with `git --version`, points them to Git's Debian/Ubuntu instructions
+if the executable is missing, and explains why their existing settings and
+credentials need no repair after an unsupported-platform refusal.
+
+Where Atlas enables the module, run `atlasctl install core/git`, then
+`atlasctl verify core/git` after success. Repeating install skips healthy
+configuration. After an interruption, address the reported problem and repeat
+`atlasctl install core/git` for an installing record or `atlasctl update core/git`
+for an updating record, then verify. Preserve the record and existing user
+configuration. The [runner](internal/runner.sh) checks platform eligibility
+before install or update. The [Git tests](tests/test_module_git.sh) cover
+verification on fresh and managed accounts, preservation of user settings,
+and retries after failures at each configuration publication step.
+
+| Ubuntu 24.04 scope | Evidence and status |
+| --- | --- |
+| Atlas bootstrap | [Qualified for bootstrap](docs/reports/2026-10-30-bootstrap-real-qualification.md). Module setup has a separate eligibility check. |
+| Git candidate in headless containers | Reviewed [install and repeat-run evidence](docs/reports/2026-10-31-git-ubuntu2404-sudo-validation.md) and [partial package failure and recovery](docs/reports/2026-10-31-git-ubuntu2404-failure-validation.md). |
+| Published Git module on Ubuntu | Install and update remain gated. The [headless closeout](docs/reports/2026-10-31-git-headless-qualification-closeout.md) holds tuple promotion. The [metadata review](docs/reports/2026-11-27-ubuntu2404-release-metadata.md) leaves native APT authentication open. |
+
+In a fresh private HOME and XDG directories on the **Debian cloud host**, the
+CLI install probe exited 5 because platform identity could not be verified.
+Status exited 0 with `not installed`. Verify exited 0 with
+`skipping verification`. In a second private probe, substituting only the
+platform detector with `ubuntu:24.04:x86_64:mutable` made the runner report
+that platform as unsupported and exit 5. No global Git configuration, Atlas
+fragment or install record appeared. Native Ubuntu was not exercised. The
+previous isolated suite result remains 3,028 passed and 0 failed. It was not
+rerun for this documentation change.
+
+Independent review accepted the README with no required corrections. Next,
+run the private controller
+readiness check on a persistent KVM runner with 90 GiB free and 6.5 GiB
+available RAM. This runner has no `/dev/kvm` and about 60 GiB free. The
+discovery round, native authentication and guest Git lifecycle remain open.
+
 ## Current status — 2026-11-27
 
 **Icons exact recovery (RFC-0042): closed.** The scoped icons read and restore

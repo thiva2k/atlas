@@ -11,16 +11,27 @@ credential helpers, signing keys or other global settings.
 
 ## Installation and platform scope
 
-```sh
-atlasctl install core/git
-atlasctl verify core/git
-```
+**On Ubuntu 24.04**, run `git --version` in Terminal to see whether Git is
+already available. If it prints a version, you can keep using that Git. If the
+command is missing and you need Git now, follow the Debian/Ubuntu instructions
+in [Git's Linux installation guide](https://git-scm.com/downloads/linux).
+Atlas setup for this module must wait until Ubuntu support is
+enabled. If you already tried `atlasctl install core/git` and saw an
+unsupported-platform message, Atlas stopped before running the Git module. Leave
+your Git settings and credentials in place. On a fresh account,
+`atlasctl verify core/git` can succeed even before installation.
 
 The module has candidate mappings for mutable x86_64 Fedora 44, Debian 13,
 Ubuntu 24.04 and Ubuntu 26.04. **No exact module/platform tuple is qualified or
 enabled yet.** The production module retains the runner's legacy Fedora metadata
 behavior. Candidate mappings and mocked tests do not enable Debian/Ubuntu support;
 real module qualification and independent review are required first.
+
+Where the module is enabled, install it and then check its health:
+
+```sh
+atlasctl install core/git && atlasctl verify core/git
+```
 
 A working `/usr/bin/git` with the expected native owner is reused. Fedora's
 runtime package is `git-core` (`git-core.x86_64` owner); Debian/Ubuntu use native
