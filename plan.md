@@ -34,8 +34,13 @@ explains how to handle Atlas's platform refusal. See the
 [checkout, CLI observations and support matrix](progress.md#cloud-checkpoint--2026-11-28).
 Independent review accepted the README with no required corrections.
 
+The download examples now pin the installer qualified on Ubuntu and explain
+that it fetches `main`. The [installer revision checks](progress.md#installer-revision-follow-up)
+record the verified download, command guide and custom-path examples. Independent
+review accepted all three guides after the README clarification.
+
 Native qualification remains open. This cloud runner has no `/dev/kvm` and
-about 60 GiB free. On a persistent runner with working KVM, at least 90 GiB
+59.7 GiB free. On a persistent runner with working KVM, at least 90 GiB
 free and 6.5 GiB available RAM, run the private controller readiness check,
 then follow the discovery and native APT authentication steps below before the
 Ubuntu Git lifecycle rehearsal.

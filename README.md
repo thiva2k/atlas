@@ -39,19 +39,23 @@ Start with the [installation and platform guide](docs/installation.md).
 Bootstrap is qualified on mutable x86_64 installations of Fedora 44, Debian 13,
 Ubuntu 24.04 and Ubuntu 26.04. Bootstrap and module qualification are separate.
 
-With curl available, run as your normal user:
+**On Ubuntu 24.04**, start with the [Git guide](modules/core/git/README.md) to
+check for Git and install it if needed. Atlas module setup remains unavailable.
+
+To download Atlas, the command below uses the qualified installer from this
+feature branch. It checks out the default branch (`main`). Run as your normal
+user:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/thiva2k/atlas/main/bootstrap.sh | bash
+curl -fsSL https://raw.githubusercontent.com/thiva2k/atlas/a987ff66f027f156dc4477ef78aba8bc3c5fe563/bootstrap.sh | bash
 cd "$HOME/atlas"
 ./atlasctl --help
 ```
 
-A successful bootstrap downloads Atlas and prepares Git; it does not install
-workstation modules. No exact module/platform entries are qualified yet. Existing
-Fedora modules retain legacy behavior subject to platform preflight. Choose
-modules only after checking their platform support. Custom-path examples and
-recovery instructions are in the [installation guide](docs/installation.md).
+On Ubuntu, stop after `./atlasctl --help` in the downloaded `main` checkout.
+Bootstrap has prepared Git and downloaded Atlas. The platform preflight
+described in this feature branch's module guides applies to this branch.
+See the [installation guide](docs/installation.md) for custom paths and recovery.
 
 ## Commands
 

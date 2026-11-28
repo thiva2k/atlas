@@ -51,9 +51,10 @@ and retries after failures at each configuration publication step.
 
 | Ubuntu 24.04 scope | Evidence and status |
 | --- | --- |
-| Atlas bootstrap | [Qualified for bootstrap](docs/reports/2026-10-30-bootstrap-real-qualification.md). Module setup has a separate eligibility check. |
+| Installer pinned at `a987ff6` | [Qualified for bootstrap](docs/reports/2026-10-30-bootstrap-real-qualification.md). It downloads the default branch, currently `main`. |
+| Public `main` installer at `2379b11` | Uses DNF when Git is missing. The Ubuntu bootstrap qualification applies only to the pinned installer. |
 | Git candidate in headless containers | Reviewed [install and repeat-run evidence](docs/reports/2026-10-31-git-ubuntu2404-sudo-validation.md) and [partial package failure and recovery](docs/reports/2026-10-31-git-ubuntu2404-failure-validation.md). |
-| Published Git module on Ubuntu | Install and update remain gated. The [headless closeout](docs/reports/2026-10-31-git-headless-qualification-closeout.md) holds tuple promotion. The [metadata review](docs/reports/2026-11-27-ubuntu2404-release-metadata.md) leaves native APT authentication open. |
+| Feature-branch Git module on Ubuntu | Install and update remain gated. The [headless closeout](docs/reports/2026-10-31-git-headless-qualification-closeout.md) holds tuple promotion. The [metadata review](docs/reports/2026-11-27-ubuntu2404-release-metadata.md) leaves native APT authentication open. |
 
 In a fresh private HOME and XDG directories on the **Debian cloud host**, the
 CLI install probe exited 5 because platform identity could not be verified.
@@ -68,8 +69,28 @@ rerun for this documentation change.
 Independent review accepted the README with no required corrections. Next,
 run the private controller
 readiness check on a persistent KVM runner with 90 GiB free and 6.5 GiB
-available RAM. This runner has no `/dev/kvm` and about 60 GiB free. The
+available RAM. This runner has no `/dev/kvm` and 59.7 GiB free. The
 discovery round, native authentication and guest Git lifecycle remain open.
+
+### Installer revision follow-up
+
+The walkthrough resumed at `8034d3f214420f915cffc3dcd747a0961b8acc0b` on
+`feat/hyprland-source-build`. Both ancestry checks above passed. Five download
+examples in the [README](README.md), [Quick Start](docs/quick-start.md) and
+[installation guide](docs/installation.md) now use the qualified installer.
+A fresh HTTPS download matched the checkout and the qualification report's SHA-256,
+`ed28f135bfa4f5bc896eca0dece4f5ccf56266cea9c213f120d77b07ddb7422c`.
+The downloaded script passed `bash -n` and displayed bootstrap help. Both
+custom-path documentation fixtures passed (exported and inline `ATLAS_HOME`).
+A fresh default HTTPS clone selected `main` at `2379b11` and its
+`./atlasctl --help` displayed usage. These checks exercise the download and
+command guide. Native APT authentication and the Git module rehearsal in a
+booted Ubuntu guest remain pending.
+
+Independent review flagged a README sentence that could imply the downloaded
+`main` checkout includes the feature branch's platform checks. The README now
+tells Ubuntu users to stop after opening help. The independent reviewer
+rechecked the correction and accepted all three guides.
 
 ## Current status — 2026-11-27
 

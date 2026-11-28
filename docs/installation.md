@@ -15,7 +15,9 @@ Atlas is being extended to help people moving from Windows establish a Linux
 workstation. Linux must already be installed; bootstrap does not repartition
 storage, install an operating system or migrate Windows files.
 
-Bootstrap is qualified for these exact platforms:
+The bootstrap script pinned in the download examples was qualified for these
+platforms. The installer on the public `main` branch uses DNF when Git is
+missing.
 
 | Distribution | Release | Architecture | Installation |
 | --- | --- | --- | --- |
@@ -57,6 +59,12 @@ can be qualified; it does not query that service or claim the host is immutable.
 
 ## First download
 
+On Ubuntu 24.04, if you only need Git, start with the
+[Git guide](../modules/core/git/README.md). To download Atlas as well, use
+the qualified installer below. The URL selects the installer revision. The
+installer itself clones the default branch (`main`). On Ubuntu, you can open
+the command guide in that checkout. Atlas Git module setup is still unavailable.
+
 Review the platform table before running bootstrap. The script first checks
 support, even when Git is already available. If Git is missing, it announces a
 native package installation. On Debian/Ubuntu it refreshes the configured APT
@@ -68,7 +76,7 @@ and launcher belong to the user who runs bootstrap. Run it as your normal user
 for a personal workstation.
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/thiva2k/atlas/main/bootstrap.sh | bash
+curl -fsSL https://raw.githubusercontent.com/thiva2k/atlas/a987ff66f027f156dc4477ef78aba8bc3c5fe563/bootstrap.sh | bash
 ```
 
 A successful bootstrap means Atlas was downloaded;
@@ -80,7 +88,7 @@ cd "$HOME/atlas"
 ```
 
 Choose modules only after reviewing their exact platform qualification. Do not
-run an all-modules installation on a partially qualified platform. The runner
+run an all-modules installation on a partially qualified platform. The runner on this feature branch
 rejects a selection with any unsupported dependency before running module hooks.
 Desktop/session support requires its own evidence beyond headless bootstrap.
 
@@ -104,13 +112,13 @@ Export `ATLAS_HOME` before the pipeline so the Bash process receives it:
 
 ```bash
 export ATLAS_HOME="$HOME/src/atlas"
-curl -fsSL https://raw.githubusercontent.com/thiva2k/atlas/main/bootstrap.sh | bash
+curl -fsSL https://raw.githubusercontent.com/thiva2k/atlas/a987ff66f027f156dc4477ef78aba8bc3c5fe563/bootstrap.sh | bash
 ```
 
 Alternatively, put the assignment on the Bash side:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/thiva2k/atlas/main/bootstrap.sh | ATLAS_HOME="$HOME/src/atlas" bash
+curl -fsSL https://raw.githubusercontent.com/thiva2k/atlas/a987ff66f027f156dc4477ef78aba8bc3c5fe563/bootstrap.sh | ATLAS_HOME="$HOME/src/atlas" bash
 ```
 
 Use an absolute path. Existing checkouts, files and self-management markers are
