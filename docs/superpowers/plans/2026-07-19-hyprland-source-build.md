@@ -1,5 +1,7 @@
 # Hyprland Source-Build Unblock — Implementation Plan
 
+> **Superseded 2026-11-29.** COPR `solopasha/hyprland` stopped publishing for Fedora 44; `sdegler/hyprland` ships Hyprland 0.57 with an aquamarine built against `libdisplay-info` 0.3, so the local rebuild below is no longer used. See `modules/desktop/hyprland/README.md`.
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** Rebuild `aquamarine` 0.9.5 against Fedora 44's `libdisplay-info.so.3`, install stock Hyprland from the enabled COPR on top of it, validate off the login path, go live at SDDM, and wrap the whole thing in a reversible `modules/desktop/hyprland/module.sh`.
