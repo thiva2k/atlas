@@ -1,32 +1,25 @@
 #!/usr/bin/env bash
-# desktop/hyprland — the B&W Atlas Hyprland session, installed via a locally
-# rebuilt aquamarine (0.9.5-2.fc44.atlas1, linked against libdisplay-info.so.3).
-# Owns: the COPR intent, the local aquamarine RPM install, the hypr* package set,
-# the five ~/.config trees, and the wallpaper bake. Does NOT own user config or
+# desktop/hyprland — the B&W Atlas Hyprland session (Hyprland 0.57+, Lua config),
+# installed from COPR sdegler/hyprland. Owns: the COPR intent, the hypr* package
+# set, the four ~/.config trees, and the wallpaper bake. Does NOT own user config or
 # uninstall packages on remove (detach only; package rollback is dnf history undo).
 MODULE_NAME="hyprland"
-MODULE_DESCRIPTION="Atlas Hyprland desktop: local aquamarine rebuild + hypr stack + B&W configs."
+MODULE_DESCRIPTION="Atlas Hyprland desktop: sdegler/hyprland COPR + hypr stack + B&W configs."
+# Terminal is Ghostty (launched, not managed here — development/ghostty owns it).
 MODULE_DEPENDS=()
 
 _HYPR_MODULE_DIR="$(cd -P "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-_HYPR_CONFIG_TREES="hypr waybar wofi mako kitty"
-_HYPR_PACKAGES="hyprland xdg-desktop-portal-hyprland hyprlock hypridle hyprpaper waybar wofi mako kitty grim slurp brightnessctl playerctl"
+_HYPR_CONFIG_TREES="hypr waybar wofi mako"
+_HYPR_PACKAGES="hyprland xdg-desktop-portal-hyprland hyprlock hypridle hyprpaper hyprpolkitagent waybar wofi mako grim slurp brightnessctl playerctl"
+_HYPR_COPR="sdegler/hyprland"
+_HYPR_REPO_ID="copr:copr.fedorainfracloud.org:sdegler:hyprland"
 
 _hypr_marker() { printf '%s\n' "${ATLAS_STATE_DIR:-${XDG_STATE_HOME:-$HOME/.local/state}/atlas}/installed/desktop-hyprland"; }
-_hypr_rpm_path() { printf '%s\n' "$HOME/atlas-hypr-rpms/aquamarine-0.9.5-2.fc44.atlas1.x86_64.rpm"; }
-_hypr_rpm_ok() {  # an aquamarine RPM is installable iff it links .so.3, not .so.2, and provides .so.8
-  local rpm="$1" req prov
-  req="$(rpm -qp --requires "$rpm" 2>/dev/null)"
-  prov="$(rpm -qp --provides "$rpm" 2>/dev/null)"
-  printf '%s\n' "$req"  | grep -q 'libdisplay-info.so.3' &&
-  ! printf '%s\n' "$req" | grep -q 'libdisplay-info.so.2' &&
-  printf '%s\n' "$prov" | grep -q 'libaquamarine.so.8'
-}
+_hypr_repo_file() { printf '%s\n' "/etc/yum.repos.d/_${_HYPR_REPO_ID}.repo"; }
 _hypr_cfg_src() { printf '%s\n' "$_HYPR_MODULE_DIR/config/$1"; }
 _hypr_cfg_dst() { printf '%s\n' "${XDG_CONFIG_HOME:-$HOME/.config}/$1"; }
 _hypr_run_privileged() { if os::is_root; then "$@"; else sudo "$@"; fi; }
 _hypr_hyprland_present() { os::has_cmd Hyprland || rpm -q hyprland >/dev/null 2>&1; }
-_hypr_build_rpm() { bash "$_HYPR_MODULE_DIR/build/build-aquamarine.sh"; }
 _hypr_bake_wallpapers() { bash "$_HYPR_MODULE_DIR/assets/generate.sh" >/dev/null 2>&1 || log::warn "wallpaper bake skipped"; }
 _hypr_wallpaper_files() { printf '%s\n%s\n' "$HOME/.local/share/backgrounds/atlas/atlas-lock-bg.png" "$HOME/.local/share/backgrounds/atlas/atlas-wall-bw.png"; }
 _hypr_verify_wallpapers() { local f; while IFS= read -r f; do [ -s "$f" ] || log::warn "wallpaper missing after bake: $f"; done < <(_hypr_wallpaper_files); return 0; }
@@ -38,8 +31,9 @@ _hypr_is_fedora44() {
   [ "$ID" = fedora ] && [ "$VERSION_ID" = 44 ]
 }
 _hypr_rehearse_additive() {  # abort if the resolved transaction removes/downgrades anything
-  local rpm="$1" out
-  out="$(_hypr_run_privileged dnf install --assumeno "$rpm" $_HYPR_PACKAGES 2>&1 || true)"
+  local out
+  # shellcheck disable=SC2086
+  out="$(_hypr_run_privileged dnf install --assumeno $_HYPR_PACKAGES 2>&1 || true)"
   if printf '%s\n' "$out" | grep -qiE '(^|[[:space:]])(Removing|Erasing|Obsoleting|Downgrading)([[:space:]]|:)'; then
     log::error "refusing install: resolved transaction is not additive (would remove/downgrade packages)"
     return 1
@@ -55,35 +49,48 @@ _hypr_record_txn() {  # best-effort: capture our just-run transaction id so remo
   printf '%s\n' "$id" > "$txn" 2>/dev/null || log::warn "could not write $txn"
 }
 
-_HYPR_ASSETS_DIR="$_HYPR_MODULE_DIR/assets"
-_hypr_watcher_dst() { printf '%s\n' "$HOME/.local/bin/atlas-hypr-check.sh"; }  # matches the unit's %h/.local/bin ExecStart
-_hypr_units_dir()   { printf '%s\n' "${XDG_CONFIG_HOME:-$HOME/.config}/systemd/user"; }
-
-_hypr_deploy_watcher() {
-  local bin units; bin="$(_hypr_watcher_dst)"; units="$(_hypr_units_dir)"
-  mkdir -p "$(dirname "$bin")" "$units" || return 1
-  cp "$_HYPR_ASSETS_DIR/watch-availability.sh" "$bin" || return 1
-  chmod +x "$bin" || return 1
-  cp "$_HYPR_ASSETS_DIR/atlas-hypr-check.service" "$_HYPR_ASSETS_DIR/atlas-hypr-check.timer" "$units/" || return 1
-  systemctl --user daemon-reload >/dev/null 2>&1 || true
-  systemctl --user enable --now atlas-hypr-check.timer >/dev/null 2>&1 || true
-}
-
-_hypr_undeploy_watcher() {
+# The pre-0.57 install shipped a "supersession watcher" user timer for the local
+# aquamarine rebuild. It is obsolete; remove only ever cleans up what that shipped.
+_hypr_undeploy_legacy_watcher() {
+  local units="${XDG_CONFIG_HOME:-$HOME/.config}/systemd/user"
   systemctl --user disable --now atlas-hypr-check.timer >/dev/null 2>&1 || true
-  rm -f "$(_hypr_watcher_dst)" "$(_hypr_units_dir)/atlas-hypr-check.service" "$(_hypr_units_dir)/atlas-hypr-check.timer" || true
+  rm -f "$HOME/.local/bin/atlas-hypr-check.sh" "$units/atlas-hypr-check.service" "$units/atlas-hypr-check.timer" || true
   systemctl --user daemon-reload >/dev/null 2>&1 || true
 }
 
-# Install the locally-built aquamarine RPM + the hypr stack in one dnf transaction.
-_hypr_dnf_install_local() {
-  local rpm="$1"
-  [ -f "$rpm" ] || { log::error "aquamarine RPM not built: $rpm (run build/build-aquamarine.sh)"; return 1; }
-  # shellcheck disable=SC2086
-  _hypr_run_privileged dnf install -y "$rpm" $_HYPR_PACKAGES
+_hypr_dnf_copr_available() {
+  command -v dnf >/dev/null 2>&1 || return 1
+  dnf copr --help >/dev/null 2>&1
 }
 
-# --- directory manifest (drift detection over all five trees) ---------------
+_hypr_repo_ok() {
+  local repo; repo="$(_hypr_repo_file)"
+  [ -f "$repo" ] || return 1
+  grep -qxF "[$_HYPR_REPO_ID]" "$repo" || return 1
+  grep -qxF "enabled=1" "$repo" || return 1
+  grep -qxF "gpgcheck=1" "$repo" || { log::error "Hyprland COPR repo must keep gpgcheck=1"; return 1; }
+}
+
+_hypr_enable_copr() {
+  if _hypr_repo_ok >/dev/null 2>&1; then
+    log::info "Hyprland COPR repository already enabled"
+    return 0
+  fi
+  if ! _hypr_dnf_copr_available; then
+    os::dnf_install dnf-plugins-core || { log::error "cannot install dnf COPR support"; return 1; }
+  fi
+  _hypr_run_privileged dnf -y copr enable "$_HYPR_COPR" || { log::error "cannot enable COPR $_HYPR_COPR"; return 1; }
+  _hypr_repo_ok || { log::error "COPR $_HYPR_COPR did not enable cleanly"; return 1; }
+  log::info "enabled Hyprland COPR repository: $_HYPR_COPR"
+}
+
+# Install the hypr stack from the COPR in one dnf transaction.
+_hypr_dnf_install() {
+  # shellcheck disable=SC2086
+  _hypr_run_privileged dnf install -y $_HYPR_PACKAGES
+}
+
+# --- directory manifest (drift detection over all four trees) ---------------
 _hypr_manifest_src() { local d; for d in $_HYPR_CONFIG_TREES; do (cd "$(_hypr_cfg_src "$d")" 2>/dev/null && find . -type f -print | sort | xargs -r sha256sum | sed "s#\$# [$d]#"); done; }
 _hypr_manifest_dst() { local d; for d in $_HYPR_CONFIG_TREES; do (cd "$(_hypr_cfg_dst "$d")" 2>/dev/null && find . -type f -print | sort | xargs -r sha256sum | sed "s#\$# [$d]#"); done; }
 _hypr_configs_match() { [ "$(_hypr_manifest_src)" = "$(_hypr_manifest_dst)" ]; }
@@ -166,15 +173,13 @@ module::install() {
   # trees and deploy may refresh them without a backup.
   local _first=0; case "$_HYPR_STATE" in absent|detached|installing) _first=1 ;; esac
   _hypr_marker_write installing || return 1
-  [ -f "$(_hypr_rpm_path)" ] || _hypr_build_rpm || { log::error "aquamarine build failed"; return 1; }
-  _hypr_rpm_ok "$(_hypr_rpm_path)" || { log::error "aquamarine RPM failed the .so.3/.so.8 gate: $(_hypr_rpm_path)"; return 1; }
-  _hypr_rehearse_additive "$(_hypr_rpm_path)" || { log::error "aborting: non-additive transaction"; return 1; }
-  _hypr_dnf_install_local "$(_hypr_rpm_path)" || { log::error "hyprland package install failed"; return 1; }
+  _hypr_enable_copr || { log::error "aborting: Hyprland COPR unavailable"; return 1; }
+  _hypr_rehearse_additive || { log::error "aborting: non-additive transaction"; return 1; }
+  _hypr_dnf_install || { log::error "hyprland package install failed"; return 1; }
   _hypr_record_txn
   _hypr_deploy_configs "$_first" || return 1
   _hypr_bake_wallpapers || true
   _hypr_verify_wallpapers
-  _hypr_deploy_watcher || log::warn "supersession watcher not activated"
   _hypr_configs_match || return 1
   _hypr_marker_write installed || return 1
   log::info "Atlas Hyprland is installed; pick it at the login screen"
@@ -216,14 +221,14 @@ module::remove() {  # detach: drop Atlas-owned configs; leave packages (rollback
       mv "${dst}.atlas-bak" "$dst" 2>/dev/null && log::info "restored ${dst}.atlas-bak -> $dst" || true
     fi
   done
-  _hypr_undeploy_watcher
+  _hypr_undeploy_legacy_watcher
   _hypr_reverse_wallpapers
   _hypr_marker_write detached || return 1
   txn="$(_hypr_txn_file)"
   if [ -f "$txn" ]; then
     log::info "detached Hyprland configs; packages remain — roll them back with: sudo dnf history undo $(cat "$txn")"
   else
-    log::info "detached Hyprland configs; packages remain — to roll them back, find the aquamarine+hyprland install in 'sudo dnf history' and run 'sudo dnf history undo <id>'"
+    log::info "detached Hyprland configs; packages remain — to roll them back, find the hyprland install in 'sudo dnf history' and run 'sudo dnf history undo <id>'"
   fi
 }
 

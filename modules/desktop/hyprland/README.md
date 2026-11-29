@@ -5,50 +5,59 @@ The Atlas Hyprland desktop — a full B&W word-only Wayland session that runs
 Plasma 6.7 locks down (chiefly the lock screen). See
 `docs/superpowers/specs/2026-07-16-atlas-hyprland-desktop-design.md`.
 
-## Shipped via a local aquamarine rebuild (2026-07-19)
+## Source: COPR `sdegler/hyprland` (2026-11-29)
 
-Fedora 44 bumped `libdisplay-info` 0.2 → 0.3 (`.so.2` → `.so.3`), and the COPR's
-`aquamarine-0.9.5-2` was still built against the old `.so.2`, so stock Hyprland
-would not install. Rather than wait for the upstream rebuild, Atlas ships a local
-rebuild of the **same** aquamarine 0.9.5 against `.so.3`, released as
-`0.9.5-2.fc44.atlas1`. It installs now and — because `2.fc44.atlas1` sorts below the
-future official `-3` — a routine `dnf upgrade` silently hands off to the official
-package when it lands. Nothing to do when that happens; `assets/watch-availability.sh`
-notices the `.atlas1` release disappear and says so.
+The original source, COPR `solopasha/hyprland`, stopped publishing for Fedora 44
+(its last good build is Hyprland 0.49 on Fedora 41), which is why Atlas once
+carried a local `aquamarine 0.9.5-2.fc44.atlas1` rebuild against
+`libdisplay-info.so.3`. COPR `sdegler/hyprland` now ships the whole stack for
+Fedora 44 — Hyprland 0.57, aquamarine 0.16 (built against the current
+`libdisplay-info`), hyprlock, hypridle, hyprpaper, hyprpolkitagent and
+xdg-desktop-portal-hyprland — so the local rebuild and its supersession watcher
+are gone. `remove` still cleans up a watcher left by an older install.
 
-- Build the renderer: `bash modules/desktop/hyprland/build/build-aquamarine.sh`
-- Install everything (reversible module): `atlas install desktop/hyprland`
-- Full runbook: `docs/superpowers/plans/2026-07-19-hyprland-source-build.md`
+Hyprland 0.57 reads a **Lua** config (`~/.config/hypr/hyprland.lua`, the
+`hl.*` API). hyprlock, hypridle and hyprpaper keep their hyprlang `.conf` files.
 
 ## Layout
 
-- `config/hypr/` — hyprland.conf (compositor), hyprlock.conf (lock),
+- `config/hypr/` — hyprland.lua (compositor), hyprlock.conf (lock),
   hypridle.conf (idle→lock), hyprpaper.conf (wallpaper)
-- `config/waybar/`, `config/wofi/`, `config/mako/`, `config/kitty/` — bar,
-  launcher, notifications, terminal
+- `config/waybar/`, `config/wofi/`, `config/mako/` — bar, launcher, notifications
 - `assets/generate.sh` — bakes the two B&W masthead PNGs (lock background +
   desktop wallpaper) to `~/.local/share/backgrounds/atlas/`
+- Terminal: Ghostty — launched by `Super+Return`, installed and themed separately
+  (`development/ghostty`); not a module dependency, so this install never touches
+  your Ghostty config
 
-## Status
+## Keys
 
-Configs are the source of truth here and are deployed via the reversible
-`module.sh` (local aquamarine build + package install + config deploy +
-wallpaper generation + supersession watcher activation, with
-check/install/verify/update/remove hooks). Install it with
-`atlas install desktop/hyprland`; `module::remove` detaches the configs and
-watcher but leaves the packages in place (roll back with `dnf history undo`).
+`Super+Return` Ghostty · `Super+Space`/`Super+D` launcher · `Super+Q` close ·
+`Super+L` lock · `Super+F` fullscreen · `Super+V` float · `Super+E` files ·
+`Super+M` exit · `Super+arrows` focus · `Super+Shift+arrows` move ·
+`Super+1…0` workspace · `Super+Shift+1…0` send window · three-finger swipe
+switches workspace · `Print` / `Super+Print` screenshot to clipboard.
 
 ## Install
 
-Hyprland comes from COPR `solopasha/hyprland` (not Fedora base). As of
-2026-07-16 the COPR's `aquamarine` was stale against Fedora 44's
-`libdisplay-info 0.3` — see the spec §7 — so Atlas builds and ships a local
-`0.9.5-2.fc44.atlas1` rebuild instead of the stock package:
+Needs sudo (COPR enable + one additive dnf transaction):
 
 ```
-sudo dnf copr enable -y solopasha/hyprland
-bash modules/desktop/hyprland/build/build-aquamarine.sh    # rebuild aquamarine against .so.3
-atlas install desktop/hyprland                              # configs, wallpapers, watcher
+./atlasctl install desktop/hyprland
 ```
 
+The module enables `sdegler/hyprland`, rehearses the transaction and refuses one
+that would remove or downgrade anything, installs the stack, records the dnf
+transaction id, deploys the four config trees (backing up any pre-existing
+unmanaged tree to `*.atlas-bak` on first adoption) and bakes the wallpapers.
 Then log out → pick "Hyprland" at the Atlas login. Plasma stays as fallback.
+
+If an old `solopasha/hyprland` repo is still enabled, remove it first — it 404s
+on Fedora 44: `sudo dnf copr remove solopasha/hyprland`.
+
+## Remove
+
+`atlasctl` has no remove command yet. The module's `module::remove` hook detaches
+the configs (drifted trees are left in place, backups restored) but leaves
+packages installed; roll those back with the dnf transaction id recorded in
+`~/.local/state/atlas/hypr-install-txn` (`sudo dnf history undo <id>`).
