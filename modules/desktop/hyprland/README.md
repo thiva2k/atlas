@@ -14,7 +14,8 @@ carried a local `aquamarine 0.9.5-2.fc44.atlas1` rebuild against
 Fedora 44 — Hyprland 0.57, aquamarine 0.16 (built against the current
 `libdisplay-info`), hyprlock, hypridle, hyprpaper, hyprpolkitagent and
 xdg-desktop-portal-hyprland — so the local rebuild and its supersession watcher
-are gone. `remove` still cleans up a watcher left by an older install.
+are gone. `remove` still cleans up a watcher left by a proven older Atlas-managed
+install.
 
 Hyprland 0.57 reads a **Lua** config (`~/.config/hypr/hyprland.lua`, the
 `hl.*` API). hyprlock, hypridle and hyprpaper keep their hyprlang `.conf` files.
@@ -57,11 +58,20 @@ Then log out → pick "Hyprland" at the Atlas login. Plasma stays as fallback.
 
 Configs are replaced only once the installed Hyprland is **0.57 or newer** (the
 Lua config needs it); with an older compositor, `install` and `update` stop and
-leave your current config untouched, naming the command to run. During the
-migration Atlas also retires what the pre-0.57 release deployed, but only files
-that still byte-match a version Atlas shipped:
+leave your current config untouched, naming the command to run. If Hyprland is
+missing or downgraded below `0.57.0` after install, `check` and `verify` also
+fail with upgrade guidance even when the deployed Lua files still match, and
+`install` reruns package installation and refuses if the compositor remains too
+old.
 
-- the kitty tree — removed, and your original kitty config restored from
+Upgrading on Fedora detects legacy Atlas ownership using the older Atlas aquamarine RPM,
+saved state, and your original four-file configuration as evidence, while leaving any
+uncertain Kitty config or legacy watcher untouched in place. If an upgrade or
+install is interrupted midway, rerun `./atlasctl install desktop/hyprland` to
+safely resume and finish converging. If a removal or detach fails partway through
+restoring backups, rerun `./atlasctl remove desktop/hyprland` to complete the detach.
+
+- the kitty tree — removed, and your original kitty config restored once from
   `~/.config/kitty.atlas-bak` if Atlas had saved one (an edited kitty tree is
   left alone and the backup location is reported)
 - the `atlas-hypr-check` watcher timer, service and script — disabled and
