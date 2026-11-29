@@ -20,10 +20,26 @@ _hypr_run_privileged() { "$@"; }
 _hypr_enable_copr() { printf "copr-enable %s\n" "$_HYPR_COPR" >> "$DNF_LOG"; [ "${COPR_FAIL:-0}" = 1 ] && return 1; return 0; }
 _hypr_dnf_install() { printf "install %s\n" "$_HYPR_PACKAGES" >> "$DNF_LOG"; [ "${DNF_FAIL:-0}" = 1 ] && return 1; return 0; }
 _hypr_hyprland_present() { [ "${HYPR_PRESENT:-0}" = 1 ]; }
+_hypr_compositor_version() { printf "%s\n" "${HYPR_VERSION:-0.57.2}"; }
 # seam: never bake real wallpapers in tests
 _hypr_bake_wallpapers() { return 0; }
 # seam: never touch real systemd in tests
-_hypr_undeploy_legacy_watcher() { printf "legacy-watcher-cleanup\n" >> "$DNF_LOG"; return 0; }
+_hypr_systemctl_user() { printf "systemctl %s\n" "$*" >> "$DNF_LOG"; }
+FX="$ATLAS_ROOT/tests/fixtures/hyprland-legacy"
+SRC="$ATLAS_ROOT/modules/desktop/hyprland/config"
+UNITS="$XDG_CONFIG_HOME/systemd/user"
+# a previous-release install: hyprlang hyprland.conf + Atlas kitty tree, marker installed
+seed_legacy() {
+  mkdir -p "$XDG_CONFIG_HOME"
+  cp -a "$FX/hypr" "$XDG_CONFIG_HOME/hypr"; cp -a "$FX/kitty" "$XDG_CONFIG_HOME/kitty"
+  for d in waybar wofi mako; do cp -a "$SRC/$d" "$XDG_CONFIG_HOME/$d"; done
+  _hypr_marker_write installed
+}
+seed_watcher() {
+  mkdir -p "$HOME/.local/bin" "$UNITS"
+  cp "$FX/watcher/atlas-hypr-check.sh" "$HOME/.local/bin/"
+  cp "$FX/watcher/atlas-hypr-check.service" "$FX/watcher/atlas-hypr-check.timer" "$UNITS/"
+}
 _hypr_rehearse_additive() { [ "${ADDITIVE_OK:-1}" = 1 ]; }
 _hypr_record_txn() { printf "42\n" > "$(_hypr_txn_file)"; }
 _hypr_is_fedora44() { [ "${FEDORA_OK:-1}" = 1 ]; }
@@ -103,8 +119,43 @@ assert_status "hyprland install fails leave installing marker" 0 \
 assert_status "hyprland update refuses to promote a failed install" 0 \
   bash -c "$PRE; HYPR_PRESENT=1 DNF_FAIL=1; export HYPR_PRESENT DNF_FAIL; module::install >/dev/null 2>&1 || true; if module::update >/dev/null 2>&1; then exit 9; fi; grep -qxF state=installing \"\$(_hypr_marker)\""
 
-assert_status "hyprland remove clears any legacy supersession watcher" 0 \
-  bash -c "$PRE; HYPR_PRESENT=1; export HYPR_PRESENT; module::install >/dev/null 2>&1; module::remove >/dev/null 2>&1; grep -q 'legacy-watcher-cleanup' \"\$DNF_LOG\""
+# --- upgrade from the previous release (hyprlang config, kitty, watcher) ----
+assert_status "update keeps the old config when the compositor predates Lua (0.57)" 0 \
+  bash -c "$PRE; HYPR_PRESENT=1 HYPR_VERSION=0.49.0; export HYPR_PRESENT HYPR_VERSION; seed_legacy; if module::update >/dev/null 2>&1; then exit 9; fi; [ -f \"\$XDG_CONFIG_HOME/hypr/hyprland.conf\" ] && [ ! -e \"\$XDG_CONFIG_HOME/hypr/hyprland.lua\" ] && grep -qxF state=installed \"\$(_hypr_marker)\""
+
+assert_status "update with an old compositor names the recovery command" 0 \
+  bash -c "$PRE; HYPR_PRESENT=1 HYPR_VERSION=0.49.0; export HYPR_PRESENT HYPR_VERSION; seed_legacy; out=\$(module::update 2>&1 || true); printf '%s' \"\$out\" | grep -q 'atlasctl install desktop/hyprland'"
+
+assert_status "install that leaves an old compositor stops before replacing config" 0 \
+  bash -c "$PRE; HYPR_PRESENT=1 HYPR_VERSION=0.49.0; export HYPR_PRESENT HYPR_VERSION; seed_legacy; if module::install >/dev/null 2>&1; then exit 9; fi; grep -q '^install ' \"\$DNF_LOG\" && [ -f \"\$XDG_CONFIG_HOME/hypr/hyprland.conf\" ] && [ ! -e \"\$XDG_CONFIG_HOME/hypr/hyprland.lua\" ]"
+
+assert_status "install migrates an old install to the Lua config once the compositor is 0.57" 0 \
+  bash -c "$PRE; HYPR_PRESENT=1; export HYPR_PRESENT; seed_legacy; module::install >/dev/null 2>&1 && [ -f \"\$XDG_CONFIG_HOME/hypr/hyprland.lua\" ] && [ ! -e \"\$XDG_CONFIG_HOME/hypr/hyprland.conf\" ] && module::verify"
+
+assert_status "migration restores the user's original kitty config from the Atlas backup" 0 \
+  bash -c "$PRE; HYPR_PRESENT=1; export HYPR_PRESENT; seed_legacy; mkdir -p \"\$XDG_CONFIG_HOME/kitty.atlas-bak\"; printf 'mine\n' > \"\$XDG_CONFIG_HOME/kitty.atlas-bak/kitty.conf\"; module::install >/dev/null 2>&1; grep -qxF mine \"\$XDG_CONFIG_HOME/kitty/kitty.conf\" && [ ! -e \"\$XDG_CONFIG_HOME/kitty.atlas-bak\" ]"
+
+assert_status "migration retires an unedited old Atlas kitty tree with no backup" 0 \
+  bash -c "$PRE; HYPR_PRESENT=1; export HYPR_PRESENT; seed_legacy; module::install >/dev/null 2>&1; [ ! -e \"\$XDG_CONFIG_HOME/kitty\" ]"
+
+assert_status "migration leaves an edited old kitty tree and its backup alone, and says where" 0 \
+  bash -c "$PRE; HYPR_PRESENT=1; export HYPR_PRESENT; seed_legacy; echo '# my edit' >> \"\$XDG_CONFIG_HOME/kitty/kitty.conf\"; mkdir -p \"\$XDG_CONFIG_HOME/kitty.atlas-bak\"; printf 'mine\n' > \"\$XDG_CONFIG_HOME/kitty.atlas-bak/kitty.conf\"; out=\$(module::install 2>&1); grep -q 'my edit' \"\$XDG_CONFIG_HOME/kitty/kitty.conf\" && grep -qxF mine \"\$XDG_CONFIG_HOME/kitty.atlas-bak/kitty.conf\" && printf '%s' \"\$out\" | grep -q 'kitty.atlas-bak'"
+
+assert_status "detach after upgrade also restores a stranded kitty backup" 0 \
+  bash -c "$PRE; HYPR_PRESENT=1; export HYPR_PRESENT; seed_legacy; mkdir -p \"\$XDG_CONFIG_HOME/kitty.atlas-bak\"; printf 'mine\n' > \"\$XDG_CONFIG_HOME/kitty.atlas-bak/kitty.conf\"; module::remove >/dev/null 2>&1; grep -qxF mine \"\$XDG_CONFIG_HOME/kitty/kitty.conf\""
+
+assert_status "migration retires the old watcher when its files match what Atlas shipped" 0 \
+  bash -c "$PRE; HYPR_PRESENT=1; export HYPR_PRESENT; seed_legacy; seed_watcher; module::install >/dev/null 2>&1; [ ! -e \"\$HOME/.local/bin/atlas-hypr-check.sh\" ] && [ ! -e \"\$UNITS/atlas-hypr-check.timer\" ] && [ ! -e \"\$UNITS/atlas-hypr-check.service\" ] && grep -q '^systemctl disable --now atlas-hypr-check.timer' \"\$DNF_LOG\""
+
+assert_status "migration leaves an edited watcher untouched" 0 \
+  bash -c "$PRE; HYPR_PRESENT=1; export HYPR_PRESENT; seed_legacy; seed_watcher; echo '# mine' >> \"\$UNITS/atlas-hypr-check.timer\"; module::install >/dev/null 2>&1; [ -e \"\$UNITS/atlas-hypr-check.timer\" ] && [ -e \"\$UNITS/atlas-hypr-check.service\" ] && [ -e \"\$HOME/.local/bin/atlas-hypr-check.sh\" ] && ! grep -q '^systemctl' \"\$DNF_LOG\""
+
+assert_status "fresh install and detach never touch systemd or watcher paths" 0 \
+  bash -c "$PRE; HYPR_PRESENT=1; export HYPR_PRESENT; mkdir -p \"\$UNITS\"; printf 'unrelated\n' > \"\$UNITS/atlas-hypr-check.timer\"; module::install >/dev/null 2>&1; module::remove >/dev/null 2>&1; ! grep -q '^systemctl' \"\$DNF_LOG\" && grep -qxF unrelated \"\$UNITS/atlas-hypr-check.timer\""
+
+# --- wallpapers resolve for whoever installs ------------------------------
+assert_status "deployed wallpaper paths point inside the installing user's HOME" 0 \
+  bash -c "$PRE; HYPR_PRESENT=1; export HYPR_PRESENT; module::install >/dev/null 2>&1; for f in hyprpaper.conf hyprlock.conf; do p=\$(sed -n 's/^[[:space:]]*path[[:space:]]*=[[:space:]]*//p' \"\$XDG_CONFIG_HOME/hypr/\$f\" | head -n1); case \"\$p\" in '~/'*) p=\"\$HOME/\${p#'~/'}\" ;; esac; _hypr_wallpaper_files | grep -qxF \"\$p\" || exit 1; done"
 
 assert_status "hyprland remove detaches configs but leaves packages" 0 \
   bash -c "$PRE; HYPR_PRESENT=1; export HYPR_PRESENT; module::install >/dev/null 2>&1 && module::remove >/dev/null 2>&1 && grep -qxF state=detached \"\$(_hypr_marker)\" && [ ! -e \"\$XDG_CONFIG_HOME/hypr\" ] && ! grep -q 'dnf history undo' \"\$DNF_LOG\" && ! grep -qi 'remove' \"\$DNF_LOG\""

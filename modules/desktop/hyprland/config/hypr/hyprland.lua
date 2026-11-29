@@ -65,7 +65,6 @@ hl.config({
     animations = { enabled = true },
 
     dwindle = {
-        pseudotile     = true,
         preserve_split = true,
     },
 
@@ -76,7 +75,6 @@ hl.config({
         disable_splash_rendering = true,
         force_default_wallpaper  = 0,
         background_color         = "rgb(070707)",
-        vfr                      = true,
     },
 
     -- ---- input --------------------------------------------------------------

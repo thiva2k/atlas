@@ -25,7 +25,8 @@ Hyprland 0.57 reads a **Lua** config (`~/.config/hypr/hyprland.lua`, the
   hypridle.conf (idle→lock), hyprpaper.conf (wallpaper)
 - `config/waybar/`, `config/wofi/`, `config/mako/` — bar, launcher, notifications
 - `assets/generate.sh` — bakes the two B&W masthead PNGs (lock background +
-  desktop wallpaper) to `~/.local/share/backgrounds/atlas/`
+  desktop wallpaper) to `~/.local/share/backgrounds/atlas/` — hyprpaper and hyprlock
+  read them via `~/`, so they resolve for whichever user installs
 - Terminal: Ghostty — launched by `Super+Return`, installed and themed separately
   (`development/ghostty`); not a module dependency, so this install never touches
   your Ghostty config
@@ -51,6 +52,20 @@ that would remove or downgrade anything, installs the stack, records the dnf
 transaction id, deploys the four config trees (backing up any pre-existing
 unmanaged tree to `*.atlas-bak` on first adoption) and bakes the wallpapers.
 Then log out → pick "Hyprland" at the Atlas login. Plasma stays as fallback.
+
+### Upgrading an older Atlas Hyprland install
+
+Configs are replaced only once the installed Hyprland is **0.57 or newer** (the
+Lua config needs it); with an older compositor, `install` and `update` stop and
+leave your current config untouched, naming the command to run. During the
+migration Atlas also retires what the pre-0.57 release deployed, but only files
+that still byte-match a version Atlas shipped:
+
+- the kitty tree — removed, and your original kitty config restored from
+  `~/.config/kitty.atlas-bak` if Atlas had saved one (an edited kitty tree is
+  left alone and the backup location is reported)
+- the `atlas-hypr-check` watcher timer, service and script — disabled and
+  removed (edited or unrelated files are left alone)
 
 If an old `solopasha/hyprland` repo is still enabled, remove it first — it 404s
 on Fedora 44: `sudo dnf copr remove solopasha/hyprland`.

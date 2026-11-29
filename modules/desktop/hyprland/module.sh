@@ -13,6 +13,8 @@ _HYPR_CONFIG_TREES="hypr waybar wofi mako"
 _HYPR_PACKAGES="hyprland xdg-desktop-portal-hyprland hyprlock hypridle hyprpaper hyprpolkitagent waybar wofi mako grim slurp brightnessctl playerctl"
 _HYPR_COPR="sdegler/hyprland"
 _HYPR_REPO_ID="copr:copr.fedorainfracloud.org:sdegler:hyprland"
+# hyprland.lua needs the Lua config API, which arrived in Hyprland 0.57.
+_HYPR_MIN_VERSION="0.57.0"
 
 _hypr_marker() { printf '%s\n' "${ATLAS_STATE_DIR:-${XDG_STATE_HOME:-$HOME/.local/state}/atlas}/installed/desktop-hyprland"; }
 _hypr_repo_file() { printf '%s\n' "/etc/yum.repos.d/_${_HYPR_REPO_ID}.repo"; }
@@ -20,6 +22,13 @@ _hypr_cfg_src() { printf '%s\n' "$_HYPR_MODULE_DIR/config/$1"; }
 _hypr_cfg_dst() { printf '%s\n' "${XDG_CONFIG_HOME:-$HOME/.config}/$1"; }
 _hypr_run_privileged() { if os::is_root; then "$@"; else sudo "$@"; fi; }
 _hypr_hyprland_present() { os::has_cmd Hyprland || rpm -q hyprland >/dev/null 2>&1; }
+_hypr_compositor_version() { rpm -q --qf '%{VERSION}\n' hyprland 2>/dev/null; }
+_hypr_compositor_ok() {  # installed Hyprland is new enough to read hyprland.lua
+  local v; v="$(_hypr_compositor_version)" || return 1
+  [ -n "$v" ] || return 1
+  [ "$(printf '%s\n%s\n' "$_HYPR_MIN_VERSION" "$v" | sort -V | head -n1)" = "$_HYPR_MIN_VERSION" ]
+}
+_hypr_compositor_label() { _hypr_compositor_version 2>/dev/null || printf 'not installed\n'; }
 _hypr_bake_wallpapers() { bash "$_HYPR_MODULE_DIR/assets/generate.sh" >/dev/null 2>&1 || log::warn "wallpaper bake skipped"; }
 _hypr_wallpaper_files() { printf '%s\n%s\n' "$HOME/.local/share/backgrounds/atlas/atlas-lock-bg.png" "$HOME/.local/share/backgrounds/atlas/atlas-wall-bw.png"; }
 _hypr_verify_wallpapers() { local f; while IFS= read -r f; do [ -s "$f" ] || log::warn "wallpaper missing after bake: $f"; done < <(_hypr_wallpaper_files); return 0; }
@@ -49,14 +58,58 @@ _hypr_record_txn() {  # best-effort: capture our just-run transaction id so remo
   printf '%s\n' "$id" > "$txn" 2>/dev/null || log::warn "could not write $txn"
 }
 
-# The pre-0.57 install shipped a "supersession watcher" user timer for the local
-# aquamarine rebuild. It is obsolete; remove only ever cleans up what that shipped.
-_hypr_undeploy_legacy_watcher() {
-  local units="${XDG_CONFIG_HOME:-$HOME/.config}/systemd/user"
-  systemctl --user disable --now atlas-hypr-check.timer >/dev/null 2>&1 || true
-  rm -f "$HOME/.local/bin/atlas-hypr-check.sh" "$units/atlas-hypr-check.service" "$units/atlas-hypr-check.timer" || true
-  systemctl --user daemon-reload >/dev/null 2>&1 || true
+# --- migration from the pre-0.57 release ------------------------------------
+# That release also deployed a kitty tree and a "supersession watcher" user timer.
+# Atlas retires them only when they byte-match a version it shipped (sha256 of
+# every committed revision); anything edited is left alone and reported.
+_HYPR_LEGACY_KITTY_SHA="1d3f97bfd21e2b8ed14e2c46cf150ae68c960c8ffac1014da3a5da0edd2fc94d 56aa5577568071bbb3cf10aee6c9ab9bc26c1f79689a14cc0cbf101575be63c2 a72e9ecc035f1c112269ea8a266c409c259dba2ebf21301fd13a8a984bfe6aa0 c7eb9788c0adcad3b7fb44fc785ee81b693d01c6aba2f7523169f223c125ab82"
+_HYPR_LEGACY_WATCHER_SHA="09b9ff4efee5838b565763a45f7c9c3bf94ed92ebc93d3e6b4ea7cdced9cc010 34c711fa638e6d59560f9afe486e269c79bad25b3a70797be5441bfcc8d734fb 4104628b8d0a909fb6c7d8e32cdd29b9c5bc009549b523cfcc0e59c06b125f91 bc66a5320475696e334bbb87fed73cb48e18700e08b93db428e223898fb829ab c40d47cff9c496b2a5e5fef8f01949444d8a3d1467db3e3b56641ee981b55737 d260cd431fe15df129cabbd464f3c077e856a7de223465cbd11d41c6d202bfdd e340e26823e5b70b5eb0db08abf70fc4c9e2f3a854f4ade2e33e96f294e45421"
+_HYPR_LEGACY_SERVICE_SHA="b6f36daffdf8b27e56097f13ea0ad9de0b7579ab8e43780b9c375b7f758491db ce1f76c73614ff09c1c52275f779b5eda4ab94314b5bca0fa37d59a4f579ffe5"
+_HYPR_LEGACY_TIMER_SHA="2a34003b7c401876cdbcc6879cedc559f8c16dd669a3cbd4b708950b2d83a38c db8193a15a2c9d7554b54048d167d06e44430ebd7d7b31bf9dacc796a1d9ecd2"
+
+_hypr_systemctl_user() { systemctl --user "$@"; }
+_hypr_sha_in() {  # $1 is a regular file whose sha256 is in the list $2
+  local h; [ -f "$1" ] && [ ! -L "$1" ] || return 1
+  h="$(sha256sum "$1" 2>/dev/null | awk '{print $1}')"
+  case " $2 " in *" $h "*) return 0 ;; esac
+  return 1
 }
+
+_hypr_retire_legacy_kitty() {
+  local d bak; d="$(_hypr_cfg_dst kitty)"; bak="${d}.atlas-bak"
+  if [ -e "$d" ] || [ -L "$d" ]; then
+    if [ -d "$d" ] && [ ! -L "$d" ] && [ "$(cd "$d" && find . -mindepth 1 -print)" = "./kitty.conf" ] &&
+       _hypr_sha_in "$d/kitty.conf" "$_HYPR_LEGACY_KITTY_SHA"; then
+      rm -rf "$d" || return 1
+      log::info "retired the old Atlas kitty config ($d)"
+    else
+      [ -e "$bak" ] && log::warn "left $d in place (changed since Atlas installed it); your original kitty config is saved at $bak"
+      return 0
+    fi
+  fi
+  if [ -e "$bak" ]; then
+    mv "$bak" "$d" || return 1
+    log::info "restored your kitty config: $bak -> $d"
+  fi
+}
+
+_hypr_retire_legacy_watcher() {
+  local units bin svc tmr f present=0
+  units="${XDG_CONFIG_HOME:-$HOME/.config}/systemd/user"
+  bin="$HOME/.local/bin/atlas-hypr-check.sh"; svc="$units/atlas-hypr-check.service"; tmr="$units/atlas-hypr-check.timer"
+  for f in "$bin" "$svc" "$tmr"; do { [ -e "$f" ] || [ -L "$f" ]; } && present=1; done
+  [ "$present" = 1 ] || return 0
+  # all-or-nothing: retire only if every file still present is an exact shipped copy
+  { [ ! -e "$bin" ] && [ ! -L "$bin" ]; } || _hypr_sha_in "$bin" "$_HYPR_LEGACY_WATCHER_SHA" || { log::warn "left the old Hyprland watcher in place: $bin was changed"; return 0; }
+  { [ ! -e "$svc" ] && [ ! -L "$svc" ]; } || _hypr_sha_in "$svc" "$_HYPR_LEGACY_SERVICE_SHA" || { log::warn "left the old Hyprland watcher in place: $svc was changed"; return 0; }
+  { [ ! -e "$tmr" ] && [ ! -L "$tmr" ]; } || _hypr_sha_in "$tmr" "$_HYPR_LEGACY_TIMER_SHA" || { log::warn "left the old Hyprland watcher in place: $tmr was changed"; return 0; }
+  _hypr_systemctl_user disable --now atlas-hypr-check.timer >/dev/null 2>&1 || true
+  rm -f "$bin" "$svc" "$tmr" || return 1
+  _hypr_systemctl_user daemon-reload >/dev/null 2>&1 || true
+  log::info "retired the obsolete Hyprland supersession watcher"
+}
+
+_hypr_migrate_legacy() { _hypr_retire_legacy_kitty && _hypr_retire_legacy_watcher; }
 
 _hypr_dnf_copr_available() {
   command -v dnf >/dev/null 2>&1 || return 1
@@ -177,7 +230,13 @@ module::install() {
   _hypr_rehearse_additive || { log::error "aborting: non-additive transaction"; return 1; }
   _hypr_dnf_install || { log::error "hyprland package install failed"; return 1; }
   _hypr_record_txn
+  if ! _hypr_compositor_ok; then
+    log::error "Hyprland is $(_hypr_compositor_label) after install; the Atlas config needs $_HYPR_MIN_VERSION+. Your current config is unchanged."
+    log::error "upgrade it, then rerun: sudo dnf upgrade --refresh hyprland aquamarine && ./atlasctl install desktop/hyprland"
+    return 1
+  fi
   _hypr_deploy_configs "$_first" || return 1
+  _hypr_migrate_legacy || return 1
   _hypr_bake_wallpapers || true
   _hypr_verify_wallpapers
   _hypr_configs_match || return 1
@@ -201,7 +260,13 @@ module::update() {
     absent|detached) return 0 ;;
     installing) log::error "hyprland install incomplete; rerun install"; return 1 ;;
   esac
+  if ! _hypr_compositor_ok; then
+    log::error "Hyprland is $(_hypr_compositor_label); the Atlas config needs $_HYPR_MIN_VERSION+ (Lua). Your current config is unchanged."
+    log::error "migrate the packages first: ./atlasctl install desktop/hyprland"
+    return 1
+  fi
   _hypr_deploy_configs || return 1
+  _hypr_migrate_legacy || return 1
   _hypr_marker_write installed || return 1
   _hypr_configs_match
 }
@@ -221,7 +286,7 @@ module::remove() {  # detach: drop Atlas-owned configs; leave packages (rollback
       mv "${dst}.atlas-bak" "$dst" 2>/dev/null && log::info "restored ${dst}.atlas-bak -> $dst" || true
     fi
   done
-  _hypr_undeploy_legacy_watcher
+  _hypr_migrate_legacy || true
   _hypr_reverse_wallpapers
   _hypr_marker_write detached || return 1
   txn="$(_hypr_txn_file)"

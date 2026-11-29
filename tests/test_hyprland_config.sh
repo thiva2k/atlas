@@ -18,3 +18,7 @@ assert_status "hyprpaper uses a wallpaper block, not preload" 0 \
 assert_status "hypridle dpms uses the Lua dispatcher" 0 \
   bash -c "grep -q \"hl.dsp.dpms\" \"$HYPR/hypridle.conf\" && ! grep -qE 'dispatch dpms (on|off)' \"$HYPR/hypridle.conf\""
 assert_status "no kitty config tree remains" 1 test -e "$ATLAS_ROOT/modules/desktop/hyprland/config/kitty"
+assert_status "hyprland.lua sets no options Hyprland 0.57.2 does not register" 1 \
+  bash -c "grep -qE '\\b(pseudotile|vfr)\\b' \"$HYPR/hyprland.lua\""
+assert_status "no config hard-codes a user's home directory" 1 \
+  bash -c "grep -rqE '/home/[^/]+/' \"$ATLAS_ROOT/modules/desktop/hyprland/config\""
